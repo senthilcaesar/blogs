@@ -245,6 +245,29 @@ export const posts = [
     },
   },
   {
+    title: 'What Is the Marginal Productivity of Labour?',
+    slug: 'marginal-productivity-of-labour',
+    category: 'Statistics',
+    tags: ['economics', 'productivity', 'diminishing-returns', 'hiring', 'labour'],
+    excerpt:
+      'The additional output produced when one more worker is employed, while keeping other factors of production constant.',
+    image: imageUrl('marginal-productivity-cover.webp'),
+    date: 'Nov 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/marginal-productivity-of-labour',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'Economics Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Economics',
+      summary:
+        'This concept is particularly important in understanding how businesses decide how many employees to hire and how much they can afford to pay them.',
+    },
+  },
+  {
     title: 'Give Your AI Agent a Memory: A Beginner\'s Step-by-Step Tutorial',
     slug: 'agent-memory-tutorial',
     category: 'AI',
