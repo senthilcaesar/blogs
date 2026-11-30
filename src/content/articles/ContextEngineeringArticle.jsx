@@ -224,6 +224,12 @@ export function ContextEngineeringArticle() {
         <p style={{ marginTop: '1rem' }}>
           As AI systems evolve from single-turn chatbots into multi-step agents that retrieve data, use tools, and make decisions over time, context engineering becomes the real skill that determines whether these systems are reliable - or whether they quietly fall apart under the weight of their own clutter.
         </p>
+        <p style={{ marginTop: '1rem' }}>
+          <mark className="highlight highlight-green">
+            Agents are only as useful as the context they can access, understand and act upon.
+            Agents without business context are just chatbots.
+          </mark>
+        </p>
       </section>
 
       <div style={{ margin: '2rem 0' }}>
