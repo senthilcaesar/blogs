@@ -1120,12 +1120,17 @@ export const posts = [
     image: imageUrl('agency.webp'),
     date: 'Feb 2026',
     priority: 'High',
-    type: 'external',
-    url: 'https://woolly-revolve-fec.notion.site/Agency-is-the-most-important-skill-in-the-AI-era-30fbdfa1611d80449403fc5b26b06584?source=copy_link',
+    type: 'local',
+    route: '/posts/agency-ai-era',
     author: {
-      name: 'Notion Essay',
-      role: 'External Read',
-      initials: 'NT',
+      name: 'Senthil Palanivelu',
+      role: 'AI Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'AI Era Skills',
+      summary:
+        'In this context, agency means the ability to take initiative and get things done without needing a manual.',
     },
   },
   {
@@ -1138,12 +1143,17 @@ export const posts = [
     image: imageUrl('agent.webp'),
     date: 'Feb 2026',
     priority: 'High',
-    type: 'external',
-    url: 'https://woolly-revolve-fec.notion.site/Beginner-s-Guide-Building-Your-First-AI-Agent-Team-30cbdfa1611d8012b357c31e102a2d92?source=copy_link',
+    type: 'local',
+    route: '/posts/first-ai-agent-team',
     author: {
-      name: 'Notion Essay',
-      role: 'External Read',
-      initials: 'NT',
+      name: 'Senthil Palanivelu',
+      role: 'AI Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Agents & Skills Workflow',
+      summary:
+        'Instead of one overwhelmed assistant, you\'ll build a structured team of specialized agents.',
     },
   },
   {
@@ -1244,42 +1254,6 @@ export const posts = [
       eyebrow: 'Leadership Interview',
       summary:
         'Three sharp takes on culture as a performance system and AI as an amplifier of HR data quality.',
-    },
-  },
-  {
-    title: 'Understanding Web Development',
-    slug: 'understanding-web-development',
-    category: 'Web Dev',
-    tags: ['webdev', 'frontend', 'html'],
-    excerpt:
-      'A planned primer on modern web development, frameworks, and core front-end thinking.',
-    image:
-      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop',
-    date: 'Dec 2023',
-    priority: 'Low',
-    type: 'comingSoon',
-    author: {
-      name: 'Draft',
-      role: 'Coming Soon',
-      initials: 'CS',
-    },
-  },
-  {
-    title: 'Best Practices for Clean Code',
-    slug: 'best-practices-clean-code',
-    category: 'Code',
-    tags: ['python', 'clean-code', 'best-practices'],
-    excerpt:
-      'A planned guide to writing cleaner, more maintainable code across day-to-day programming work.',
-    image:
-      'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop',
-    date: 'Nov 2023',
-    priority: 'Medium',
-    type: 'comingSoon',
-    author: {
-      name: 'Draft',
-      role: 'Coming Soon',
-      initials: 'CS',
     },
   },
   {

@@ -47,8 +47,12 @@ import { MicrosoftLearnMcpClaudeCodeArticle } from './MicrosoftLearnMcpClaudeCod
 import { OntologiesMainCharacterArticle } from './OntologiesMainCharacterArticle';
 import { MarginalProductivityOfLabourArticle } from './MarginalProductivityOfLabourArticle';
 import { SupportToEngineeringPipelineArticle } from './SupportToEngineeringPipelineArticle';
+import { AgencyAiEraArticle } from './AgencyAiEraArticle';
+import { FirstAiAgentTeamArticle } from './FirstAiAgentTeamArticle';
 
 export const articleRegistry = {
+  'first-ai-agent-team': FirstAiAgentTeamArticle,
+  'agency-ai-era': AgencyAiEraArticle,
   'support-to-engineering-agent-pipeline': SupportToEngineeringPipelineArticle,
   'marginal-productivity-of-labour': MarginalProductivityOfLabourArticle,
   'ontologies-main-character-moment': OntologiesMainCharacterArticle,
