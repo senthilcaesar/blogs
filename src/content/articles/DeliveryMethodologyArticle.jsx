@@ -32,12 +32,33 @@ const sections = [
     id: 'use-case',
     title: 'Use Case Identification',
     content: (
+      <>
+      <p style={{ marginBottom: '1rem' }}>
+        Before scoping a pilot, you need to know whether the use case produces structural change or marginal improvement. The distinction determines whether your ROI case holds at Day 30.
+      </p>
       <ul className="bullet-list">
         <li>
           Name the use case in one sentence. State what Claude Code will do in the context of a specific codebase or workflow.
         </li>
         <li>
-          Label it structural or marginal and explain why in two sentences. Reference the unit of work that changes (or doesn&apos;t).
+          Label it{' '}
+          <span className="term-tip" tabIndex={0} aria-describedby="tip-structural">
+            structural
+            <span className="term-tip__popup" role="tooltip" id="tip-structural">
+              The unit of work itself shifts. A task that required a team of four and six weeks now requires two developers and two weeks. The ROI case is measurable before Day 30 and defensible at the readout. Examples: legacy migration at scale, new feature loops with full Claude participation, framework-level modernization. Anchors a renewal conversation.
+            </span>
+          </span>{' '}
+          or{' '}
+          <span className="term-tip" tabIndex={0} aria-describedby="tip-marginal">
+            marginal
+            <span className="term-tip__popup" role="tooltip" id="tip-marginal">
+              The unit of work doesn&rsquo;t change. Claude speeds up an existing task, reduces friction, or cuts time on something repetitive. Productivity gains are real but diffuse, and hard to isolate from other factors in a 30-day window. Examples: autocomplete, boilerplate generation, inline documentation. Good for adoption momentum. Difficult to anchor a CIO-level business case to.
+            </span>
+          </span>{' '}
+          and explain why in two sentences. Reference the unit of work that changes (or doesn&apos;t).
+        </li>
+        <li>
+          Not every use case that sounds promising passes qualification. Run each candidate through these four criteria before committing to a pilot scope. A weak score on any one is a signal to reframe the use case or deprioritize it.
         </li>
         <li>
           Score it on the four criteria:
@@ -53,9 +74,14 @@ const sections = [
               </li>
             ))}
           </ul>
-          Flag any criterion that is weak and note whether it can be addressed before the pilot starts.
+        </li>
+        <li>
+          <strong>Qualification Rule</strong>
+          <br />
+          A use case that scores well on complexity but fails on measurability is not a pilot candidate. It is a risk.
         </li>
       </ul>
+      </>
     ),
   },
   {
