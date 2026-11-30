@@ -226,7 +226,7 @@ export const posts = [
     category: 'AI',
     tags: ['ai', 'agents', 'foundry-iq', 'fabric-iq', 'github', 'support'],
     excerpt:
-      'A support agent checks known issues in Foundry IQ and customer configuration in Fabric IQ, then hands what it can\'t solve to a coding agent that prepares it overnight.',
+      'A support agent checks the help docs in Foundry IQ and the seller\'s setup in Fabric IQ, then hands what it can\'t solve to a coding agent that prepares it overnight.',
     image: imageUrl('support-agent-pipeline-cover.webp'),
     imageFit: 'contain',
     date: 'Nov 2026',
