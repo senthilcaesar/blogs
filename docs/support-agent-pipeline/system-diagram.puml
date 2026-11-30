@@ -1,0 +1,53 @@
+@startuml system-diagram
+title Support-to-Engineering Agent Pipeline — System Architecture
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultTextAlignment center
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam rectangle {
+  BorderColor #666666
+}
+skinparam cloud {
+  BackgroundColor #333333
+  FontColor #FFFFFF
+  BorderColor #111111
+}
+skinparam package {
+  BorderColor #888888
+  FontStyle bold
+}
+skinparam ArrowColor #444444
+skinparam nodesep 50
+skinparam ranksep 60
+left to right direction
+
+actor "Seller" as Seller
+
+package "Support side (real time)" {
+  rectangle "Support agent\nAI agent · triages reports" as SA #E3F2FD
+}
+
+cloud "Foundry IQ\nhelp articles · release notes" as FIQ
+cloud "Fabric IQ\nontology over OneLake" as FAB
+cloud "GitHub Issues\nescalated reports" as GH
+
+package "Engineering side (nightly)" {
+  rectangle "Coding agent\nAI agent · drafts plans" as CA #E3F2FD
+  rectangle "Engineer\nmorning review" as ENG
+}
+
+Seller --> SA : ticket
+SA --> FIQ : agentic retrieval
+SA --> FAB : NL query
+SA --> GH : new issue
+GH <-- CA : nightly read,\nposts plan
+GH <-- ENG : morning review
+
+note bottom of GH
+  Dark boxes = services the
+  company depends on but
+  does not control.
+end note
+
+@enduml

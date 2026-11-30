@@ -221,6 +221,30 @@ export const posts = [
     },
   },
   {
+    title: 'From Customer Report to Engineering Action in Days: A Two-Agent Pipeline',
+    slug: 'support-to-engineering-agent-pipeline',
+    category: 'AI',
+    tags: ['ai', 'agents', 'foundry-iq', 'fabric-iq', 'github', 'support'],
+    excerpt:
+      'A support agent checks known issues in Foundry IQ and customer configuration in Fabric IQ, then hands what it can\'t solve to a coding agent that prepares it overnight.',
+    image: imageUrl('support-agent-pipeline-cover.webp'),
+    imageFit: 'contain',
+    date: 'Nov 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/support-to-engineering-agent-pipeline',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Agent Pipelines',
+      summary:
+        'Two agents on either side of the support inbox: one decides what engineering should see, the other makes it ready to act on by morning.',
+    },
+  },
+  {
     title: 'The Skills You Still Need When Agents Write the Code',
     slug: 'skills-you-still-need-ai-agents',
     category: 'AI',

@@ -2524,6 +2524,23 @@ body[data-theme='dark'] .highlight-violet {
   border-bottom: 0;
 }
 
+mark.highlight-yellow,
+.highlight-yellow {
+  background: color-mix(in srgb, #eab308 18%, transparent);
+  color: inherit;
+  padding: 0.12em 0.3em;
+  border-radius: 3px;
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+body[data-theme='dark'] mark.highlight-yellow,
+body[data-theme='dark'] .highlight-yellow {
+  background: color-mix(in srgb, #fde047 18%, transparent);
+  color: inherit;
+  border-bottom: 0;
+}
+
 /* ─────────────────────────────────────────────
    Comments Section & Threaded Comments
 ───────────────────────────────────────────── */
@@ -4186,5 +4203,37 @@ body[data-theme='dark'] .tab-card__tab:hover::before {
   .term-tip:hover .term-tip__popup,
   .term-tip:focus .term-tip__popup {
     transform: translateY(0);
+  }
+}
+
+mark.highlight-cyan,
+.highlight-cyan {
+  background: color-mix(in srgb, #06b6d4 15%, transparent);
+  color: inherit;
+  padding: 0.12em 0.3em;
+  border-radius: 3px;
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+body[data-theme='dark'] mark.highlight-cyan,
+body[data-theme='dark'] .highlight-cyan {
+  background: color-mix(in srgb, #67e8f9 18%, transparent);
+  color: inherit;
+  border-bottom: 0;
+}
+
+.article-content .demo-embed iframe {
+  display: block;
+  width: 100%;
+  height: 700px;
+  border: 1px solid var(--border, rgba(127, 127, 127, 0.25));
+  border-radius: 12px;
+  background: #eef1f5;
+}
+
+@media (max-width: 720px) {
+  .article-content .demo-embed iframe {
+    height: 640px;
   }
 }

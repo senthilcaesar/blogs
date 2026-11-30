@@ -1,0 +1,58 @@
+@startuml system-workflow
+title Support-to-Engineering Pipeline — Workflow (a 10% discount shows as 20%)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam roundcorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontColor #333333
+skinparam responseMessageBelowArrow true
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E0C46C
+
+actor "Seller" as Seller
+participant "Support agent" as SA #E3F2FD
+boundary "Foundry IQ\n(help articles)" as FIQ #ECEFF1
+boundary "Fabric IQ\n(ontology over OneLake)" as FAB #ECEFF1
+boundary "GitHub Issues" as GH #ECEFF1
+participant "Coding agent" as CA #E8F5E9
+actor "Engineer" as ENG
+
+Seller -> SA : "10% discount, shoppers see 20%"
+
+== Step 1 — Check the help docs ==
+SA -> FIQ : documented reason for a bigger discount?
+activate FIQ
+FIQ -> FIQ : agentic retrieval:\nsubqueries, rerank
+FIQ --> SA : **help article**: two discounts stack
+deactivate FIQ
+
+== Step 2 — Check the seller's setup ==
+SA -> FAB : how many discounts running right now?
+activate FAB
+FAB -> FAB : ontology → query\n(Fabric permissions)
+FAB --> SA : just **one**: 10% on the product
+deactivate FAB
+
+== Step 3 — Decide: resolve or escalate ==
+SA -> SA : one discount, so the article\ndoesn't apply → **real bug**
+SA -> GH : create **issue** with full context
+
+== Step 4 — Overnight: coding agent ==
+CA -> GH : read new issues
+GH --> CA : discount bug
+CA -> CA : bug → draft **investigation plan**
+CA -> GH : post plan to the issue
+
+== Step 5 — Next morning: engineer review ==
+ENG -> GH : open the issue
+GH --> ENG : report + context + **plan**
+
+note across
+  The support agent escalates only after two checks, and the GitHub
+  issue carries both answers. So the coding agent and the engineer
+  start from facts and a plan, not from a question to the seller.
+end note
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml system-workflow-simple
+title Support-to-Engineering Pipeline — Workflow (simplified)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam roundcorner 8
+skinparam ArrowColor #444444
+skinparam ArrowFontColor #333333
+skinparam responseMessageBelowArrow true
+skinparam NoteBackgroundColor #FFF7E0
+skinparam NoteBorderColor #E0C46C
+
+actor "Seller" as Seller
+participant "Support agent" as SA #E3F2FD
+boundary "Microsoft IQ checks\n(Foundry IQ · Fabric IQ)" as IQ #ECEFF1
+boundary "GitHub Issues" as GH #ECEFF1
+participant "Coding agent" as CA #E8F5E9
+actor "Engineer" as ENG
+
+Seller -> SA : "10% discount, shoppers see 20%"
+
+== Check, then decide ==
+SA -> IQ : help docs? seller's setup?
+IQ --> SA : stacking article; only **one** discount
+SA -> SA : → **real bug**
+SA -> GH : create **issue** with full context
+
+== Overnight ==
+CA -> GH : read new issues
+CA -> CA : draft **investigation plan**
+CA -> GH : post plan
+
+== Next morning ==
+ENG -> GH : review issue + **plan**
+
+note across
+  Two checks before escalating; the issue carries both answers,
+  so engineering starts from a plan. Full sequence: system-workflow.png
+end note
+
+@enduml

@@ -46,8 +46,10 @@ import { NamsAgenticGraphRagArticle } from './NamsAgenticGraphRagArticle';
 import { MicrosoftLearnMcpClaudeCodeArticle } from './MicrosoftLearnMcpClaudeCodeArticle';
 import { OntologiesMainCharacterArticle } from './OntologiesMainCharacterArticle';
 import { MarginalProductivityOfLabourArticle } from './MarginalProductivityOfLabourArticle';
+import { SupportToEngineeringPipelineArticle } from './SupportToEngineeringPipelineArticle';
 
 export const articleRegistry = {
+  'support-to-engineering-agent-pipeline': SupportToEngineeringPipelineArticle,
   'marginal-productivity-of-labour': MarginalProductivityOfLabourArticle,
   'ontologies-main-character-moment': OntologiesMainCharacterArticle,
   'microsoft-learn-mcp-server-in-claude-code': MicrosoftLearnMcpClaudeCodeArticle,

@@ -20,9 +20,32 @@ const categoryCounts = categories.reduce((counts, category) => {
   return counts;
 }, {});
 
+// The text of every post, loaded the first time someone searches so the home
+// page doesn't pay for it up front. Until it arrives, search matches cards only.
+let searchIndexPromise;
+function useSearchIndex(query) {
+  const [index, setIndex] = useState(undefined);
+  const wanted = query.trim().length > 0;
+
+  useEffect(() => {
+    if (!wanted || index) return undefined;
+    let active = true;
+    searchIndexPromise ??= import('virtual:search-index').then((m) => m.default);
+    searchIndexPromise.then((loaded) => {
+      if (active) setIndex(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [wanted, index]);
+
+  return index;
+}
+
 function HomePage({ query, setQuery, activeCategory, setActiveCategory, view }) {
   const deferredQuery = useDeferredValue(query);
-  const visiblePosts = filterPosts(posts, deferredQuery, activeCategory);
+  const contentIndex = useSearchIndex(deferredQuery);
+  const visiblePosts = filterPosts(posts, deferredQuery, activeCategory, contentIndex);
 
   useEffect(() => {
     const handleResetArticles = () => {

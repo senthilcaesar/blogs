@@ -1,0 +1,38 @@
+@startuml system-diagram-simple
+title Support-to-Engineering Agent Pipeline — Simplified
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultTextAlignment center
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam rectangle {
+  BorderColor #666666
+}
+skinparam cloud {
+  BackgroundColor #333333
+  FontColor #FFFFFF
+  BorderColor #111111
+}
+skinparam ArrowColor #444444
+left to right direction
+
+actor "Seller" as Seller
+rectangle "Support agent" as SA #E3F2FD
+cloud "Microsoft IQ checks\nFoundry IQ · Fabric IQ" as IQ
+cloud "GitHub Issues" as GH
+rectangle "Coding agent" as CA #E3F2FD
+rectangle "Engineer" as ENG
+
+Seller --> SA : ticket
+SA --> IQ : two checks
+SA --> GH : new issue
+GH <-- CA : nightly plan
+GH <-- ENG : morning review
+
+note bottom of IQ
+  Simplified: Foundry IQ and Fabric IQ
+  are merged into one box.
+  Full view: system-diagram.png
+end note
+
+@enduml
