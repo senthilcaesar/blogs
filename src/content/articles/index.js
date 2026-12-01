@@ -49,8 +49,10 @@ import { MarginalProductivityOfLabourArticle } from './MarginalProductivityOfLab
 import { SupportToEngineeringPipelineArticle } from './SupportToEngineeringPipelineArticle';
 import { AgencyAiEraArticle } from './AgencyAiEraArticle';
 import { FirstAiAgentTeamArticle } from './FirstAiAgentTeamArticle';
+import { TerminologiesArticle } from './TerminologiesArticle';
 
 export const articleRegistry = {
+  terminologies: TerminologiesArticle,
   'first-ai-agent-team': FirstAiAgentTeamArticle,
   'agency-ai-era': AgencyAiEraArticle,
   'support-to-engineering-agent-pipeline': SupportToEngineeringPipelineArticle,

@@ -434,6 +434,30 @@ export const posts = [
     },
   },
   {
+    title: 'Terminologies',
+    slug: 'terminologies',
+    category: 'AI',
+    tags: ['ai', 'glossary', 'terminology', 'semantic-indexing', 'vectorization'],
+    excerpt:
+      'Semantic indexing is a method of organizing and retrieving data by understanding its contextual and conceptual meaning rather than relying solely on exact keyword matches.',
+    image: imageUrl('terminologies-card.png'),
+    imageFit: 'contain',
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/terminologies',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Glossary',
+      summary:
+        'Semantic indexing is a method of organizing and retrieving data by understanding its contextual and conceptual meaning rather than relying solely on exact keyword matches.',
+    },
+  },
+  {
     title:
       'What does PR (Pull Request) mean in the context of GitHub and software development?',
     slug: 'pull-request',
