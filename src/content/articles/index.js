@@ -50,8 +50,10 @@ import { SupportToEngineeringPipelineArticle } from './SupportToEngineeringPipel
 import { AgencyAiEraArticle } from './AgencyAiEraArticle';
 import { FirstAiAgentTeamArticle } from './FirstAiAgentTeamArticle';
 import { TerminologiesArticle } from './TerminologiesArticle';
+import { BuildingSharedMeaningArticle } from './BuildingSharedMeaningArticle';
 
 export const articleRegistry = {
+  'building-shared-meaning': BuildingSharedMeaningArticle,
   terminologies: TerminologiesArticle,
   'first-ai-agent-team': FirstAiAgentTeamArticle,
   'agency-ai-era': AgencyAiEraArticle,

@@ -835,6 +835,30 @@ export const posts = [
     },
   },
   {
+    title: 'From Application-Centric to Data-Centric: Building Shared Meaning',
+    slug: 'building-shared-meaning',
+    category: 'Data',
+    tags: ['ontology', 'knowledge-graph', 'semantics', 'neo4j', 'domain-modeling', 'data-modeling'],
+    excerpt:
+      'When data only serves an application, structure can be enough. When data must serve an enterprise, meaning becomes essential.',
+    image: imageUrl('building-shared-meaning-cover.webp'),
+    imageFit: 'contain',
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/building-shared-meaning',
+    author: {
+      name: 'Jesús Barrasa (Neo4j)',
+      role: 'Neo4j',
+      initials: 'JB',
+    },
+    hero: {
+      eyebrow: 'Knowledge Graphs & Semantics',
+      summary:
+        'When data only serves an application, structure can be enough. When data must serve an enterprise, meaning becomes essential.',
+    },
+  },
+  {
     title: "How to Build React UI Packages That Don't Break",
     slug: 'how-to-build-react-ui-packages-that-dont-break',
     category: 'Code',
