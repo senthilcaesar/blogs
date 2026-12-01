@@ -304,7 +304,7 @@ const terms = [
   {
     term: 'Create Semantic Meaning',
     definition:
-      'Add business context to data through ontologies and semantic models, so agents understand data the same way your teams do.',
+      'Add business context to data through ontologies and semantic models, so agents understand data the same way your teams do. This way, agents interpret data using business language, relationships, properties and rules, not raw technical tables.',
     figure: SemanticMeaningDiagram,
   },
 ];
