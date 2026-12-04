@@ -505,12 +505,12 @@ export const posts = [
     },
   },
   {
-    title: 'RLHF: Teaching Models What We Prefer',
+    title: 'How Reinforcement Learning Taught Models to Reason',
     slug: 'rlhf',
     category: 'AI',
-    tags: ['ai', 'llm', 'rlhf', 'alignment', 'reinforcement-learning'],
+    tags: ['ai', 'llm', 'rlhf', 'reasoning', 'reinforcement-learning'],
     excerpt:
-      'Reinforcement Learning from Human Feedback turns human judgment into a training signal: people rank model answers, a reward model learns those preferences, and the model is tuned to match them.',
+      'The best RL systems involve rewards that derive not from subjective human choices but from an objective ground truth.',
     image: imageUrl('rlhf-card.webp'),
     date: 'Oct 2026',
     priority: 'High',
@@ -522,9 +522,9 @@ export const posts = [
       initials: 'TN',
     },
     hero: {
-      eyebrow: 'AI Alignment',
+      eyebrow: 'AI Reasoning',
       summary:
-        'A short introduction to RLHF: why helpfulness cannot be written as a rule, the three-step recipe behind InstructGPT, and where the method falls short.',
+        'Rather than mimicking human reasoning, which might be flawed, the model figured out for itself what good reasoning steps looked like.',
     },
   },
   {
