@@ -292,6 +292,30 @@ export const posts = [
     },
   },
   {
+    title: 'What Factory Electrification Teaches Us About Agentic AI',
+    slug: 'factory-electrification-agentic-ai',
+    category: 'AI',
+    tags: ['ai', 'agents', 'agentic-ai', 'productivity', 'economics', 'history'],
+    excerpt:
+      'Early factories bolted electric motors onto old steam-era shafts and saw little gain; the payoff came decades later, when they redesigned the floor. Companies adding AI agents to unchanged workflows face the same choice, only with far cheaper experiments.',
+    image: imageUrl('factory-electrification-cover.webp'),
+    imageFit: 'contain',
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/factory-electrification-agentic-ai',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Technology & Organisations',
+      summary:
+        'The technology mattered, but the payoff had to wait on the reorganisation. Agentic AI is at the same turning point, with one important difference.',
+    },
+  },
+  {
     title: 'Give Your AI Agent a Memory: A Beginner\'s Step-by-Step Tutorial',
     slug: 'agent-memory-tutorial',
     category: 'AI',

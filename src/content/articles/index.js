@@ -1,3 +1,4 @@
+import { FactoryElectrificationAgenticAiArticle } from './FactoryElectrificationAgenticAiArticle';
 import { DeliveryMethodologyArticle } from './DeliveryMethodologyArticle';
 import { ExpressingThoughtsClearlyArticle } from './ExpressingThoughtsClearlyArticle';
 import { PullRequestArticle } from './PullRequestArticle';
@@ -53,6 +54,7 @@ import { TerminologiesArticle } from './TerminologiesArticle';
 import { BuildingSharedMeaningArticle } from './BuildingSharedMeaningArticle';
 
 export const articleRegistry = {
+  'factory-electrification-agentic-ai': FactoryElectrificationAgenticAiArticle,
   'building-shared-meaning': BuildingSharedMeaningArticle,
   terminologies: TerminologiesArticle,
   'first-ai-agent-team': FirstAiAgentTeamArticle,
