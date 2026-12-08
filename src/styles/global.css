@@ -4099,6 +4099,63 @@ body[data-theme='dark'] .tab-card__tab:hover::before {
   border-top-right-radius: 0;
 }
 
+/* Six-tab variant: equal columns, every tab centred; wraps to 3 × 2 on narrow screens */
+.tab-card--six .tab-card__tabs {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.tab-card--six .tab-card__tab,
+.tab-card--six .tab-card__tab:nth-child(2),
+.tab-card--six .tab-card__tab:nth-child(3) {
+  justify-self: stretch;
+  padding: 0.5rem 0.6rem 0.55rem;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.tab-card--six .tab-card__tab::before,
+.tab-card--six .tab-card__tab:nth-child(2)::before,
+.tab-card--six .tab-card__tab:nth-child(3)::before {
+  border-radius: 10px 10px 0 0;
+  transform-origin: bottom center;
+}
+
+/* Only the outermost tabs square the box corner */
+.tab-card--six[data-active='2'] .tab-card__panel {
+  border-top-right-radius: var(--radius-md);
+}
+
+.tab-card--six[data-active='5'] .tab-card__panel {
+  border-top-right-radius: 0;
+}
+
+/* Wide variant: grows past the reading column on large screens. It uses
+   margins, not a transform, so the fixed tooltip sheets inside still work. */
+.article-content .tab-card--wide {
+  width: max(100%, min(1180px, calc(100vw - 48px)));
+  margin-left: calc((100% - max(100%, min(1180px, calc(100vw - 48px)))) / 2);
+}
+
+/* The "On this page" rail fills the left gutter from 1380px, so grow right only */
+@media (min-width: 1380px) {
+  .article-content .tab-card--wide {
+    width: min(1180px, calc(50% + 50vw - 24px));
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .tab-card--six .tab-card__tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.35rem;
+  }
+
+  .tab-card--six[data-active] .tab-card__panel {
+    border-top-left-radius: var(--radius-md);
+    border-top-right-radius: var(--radius-md);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab-card__tab::before {
     transition: none;

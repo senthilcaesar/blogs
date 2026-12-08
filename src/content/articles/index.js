@@ -43,6 +43,7 @@ import { VsCodeMcpServersArticle } from './VsCodeMcpServersArticle';
 import { ClaudeMdFileArticle } from './ClaudeMdFileArticle';
 import { HooksInClaudeArticle } from './HooksInClaudeArticle';
 import { ClaudePluginsArticle } from './ClaudePluginsArticle';
+import { AgenticCodingFrameworksArticle } from './AgenticCodingFrameworksArticle';
 import { NamsAgenticGraphRagArticle } from './NamsAgenticGraphRagArticle';
 import { MicrosoftLearnMcpClaudeCodeArticle } from './MicrosoftLearnMcpClaudeCodeArticle';
 import { OntologiesMainCharacterArticle } from './OntologiesMainCharacterArticle';
@@ -65,6 +66,7 @@ export const articleRegistry = {
   'microsoft-learn-mcp-server-in-claude-code': MicrosoftLearnMcpClaudeCodeArticle,
   'hooks-in-claude': HooksInClaudeArticle,
   'claude-plugins': ClaudePluginsArticle,
+  'agentic-coding-frameworks-for-beginners': AgenticCodingFrameworksArticle,
   'nams-agentic-graphrag': NamsAgenticGraphRagArticle,
   'your-claude-md-file': ClaudeMdFileArticle,
   'formulating-thoughts-to-expressing-them-clearly':

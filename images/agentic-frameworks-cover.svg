@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t d">
+  <title id="t">Six agentic coding frameworks</title>
+  <desc id="d">Six labelled tiles grouped into four families: skills libraries (Superpowers, gstack), spec-driven (Spec Kit, OpenSpec), agent team (BMAD-METHOD) and context engineering (GSD), all sitting on top of a coding agent bar.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b26"/>
+    </linearGradient>
+    <style>
+      text { font-family: 'IBM Plex Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .eyebrow { font-size: 22px; letter-spacing: 3px; fill: #8b949e; font-weight: 600; }
+      .title { font-size: 54px; fill: #f0f6fc; font-weight: 700; }
+      .fam { font-size: 17px; letter-spacing: 1.5px; font-weight: 600; }
+      .tile { font-size: 28px; font-weight: 700; fill: #0d1117; }
+      .base { font-size: 20px; fill: #c9d1d9; font-weight: 500; letter-spacing: 1px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <text x="70" y="92" class="eyebrow">AGENTIC CODING · A BEGINNER'S GUIDE</text>
+  <text x="70" y="160" class="title">Six frameworks that give your</text>
+  <text x="70" y="222" class="title">coding agent a process</text>
+
+  <!-- Skills libraries -->
+  <text x="70" y="300" class="fam" fill="#ff8a3d">SKILLS LIBRARIES</text>
+  <rect x="70" y="316" width="250" height="84" rx="16" fill="#ff8a3d"/>
+  <text x="195" y="368" class="tile" text-anchor="middle">Superpowers</text>
+  <rect x="70" y="414" width="250" height="84" rx="16" fill="#ff8a3d" fill-opacity="0.85"/>
+  <text x="195" y="466" class="tile" text-anchor="middle">gstack</text>
+
+  <!-- Spec-driven -->
+  <text x="350" y="300" class="fam" fill="#7dd3fc">SPEC-DRIVEN</text>
+  <rect x="350" y="316" width="250" height="84" rx="16" fill="#7dd3fc"/>
+  <text x="475" y="368" class="tile" text-anchor="middle">Spec Kit</text>
+  <rect x="350" y="414" width="250" height="84" rx="16" fill="#7dd3fc" fill-opacity="0.85"/>
+  <text x="475" y="466" class="tile" text-anchor="middle">OpenSpec</text>
+
+  <!-- Agent team -->
+  <text x="630" y="300" class="fam" fill="#c4b5fd">AGENT TEAM</text>
+  <rect x="630" y="316" width="250" height="182" rx="16" fill="#c4b5fd"/>
+  <text x="755" y="417" class="tile" text-anchor="middle">BMAD-METHOD</text>
+
+  <!-- Context engineering -->
+  <text x="910" y="300" class="fam" fill="#fde68a">CONTEXT ENGINEERING</text>
+  <rect x="910" y="316" width="220" height="182" rx="16" fill="#fde68a"/>
+  <text x="1020" y="417" class="tile" text-anchor="middle">GSD</text>
+
+  <!-- Base layer: the coding agent -->
+  <rect x="70" y="528" width="1060" height="58" rx="14" fill="none" stroke="#30363d" stroke-width="2"/>
+  <text x="600" y="565" class="base" text-anchor="middle">YOUR CODING AGENT · Claude Code · Codex · Cursor · Gemini CLI</text>
+</svg>
