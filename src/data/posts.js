@@ -3,29 +3,6 @@ const imageUrl = (fileName) =>
 
 export const posts = [
   {
-    title: 'Six Agentic Coding Frameworks, Explained for Beginners',
-    slug: 'agentic-coding-frameworks-for-beginners',
-    category: 'AI',
-    tags: ['ai', 'claude-code', 'agents', 'frameworks', 'spec-driven-development', 'tutorial'],
-    excerpt:
-      'Superpowers, gstack, Spec Kit, BMAD-METHOD, GSD and OpenSpec give your coding agent a process: plan first, test first, review before shipping. One feature, built six ways.',
-    image: imageUrl('agentic-frameworks-cover.svg'),
-    date: 'Dec 2026',
-    priority: 'High',
-    type: 'local',
-    route: '/posts/agentic-coding-frameworks-for-beginners',
-    author: {
-      name: 'Senthil Palanivelu',
-      role: 'AI Architecture Explainer',
-      initials: 'SP',
-    },
-    hero: {
-      eyebrow: 'Agentic Coding',
-      summary:
-        'What each framework adds to Claude Code, how to install it, its key commands, and the step it handles in one workshop sign-up app followed from idea to launch, including debugging and testing.',
-    },
-  },
-  {
     title: 'Install Microsoft Learn MCP Server in Claude Code',
     slug: 'microsoft-learn-mcp-server-in-claude-code',
     category: 'AI',
@@ -749,6 +726,29 @@ export const posts = [
       eyebrow: 'AI Engineering',
       summary:
         'An eval is not a test that proves your agent works — it is the instrument that makes changes in its behaviour visible. Here is what one is made of.',
+    },
+  },
+  {
+    title: 'Six Agentic Coding Frameworks, Explained for Beginners',
+    slug: 'agentic-coding-frameworks-for-beginners',
+    category: 'AI',
+    tags: ['ai', 'claude-code', 'agents', 'frameworks', 'spec-driven-development', 'tutorial'],
+    excerpt:
+      'Superpowers, gstack, Spec Kit, BMAD-METHOD, GSD and OpenSpec give your coding agent a process: plan first, test first, review before shipping. One feature, built six ways.',
+    image: imageUrl('agentic-frameworks-cover.svg'),
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/agentic-coding-frameworks-for-beginners',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Agentic Coding',
+      summary:
+        'What each framework adds to Claude Code, how to install it, its key commands, and the step it handles in one workshop sign-up app followed from idea to launch, including debugging and testing.',
     },
   },
   {

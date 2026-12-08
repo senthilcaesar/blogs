@@ -2490,6 +2490,40 @@ body[data-theme='dark'] .highlight-green {
   border-bottom: 0;
 }
 
+mark.highlight-red,
+.highlight-red {
+  background: color-mix(in srgb, var(--danger) 11%, transparent);
+  color: inherit;
+  padding: 0.12em 0.3em;
+  border-radius: 3px;
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+body[data-theme='dark'] mark.highlight-red,
+body[data-theme='dark'] .highlight-red {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: inherit;
+  border-bottom: 0;
+}
+
+mark.highlight-brown,
+.highlight-brown {
+  background: color-mix(in srgb, var(--accent-purple) 14%, transparent);
+  color: inherit;
+  padding: 0.12em 0.3em;
+  border-radius: 3px;
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+body[data-theme='dark'] mark.highlight-brown,
+body[data-theme='dark'] .highlight-brown {
+  background: color-mix(in srgb, #c8a27a 22%, transparent);
+  color: inherit;
+  border-bottom: 0;
+}
+
 mark.highlight-sea,
 .highlight-sea {
   background: color-mix(in srgb, #1f8fa3 13%, transparent);
@@ -4376,4 +4410,71 @@ body[data-theme='dark'] .highlight-cyan {
 
 .article-content .q-folder .q-file__text {
   margin: 0.15rem 0 0;
+}
+
+/* RLHF pipeline diagram (RlhfPipelineDiagram.jsx) */
+.rlhf-pipe {
+  margin: 1.75rem 0 0;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+}
+
+.rlhf-pipe__scroll { overflow-x: auto; }
+.rlhf-pipe svg { display: block; width: 100%; min-width: 620px; height: auto; font-family: var(--font-article); }
+
+.rlhf-pipe .rp-stage > rect { fill: var(--surface-strong); stroke: var(--border-strong); stroke-width: 1; }
+.rlhf-pipe .rp-step { fill: var(--accent); font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; }
+.rlhf-pipe .rp-title { fill: var(--text); font-size: 19px; font-weight: 600; }
+.rlhf-pipe .rp-text { fill: var(--text); font-size: 15.5px; }
+.rlhf-pipe .rp-muted { fill: var(--text-muted); }
+.rlhf-pipe .rp-small { font-size: 13.5px; }
+
+.rlhf-pipe .rp-model { --tone: var(--text-muted); }
+.rlhf-pipe .rp-model--sft { --tone: var(--accent-purple); }
+.rlhf-pipe .rp-model--rm { --tone: var(--success); }
+.rlhf-pipe .rp-model--final { --tone: var(--accent); }
+.rlhf-pipe .rp-model > rect {
+  fill: color-mix(in srgb, var(--tone) 12%, var(--bg));
+  stroke: var(--tone);
+  stroke-width: 2;
+}
+.rlhf-pipe .rp-model__icon { color: var(--tone); }
+.rlhf-pipe .rp-model__name { fill: var(--text); font-size: 17px; font-weight: 600; }
+
+.rlhf-pipe .rp-row-icon { color: var(--text-soft); }
+.rlhf-pipe .rp-row-icon--person { color: var(--accent); }
+.rlhf-pipe .rp-row-icon--sft { color: var(--accent-purple); }
+.rlhf-pipe .rp-row-icon--rm { color: var(--success); }
+.rlhf-pipe .rp-row-icon--muted { color: var(--text-muted); }
+
+.rlhf-pipe .rp-chip > rect { fill: var(--bg); stroke: var(--accent-purple); }
+.rlhf-pipe .rp-chip text { fill: var(--accent-purple); font-size: 14px; font-weight: 600; }
+
+.rlhf-pipe .rp-flow line { stroke: var(--text-muted); stroke-width: 1.75; }
+.rlhf-pipe .rp-arrowhead { fill: var(--text-muted); }
+.rlhf-pipe .rp-loop { fill: none; stroke: var(--success); stroke-width: 1.75; stroke-dasharray: 6 5; }
+.rlhf-pipe .rp-loop-label { fill: var(--text-soft); font-size: 14.5px; }
+.rlhf-pipe .rp-model__disc { fill: var(--bg); stroke: none; }
+.rlhf-pipe .rp-flow > path { fill: none; stroke: var(--text-muted); stroke-width: 1.75; }
+
+.rlhf-pipe figcaption { margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-muted); }
+
+/* List beside the RLHF pipeline diagram on wide screens; stacked otherwise */
+@media (min-width: 1360px) {
+  .rlhf-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 2.5rem;
+    align-items: start;
+    width: 1240px;
+    margin-left: calc(50% - 620px);
+  }
+
+  .rlhf-split > .rlhf-pipe {
+    position: sticky;
+    top: 88px;
+    margin-top: 1rem;
+  }
 }

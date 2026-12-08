@@ -1,5 +1,6 @@
 import { FileText, Folder } from 'lucide-react';
 import { CodeCard } from '../../components/CodeCard';
+import { RlhfPipelineDiagram } from './RlhfPipelineDiagram';
 
 const loopImg = new URL('../../../images/rlhf-1.webp', import.meta.url).href;
 const stepsImg = new URL('../../../images/rlhf-2.webp', import.meta.url).href;
@@ -45,14 +46,25 @@ export function RlhfArticle() {
       </figure>
 
       <p className="article-lead">
-        In 2022, Google researchers put this question to a large language model, after one example that gave only an answer, and it replied, &quot;The answer is 27.&quot; The question takes two steps in the right order: take away the 20 apples used for lunch, then add the 6 bought. Now ask a model to explain the answer to a friend who finds word problems confusing. This time there&apos;s no right answer, only better and worse ones. Those two questions show two different kinds of reinforcement learning: one that asks people which answer they prefer, for questions like the explanation, and one that checks the answer against the truth, for questions like the apple count.
+        In 2022, Google researchers first showed a large language model a different word problem with only its final answer, and none of the steps that led to it. Then they asked it this one. It copied the pattern, skipped the steps, and said, &quot;The answer is 27.&quot; The right answer is 9: take away the 20 apples used for lunch (23 &minus; 20 = 3), then add the 6 bought (3 + 6 = 9). To train a model to answer better, you need a way to score its answers, and how you score depends on the kind of question. The same apples can show both kinds, so this article asks a model two different questions about them:
+      </p>
+      <ol className="bullet-list" style={p}>
+        <li>
+          <strong>The count:</strong> &quot;How many apples do they have?&quot; It has one right answer, 9, and a few lines of code can check it.
+        </li>
+        <li>
+          <strong>The explanation:</strong> &quot;Explain the answer to a friend who finds word problems confusing.&quot; It has no single right answer, only better and worse ones, and only a person can judge which is better.
+        </li>
+      </ol>
+      <p style={p}>
+        Each question needs its own kind of reinforcement learning. For the explanation, you ask people which answer they prefer. For the count, you check the answer against the truth.
       </p>
 
 
       <section className="article-panel">
         <h2>Why a model says 27</h2>
         <p>
-          A raw language model is trained to do one thing: predict the next token, a word or a piece of one. Asked about the apples, it went straight to a number. Nobody can say exactly how it landed on 27, but it never wrote down the two steps the question needs: 23 &minus; 20 = 3, then 3 + 6 = 9. It answered in one jump, and one jump is all next-token prediction asks of it. When they showed it the same example with the working spelled out, it wrote its own steps too, &quot;23 &minus; 20 = 3 &hellip; 3 + 6 = 9&quot;, and got 9. Wei and colleagues called this chain-of-thought prompting.
+          A raw language model is trained to do one thing: predict the next token, a word or a piece of one. Asked about the apples, it went straight to a number. Nobody can say exactly how it landed on 27, but it never wrote down the two steps the question needs: 23 &minus; 20 = 3, then 3 + 6 = 9. It went straight from the question to a number. It was trained only to guess the next word, and after a maths question, the next word is usually a number. So it wrote one. When they showed it the same example with the working spelled out, it wrote its own steps too, &quot;23 &minus; 20 = 3 &hellip; 3 + 6 = 9&quot;, and got 9. Wei and colleagues called this chain-of-thought prompting.
         </p>
         <p style={p}>
           Worse, the model only moves forward. Once it has written &quot;27&quot;, that token is part of the text it continues from, and nothing in its training specifically rewarded it for stopping to check. It picked up a little of that habit from human writing, but not reliably.
@@ -77,19 +89,34 @@ export function RlhfArticle() {
         </div>
 
         <p style={{ marginTop: '1.75rem' }}>
-          OpenAI&apos;s InstructGPT work laid out the recipe in three steps.
+          OpenAI&apos;s InstructGPT work (
+          <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noreferrer">
+            Ouyang et al., 2022
+          </a>
+          ) laid out the recipe in three steps.
         </p>
+        <div className="rlhf-split">
         <ol className="bullet-list" style={p}>
           <li>
             <strong>Show it how.</strong> A labeller writes a good answer to a prompt, such as a clear explanation of the apple count for a friend who finds word problems confusing, and the model is fine-tuned on many such examples. This is supervised fine-tuning (SFT).
           </li>
           <li>
-            <strong>Teach a judge.</strong> The model writes several answers to the same prompt, say four explanations of the apple count, and a labeller ranks them from best to worst. Those rankings train a second model, the reward model, which learns to give any answer a score for how much a person would like it.
+            <strong>Teach a judge.</strong> The model writes several answers to the same prompt, say four explanations of the apple count, and a labeller ranks them from best to worst. Those rankings train a second model, the <mark className="highlight-green">reward model</mark>, which learns to score answers the way a person would.
           </li>
           <li>
-            <strong>Practise against the judge.</strong> The model answers new prompts, the reward model scores each answer, and an algorithm called proximal policy optimisation (PPO) nudges the model towards higher-scoring answers. No human has to watch this step; the reward model stands in for them.
+            <strong>Practise against the judge.</strong> Now the model practises on its own. You take a copy of the <mark className="highlight-brown">SFT model</mark> and give it a new question. It writes an answer, and the <mark className="highlight-green">reward model</mark> gives that answer a score. A method called proximal policy optimisation (PPO) then adjusts the copy slightly, so that next time it is a little more likely to write the kind of answer that scored well. Then comes another question, and another, thousands of times. Each round makes the copy a little better, and by the end it has changed so much that it gets a new name: the <mark className="highlight-red">RLHF model</mark>. InstructGPT is one. No person has to watch any of this, because the <mark className="highlight-green">reward model</mark> does the judging.
+            <p style={{ marginTop: '0.5rem' }}>
+              Why train a copy? So that the original <mark className="highlight-brown">SFT model</mark> stays unchanged, as a reference. The <mark className="highlight-green">reward model</mark> isn&apos;t perfect, and the copy could learn to fool it, for example with strange or rambling text that happens to get a high score. To prevent that, PPO keeps comparing the copy with the original. If the copy starts writing answers the original never would, it loses points, even when the judge liked them.
+            </p>
           </li>
         </ol>
+
+        <RlhfPipelineDiagram />
+        </div>
+
+        <p style={p}>
+          The pipeline doesn&apos;t have to stop at the <mark className="highlight-red">RLHF model</mark>. The dashed line in the diagram shows steps 2 and 3 running again. This time the <mark className="highlight-red">RLHF model</mark> writes the answers, a labeller ranks them as before, and those rankings train a new judge. Step 3 then runs again on a copy of the <mark className="highlight-red">RLHF model</mark>, with the new judge doing the scoring. Why go round again? The first judge learned only from answers the <mark className="highlight-brown">SFT model</mark> wrote. As the model improves, it starts writing new kinds of answers that the judge never saw while it was learning. Faced with something unfamiliar, the judge is more likely to get the score wrong, rating a poor answer highly or a good answer poorly. It&apos;s like a teacher who has only ever marked beginners&apos; essays and is suddenly handed advanced ones. Fresh rankings from people show the judge what good and bad look like at the model&apos;s new level. That&apos;s why the loop exists: it keeps the judge and the model improving together.
+        </p>
 
         <div style={{ margin: '1.75rem 0 0' }}>
           <img
@@ -103,7 +130,7 @@ export function RlhfArticle() {
           It worked. OpenAI reported that labellers preferred answers from a 1.3-billion-parameter InstructGPT model over those from the 175-billion-parameter GPT-3, a model more than 100 times larger. Feedback did more for usefulness than size did.
         </p>
         <p style={p}>
-          The catch is that the model learns what the labellers liked, which isn&apos;t always what is true. For an explanation, liking is the point. For the count itself, it isn&apos;t: a labeller skimming a hundred answers could rank a confident, friendly &quot;27&quot; above a clumsy but correct &quot;9&quot;. On a long proof or a page of code, that kind of slip is far easier to miss, and the model can learn to please the reward model rather than the person: confident tone, extra length, polite filler. A preference is a stand-in for correctness, and a model trained on it gets good at the stand-in.
+          The catch is that RLHF teaches a model to be liked, and being liked isn&apos;t the same as being right. For the explanation, that&apos;s fine: if people find it clear, it is clear. But suppose you used people&apos;s preferences for the count too. A labeller rushing through a hundred answers might pick a confident, friendly &quot;27&quot; over a clumsy but correct &quot;9&quot;. On a long maths proof or a page of code, they might miss the mistake entirely. The model would learn that sounding sure of itself earns praise, even when the answer is wrong.
         </p>
       </section>
 
@@ -179,6 +206,11 @@ export function RlhfArticle() {
           <li>
             <a href="https://openai.com/index/instruction-following/" target="_blank" rel="noreferrer">
               Aligning language models to follow instructions (OpenAI)
+            </a>
+          </li>
+          <li>
+            <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noreferrer">
+              Training language models to follow instructions with human feedback (Ouyang et al., OpenAI, 2022)
             </a>
           </li>
           <li>
