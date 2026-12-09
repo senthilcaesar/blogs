@@ -147,6 +147,15 @@ export function FactoryElectrificationAgenticAiArticle() {
               Research: How Companies Are Organizing Work Around Agents (Harvard Business Review, December 2026)
             </a>
           </li>
+          <li>
+            <a
+              href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents"
+              target="_blank"
+              rel="noreferrer"
+            >
+              How Anthropic's engineers turn ideas into AI agents (Claude, December 2026)
+            </a>
+          </li>
         </ul>
       </section>
     </>
