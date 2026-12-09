@@ -77,7 +77,17 @@ export function RlhfArticle() {
       <section className="article-panel">
         <h2>The first fix: ask people which answer they prefer</h2>
         <p>
-          For most of what people ask a chat model, there&apos;s no formula for a good answer. Take the explanation for a friend who finds word problems confusing. Nobody can write &quot;clear&quot; or &quot;helpful&quot; down as a rule, but people can tell an explanation that makes it click from one that buries the friend in formulas when they see it. Reinforcement Learning from Human Feedback (RLHF) turns that judgment into a score. People compare the model&apos;s answers and pick the better ones, and the model is tuned to produce more of what they picked.
+          For most of what people ask a chat model, there&apos;s no formula for a good answer. Take the explanation for a friend who finds word problems confusing. Nobody can write &quot;clear&quot; or &quot;helpful&quot; down as a rule, but people can tell an explanation that makes it click from one that buries the friend in formulas when they see it.{' '}
+          <span className="term-tip" tabIndex={0} aria-describedby="tip-reinforcement-learning">
+            Reinforcement Learning
+            <span id="tip-reinforcement-learning" role="tooltip" className="term-tip__bubble">
+              Through this process, an A.I. system can learn behavior through extensive trial and error. By working through thousands of math problems, for instance, it can learn which methods lead to the right answer and which do not. Researchers have designed feedback mechanisms that show the system when it has done something right and when it has done something wrong.
+              <span style={{ display: 'block', marginTop: '0.75rem' }}>
+                Reinforcement learning is the method that companies use to build reasoning systems.
+              </span>
+            </span>
+          </span>{' '}
+          from Human Feedback (RLHF) turns that judgment into a score. People compare the model&apos;s answers and pick the better ones, and the model is tuned to produce more of what they picked.
         </p>
 
         <div style={{ margin: '1.75rem 0 0' }}>
