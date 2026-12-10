@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { NotepadText } from 'lucide-react';
 
 // True on phone-width screens, where diagrams stack their panels vertically.
 function useNarrow() {
@@ -18,6 +19,22 @@ function useNarrow() {
   }, []);
   return narrow;
 }
+
+// A dotted term that shows a short definition on hover or keyboard focus.
+function TermTip({ children, tip }) {
+  const tooltipId = useId();
+  return (
+    <span className="term-tip" tabIndex={0} aria-describedby={tooltipId}>
+      {children}
+      <span id={tooltipId} role="tooltip" className="term-tip__bubble">
+        {tip}
+      </span>
+    </span>
+  );
+}
+
+const mambaTip =
+  'Mamba is a neural network architecture built on State Space Models (SSMs) designed as a fast, linear-time alternative to Transformers for long sequences like text, audio, and genomics';
 
 const ink = { fill: 'var(--text)', fontFamily: 'var(--font-article)' };
 const muted = { fill: 'var(--text-muted)', fontFamily: 'var(--font-article)' };
@@ -293,8 +310,240 @@ function SemanticMeaningDiagram() {
   );
 }
 
+// State-space model: read one word at a time, update a fixed-size state,
+// and use that state to work out the next word.
+const ssmSteps = [
+  { word: 'The', next: 'cat', bars: [0.35, 0.6, 0.2, 0.45] },
+  { word: 'cat', next: 'sat', bars: [0.7, 0.4, 0.55, 0.3] },
+  { word: 'sat', next: 'on', bars: [0.5, 0.8, 0.35, 0.6] },
+  { word: 'on', next: 'the', bars: [0.3, 0.55, 0.75, 0.45] },
+  { word: 'the', next: 'mat', bars: [0.6, 0.35, 0.5, 0.85] },
+];
+const SSM_IN_W = 70;
+const SSM_IN_H = 30;
+const SSM_STATE_W = 84;
+const SSM_STATE_H = 44;
+
+function SsmState({ x, y, bars }) {
+  const barW = 10;
+  const gap = 7;
+  const total = bars.length * barW + (bars.length - 1) * gap;
+  const maxH = 26;
+  const base = y + maxH / 2;
+  return (
+    <g>
+      <rect
+        x={x - SSM_STATE_W / 2}
+        y={y - SSM_STATE_H / 2}
+        width={SSM_STATE_W}
+        height={SSM_STATE_H}
+        rx="10"
+        fill="var(--surface-strong)"
+        stroke="var(--accent)"
+        strokeWidth="1.5"
+      />
+      {bars.map((v, i) => (
+        <rect
+          key={i}
+          x={x - total / 2 + i * (barW + gap)}
+          y={base - v * maxH}
+          width={barW}
+          height={v * maxH}
+          rx="2"
+          fill="var(--accent)"
+          opacity="0.75"
+        />
+      ))}
+    </g>
+  );
+}
+
+function StateSpaceDiagram() {
+  const narrow = useNarrow();
+  const n = ssmSteps.length;
+
+  // Wide: steps run left to right. Narrow: steps run top to bottom.
+  const step = narrow ? 92 : 120;
+  const first = narrow ? 76 : 140;
+  const width = narrow ? 340 : first + (n - 1) * step + 70;
+  const height = narrow ? first + (n - 1) * step + 50 : 286;
+  const pos = (i) =>
+    narrow
+      ? { inX: 55, stateX: 170, outX: 285, y: first + i * step }
+      : { x: first + i * step, outY: 52, stateY: 148, inY: 244 };
+
+  const arrow = { stroke: 'var(--border-strong)', strokeWidth: 1.5, markerEnd: 'url(#ssm-arrow)' };
+  const carry = { stroke: 'var(--accent)', strokeWidth: 2, markerEnd: 'url(#ssm-carry)' };
+
+  return (
+    <figure style={{ margin: '1.5rem 0 0.5rem' }}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        width="100%"
+        role="img"
+        aria-label="A state-space model reads the sentence 'The cat sat on the' one word at a time. After each word it updates a small state of the same size and passes it on to the next step. At every step it uses the state to work out the next word: cat, sat, on, the, mat."
+        style={{ display: 'block', margin: '0 auto', maxWidth: narrow ? 420 : 720 }}
+      >
+        <defs>
+          <marker id="ssm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--border-strong)" />
+          </marker>
+          <marker id="ssm-carry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+
+        {narrow
+          ? [
+              ['Input', 55],
+              ['State', 170],
+              ['Next word', 285],
+            ].map(([label, x]) => (
+              <text key={label} x={x} y="26" fontSize="12" fontWeight="600" textAnchor="middle" style={muted}>
+                {label}
+              </text>
+            ))
+          : [
+              ['Next word', 52],
+              ['State', 148],
+              ['Input', 244],
+            ].map(([label, y]) => (
+              <text key={label} x="14" y={y + 4} fontSize="12" fontWeight="600" style={muted}>
+                {label}
+              </text>
+            ))}
+
+        {ssmSteps.map(({ word, next, bars }, i) => {
+          const p = pos(i);
+          const isLast = i === n - 1;
+          const [inX, inY] = narrow ? [p.inX, p.y] : [p.x, p.inY];
+          const [stX, stY] = narrow ? [p.stateX, p.y] : [p.x, p.stateY];
+          const [outX, outY] = narrow ? [p.outX, p.y] : [p.x, p.outY];
+
+          // Arrow ends sit just outside each box.
+          const inToState = narrow
+            ? [inX + SSM_IN_W / 2 + 2, inY, stX - SSM_STATE_W / 2 - 4, stY]
+            : [inX, inY - SSM_IN_H / 2 - 2, stX, stY + SSM_STATE_H / 2 + 4];
+          const stateToOut = narrow
+            ? [stX + SSM_STATE_W / 2 + 2, stY, outX - SSM_IN_W / 2 - 4, outY]
+            : [stX, stY - SSM_STATE_H / 2 - 2, outX, outY + SSM_IN_H / 2 + 4];
+          const toNext = narrow
+            ? [stX, stY + SSM_STATE_H / 2 + 2, stX, stY + step - SSM_STATE_H / 2 - 4]
+            : [stX + SSM_STATE_W / 2 + 2, stY, stX + step - SSM_STATE_W / 2 - 4, stY];
+
+          return (
+            <g key={word + i}>
+              <line x1={inToState[0]} y1={inToState[1]} x2={inToState[2]} y2={inToState[3]} {...arrow} />
+              <line x1={stateToOut[0]} y1={stateToOut[1]} x2={stateToOut[2]} y2={stateToOut[3]} {...arrow} />
+              {!isLast && <line x1={toNext[0]} y1={toNext[1]} x2={toNext[2]} y2={toNext[3]} {...carry} />}
+
+              <rect
+                x={inX - SSM_IN_W / 2}
+                y={inY - SSM_IN_H / 2}
+                width={SSM_IN_W}
+                height={SSM_IN_H}
+                rx="8"
+                fill="var(--surface-strong)"
+                stroke="var(--border-strong)"
+              />
+              <text x={inX} y={inY + 4} fontSize="12.5" fontWeight="600" textAnchor="middle" style={ink}>
+                {word}
+              </text>
+
+              <SsmState x={stX} y={stY} bars={bars} />
+              {i === 0 && (
+                <text
+                  x={stX + 9}
+                  y={stY + SSM_STATE_H / 2 + 20}
+                  fontSize="11"
+                  fontStyle="italic"
+                  style={halo}
+                >
+                  numbers, not words
+                </text>
+              )}
+
+              <rect
+                x={outX - SSM_IN_W / 2}
+                y={outY - SSM_IN_H / 2}
+                width={SSM_IN_W}
+                height={SSM_IN_H}
+                rx={SSM_IN_H / 2}
+                fill="none"
+                stroke="var(--border-strong)"
+                strokeDasharray="4 3"
+              />
+              <text x={outX} y={outY + 4} fontSize="12.5" textAnchor="middle" style={muted}>
+                {next}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption
+        style={{
+          marginTop: '0.75rem',
+          fontSize: '0.9rem',
+          color: 'var(--text-muted)',
+          textAlign: 'center',
+        }}
+      >
+        The model reads “The cat sat on the” one word at a time. After each word, it updates
+        the same small state and passes it on. Then it uses that state to work out the next word.
+      </figcaption>
+    </figure>
+  );
+}
+
+// A "Notes" button that shows or hides a term's note. The note flips down from
+// its top edge when it opens and flips back up when it closes.
+const FLIP_OUT_MS = 420;
+
+function NotesToggle({ children }) {
+  // 'closed' → hidden; 'open' → flipping down / shown; 'closing' → flipping up.
+  const [phase, setPhase] = useState('closed');
+  const noteId = useId();
+  const open = phase === 'open';
+
+  // Hide the note once the flip-up finishes. The timer is a fallback for
+  // browsers (and reduced-motion settings) where no animationend event fires.
+  useEffect(() => {
+    if (phase !== 'closing') return undefined;
+    const timer = setTimeout(() => setPhase('closed'), FLIP_OUT_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const toggle = () => setPhase((p) => (p === 'open' ? 'closing' : 'open'));
+
+  return (
+    <div className="notes-toggle">
+      <button
+        type="button"
+        className="notes-toggle__button"
+        aria-expanded={open}
+        aria-controls={noteId}
+        onClick={toggle}
+      >
+        <NotepadText className="notes-toggle__icon" size={17} aria-hidden="true" />
+        <span className="notes-toggle__label">{open ? 'Hide notes' : 'Notes'}</span>
+      </button>
+      <div
+        id={noteId}
+        className={`notes-toggle__panel notes-toggle__panel--${phase}`}
+        hidden={phase === 'closed'}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && phase === 'closing') setPhase('closed');
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 // Add new terms to the end of this list; each one renders as its own card.
-// A term can carry an optional `figure` component, drawn under its definition.
+// A term can carry an optional `figure` component, drawn under its definition,
+// and an optional `note`, hidden behind a "Notes" button under the figure.
 const terms = [
   {
     term: 'Semantic Indexing',
@@ -307,17 +556,57 @@ const terms = [
       'Add business context to data through ontologies and semantic models, so agents understand data the same way your teams do. This way, agents interpret data using business language, relationships, properties and rules, not raw technical tables.',
     figure: SemanticMeaningDiagram,
   },
+  {
+    term: 'State-Space Models',
+    definition: (
+      <>
+        State-space models are designed to process sequences of data. A sequence is anything that comes in order, like the words in a sentence or the readings from a sensor. The model reads a sequence one step at a time. As it goes, it keeps a short summary of everything it has seen so far. That summary is called the state. At each new step, the model updates the state and uses it to work out what comes next. Transformers, the design behind most AI chat tools, work differently. They compare every word with every other word, so the work grows very fast as the text gets longer. A state-space model only carries its summary forward, so the work grows in step with the length. That makes it a good fit for very long sequences.{' '}
+        <TermTip tip={mambaTip}>Mamba</TermTip> is a well-known example.
+      </>
+    ),
+    figure: StateSpaceDiagram,
+    note: (
+      <aside className="sticky-note" aria-label="Note: what the state saves">
+        <div className="sticky-note__paper">
+          <h4 className="sticky-note__title">So will “The cat” be saved as the state?</h4>
+          <p>
+            Not as the words themselves. The model never saves the text “The cat” anywhere. The
+            state is a fixed-size list of numbers, and after each word the model mixes that word
+            into those numbers.
+          </p>
+          <ul className="sticky-note__checks">
+            <li>
+              After “The”: the numbers hold something like “a sentence is starting, and a noun
+              probably comes next.”
+            </li>
+            <li>
+              After “cat”: the model updates the same numbers. Now they hold something like “the
+              subject is an animal, and an action probably comes next.”
+            </li>
+          </ul>
+          <p>
+            So the state is a summary of what has mattered so far, not a copy of it. That’s why it
+            can stay the same size whether the model has read two words or two million. Because
+            the space is fixed, some details fade as new words come in. The model learns during
+            training what is worth keeping. Transformers make the opposite trade: they keep every
+            word, which costs more but loses nothing.
+          </p>
+        </div>
+      </aside>
+    ),
+  },
 ];
 
 export function TerminologiesArticle() {
   return (
     <section className="article-stack">
-      {terms.map(({ term, definition, figure: Figure }) => (
+      {terms.map(({ term, definition, figure: Figure, note }) => (
         <article className="insight-card" key={term}>
           <div style={{ minWidth: 0, flex: 1 }}>
             <h3 style={{ marginTop: 0 }}>{term}</h3>
             <p>{definition}</p>
             {Figure && <Figure />}
+            {note && <NotesToggle>{note}</NotesToggle>}
           </div>
         </article>
       ))}

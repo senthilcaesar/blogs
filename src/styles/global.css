@@ -4517,3 +4517,280 @@ body[data-theme='dark'] .highlight-cyan {
     margin-top: 1rem;
   }
 }
+
+/* Sticky note — a yellow paper note with a curled bottom-left corner,
+   handwritten text and ticked checkboxes. Used for side notes in articles. */
+.sticky-note {
+  --note-paper: #fbeea0;
+  --note-paper-edge: #f3e07a;
+  --note-curl: #e9d46a;
+  --note-ink: #1f1f1f;
+  --note-pen: #24308a;
+  --note-curl-size: 56px;
+  position: relative;
+  max-width: 600px;
+  margin: 2rem auto 0.5rem;
+  transform: rotate(-0.6deg);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.16)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+}
+
+.sticky-note__paper {
+  padding: 1.75rem 2rem 2.25rem;
+  background: linear-gradient(170deg, var(--note-paper) 0%, var(--note-paper) 70%, var(--note-paper-edge) 100%);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--note-curl-size) 100%,
+    0 calc(100% - var(--note-curl-size))
+  );
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--note-pen);
+}
+
+/* The curled corner: the folded-back flap sits where the paper is cut away. */
+.sticky-note::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--note-curl-size);
+  height: var(--note-curl-size);
+  background: linear-gradient(45deg, transparent 50%, var(--note-curl) 50%, var(--note-paper) 100%);
+  border-top-right-radius: 4px;
+}
+
+.article-content .sticky-note__title {
+  margin: 0 0 0.9rem;
+  font-family: inherit;
+  font-size: 1.65rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--note-ink);
+}
+
+.article-content .sticky-note__paper p {
+  margin: 0 0 0.9rem;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.article-content .sticky-note__checks {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0;
+}
+
+.article-content .sticky-note__checks li {
+  position: relative;
+  margin: 0 0 0.7rem;
+  padding-left: 2.1rem;
+  line-height: inherit;
+  color: inherit;
+}
+
+.sticky-note__checks li::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0.3rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid var(--note-pen);
+  border-radius: 2px;
+}
+
+.sticky-note__checks li::after {
+  content: '✓';
+  position: absolute;
+  left: 0.3rem;
+  top: -0.55rem;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--note-pen);
+  transform: rotate(-6deg);
+}
+
+.sticky-note__checks li::marker {
+  content: none;
+}
+
+@media (max-width: 640px) {
+  .sticky-note {
+    --note-curl-size: 40px;
+  }
+  .sticky-note__paper {
+    padding: 1.25rem 1.25rem 1.75rem;
+    font-size: 1.1rem;
+  }
+  .article-content .sticky-note__title {
+    font-size: 1.4rem;
+  }
+}
+
+/* Notes toggle — a quiet button that opens a term's sticky note.
+   On hover, sticky-note yellow wipes up from the bottom, the button lifts,
+   and the notepad icon wiggles as if someone is scribbling on it. */
+.notes-toggle {
+  margin-top: 1.5rem;
+}
+
+.notes-toggle__button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem 0.45rem 0.85rem;
+  font-family: var(--font-article);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
+}
+
+/* The yellow paper fill, hidden below the button until hover. */
+.notes-toggle__button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(170deg, #fbeea0 0%, #f3e07a 100%);
+  transform: translateY(101%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.notes-toggle__icon {
+  flex: none;
+  transform-origin: 50% 80%;
+}
+
+.notes-toggle__button:hover,
+.notes-toggle__button:focus-visible {
+  color: #24308a;
+  border-color: #e0c75a;
+  transform: translateY(-2px) rotate(-1.5deg);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+
+.notes-toggle__button:hover::before,
+.notes-toggle__button:focus-visible::before {
+  transform: translateY(0);
+}
+
+.notes-toggle__button:hover .notes-toggle__icon,
+.notes-toggle__button:focus-visible .notes-toggle__icon {
+  animation: notes-scribble 0.6s ease-in-out;
+}
+
+.notes-toggle__button:active {
+  transform: translateY(0) rotate(0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.notes-toggle__button[aria-expanded='true'] {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.notes-toggle__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@keyframes notes-scribble {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-14deg) translateY(-1px); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-7deg) translateY(-1px); }
+  80% { transform: rotate(4deg); }
+  100% { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-toggle__button,
+  .notes-toggle__button::before {
+    transition: none;
+  }
+  .notes-toggle__button:hover,
+  .notes-toggle__button:focus-visible {
+    transform: none;
+  }
+  .notes-toggle__button:hover .notes-toggle__icon,
+  .notes-toggle__button:focus-visible .notes-toggle__icon {
+    animation: none;
+  }
+}
+
+.notes-toggle .sticky-note {
+  margin-top: 1.25rem;
+}
+
+/* The note flips down from its top edge, like a page turned over a notepad's
+   spiral, then settles with a small bounce. Closing flips it back up. */
+.notes-toggle {
+  perspective: 1400px;
+}
+
+.notes-toggle__panel {
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+
+.notes-toggle__panel--open {
+  animation: note-flip-down 0.7s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.notes-toggle__panel--closing {
+  animation: note-flip-up 0.4s cubic-bezier(0.55, 0, 0.75, 0.3) both;
+}
+
+@keyframes note-flip-down {
+  0% {
+    opacity: 0;
+    transform: rotateX(-100deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  65% {
+    transform: rotateX(12deg);
+  }
+  85% {
+    transform: rotateX(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+}
+
+@keyframes note-flip-up {
+  0% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateX(-100deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-toggle__panel--open,
+  .notes-toggle__panel--closing {
+    animation: none;
+  }
+}
