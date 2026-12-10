@@ -729,12 +729,12 @@ export const posts = [
     },
   },
   {
-    title: 'Six Agentic Coding Frameworks, Explained for Beginners',
+    title: 'Five Agentic Coding Frameworks, Explained for Beginners',
     slug: 'agentic-coding-frameworks-for-beginners',
     category: 'AI',
     tags: ['ai', 'claude-code', 'agents', 'frameworks', 'spec-driven-development', 'tutorial'],
     excerpt:
-      'Superpowers, gstack, Spec Kit, BMAD-METHOD, GSD and OpenSpec give your coding agent a process: plan first, test first, review before shipping. One feature, built six ways.',
+      'Superpowers, gstack, Spec Kit, BMAD-METHOD and GSD give your coding agent a process: plan first, test first, check before release. One concert-ticket app, five steps.',
     image: imageUrl('agentic-frameworks-cover.svg'),
     date: 'Dec 2026',
     priority: 'High',
@@ -748,7 +748,7 @@ export const posts = [
     hero: {
       eyebrow: 'Agentic Coding',
       summary:
-        'What each framework adds to Claude Code, how to install it, its key commands, and the step it handles in one workshop sign-up app followed from idea to launch, including debugging and testing.',
+        'What each framework adds to Claude Code, how to install it, its key commands, and the step it handles in Encore, a small concert-ticket app used for every step, from fixing its first double-charge bug to letting venues sell their own tickets, including debugging and testing.',
     },
   },
   {

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t d">
-  <title id="t">Six agentic coding frameworks</title>
-  <desc id="d">Six labelled tiles grouped into four families: skills libraries (Superpowers, gstack), spec-driven (Spec Kit, OpenSpec), agent team (BMAD-METHOD) and context engineering (GSD), all sitting on top of a coding agent bar.</desc>
+  <title id="t">Five agentic coding frameworks</title>
+  <desc id="d">Five labelled tiles grouped into four families: skills libraries (Superpowers, gstack), spec-driven (Spec Kit), agent team (BMAD-METHOD) and context engineering (GSD), all sitting on top of a coding agent bar.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0d1117"/>
@@ -19,7 +19,7 @@
   <rect width="1200" height="630" fill="url(#bg)"/>
 
   <text x="70" y="92" class="eyebrow">AGENTIC CODING · A BEGINNER'S GUIDE</text>
-  <text x="70" y="160" class="title">Six frameworks that give your</text>
+  <text x="70" y="160" class="title">Five frameworks that give your</text>
   <text x="70" y="222" class="title">coding agent a process</text>
 
   <!-- Skills libraries -->
@@ -31,10 +31,8 @@
 
   <!-- Spec-driven -->
   <text x="350" y="300" class="fam" fill="#7dd3fc">SPEC-DRIVEN</text>
-  <rect x="350" y="316" width="250" height="84" rx="16" fill="#7dd3fc"/>
-  <text x="475" y="368" class="tile" text-anchor="middle">Spec Kit</text>
-  <rect x="350" y="414" width="250" height="84" rx="16" fill="#7dd3fc" fill-opacity="0.85"/>
-  <text x="475" y="466" class="tile" text-anchor="middle">OpenSpec</text>
+  <rect x="350" y="316" width="250" height="182" rx="16" fill="#7dd3fc"/>
+  <text x="475" y="417" class="tile" text-anchor="middle">Spec Kit</text>
 
   <!-- Agent team -->
   <text x="630" y="300" class="fam" fill="#c4b5fd">AGENT TEAM</text>

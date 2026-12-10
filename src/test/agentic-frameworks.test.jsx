@@ -7,33 +7,32 @@ const frameworkTabs = () =>
 const activePanel = (container) => container.querySelector('[role="tabpanel"][id^="panel-"]:not([hidden])');
 
 describe("AgenticCodingFrameworksArticle", () => {
-  it("renders six framework tabs with the first one selected", () => {
+  it("renders five framework tabs with the first one selected", () => {
     const { container } = render(<AgenticCodingFrameworksArticle />);
     const tabs = frameworkTabs();
     expect(tabs.map((t) => t.textContent)).toEqual([
-      "Spec Kit",
       "Superpowers",
+      "Spec Kit",
       "GSD",
       "gstack",
-      "OpenSpec",
       "BMAD-METHOD",
     ]);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
-    expect(activePanel(container)).toHaveAttribute("id", "panel-spec-kit");
+    expect(activePanel(container)).toHaveAttribute("id", "panel-superpowers");
   });
 
   it("switches panels on click and wraps with the arrow keys", () => {
     const { container } = render(<AgenticCodingFrameworksArticle />);
     const tabs = frameworkTabs();
 
-    fireEvent.click(tabs[4]);
-    expect(activePanel(container)).toHaveAttribute("id", "panel-openspec");
+    fireEvent.click(tabs[3]);
+    expect(activePanel(container)).toHaveAttribute("id", "panel-gstack");
 
-    fireEvent.keyDown(tabs[4], { key: "ArrowRight" });
+    fireEvent.keyDown(tabs[3], { key: "ArrowRight" });
     expect(activePanel(container)).toHaveAttribute("id", "panel-bmad");
 
-    fireEvent.keyDown(tabs[5], { key: "ArrowRight" });
-    expect(activePanel(container)).toHaveAttribute("id", "panel-spec-kit");
+    fireEvent.keyDown(tabs[4], { key: "ArrowRight" });
+    expect(activePanel(container)).toHaveAttribute("id", "panel-superpowers");
 
     fireEvent.keyDown(tabs[0], { key: "ArrowLeft" });
     expect(activePanel(container)).toHaveAttribute("id", "panel-bmad");

@@ -4163,6 +4163,35 @@ body[data-theme='dark'] .tab-card__tab:hover::before {
   border-top-right-radius: 0;
 }
 
+/* Five-tab variant: same tab styling as six, five equal columns */
+.tab-card--five .tab-card__tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.tab-card--five .tab-card__tab,
+.tab-card--five .tab-card__tab:nth-child(2),
+.tab-card--five .tab-card__tab:nth-child(3) {
+  justify-self: stretch;
+  padding: 0.5rem 0.6rem 0.55rem;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.tab-card--five .tab-card__tab::before,
+.tab-card--five .tab-card__tab:nth-child(2)::before,
+.tab-card--five .tab-card__tab:nth-child(3)::before {
+  border-radius: 10px 10px 0 0;
+  transform-origin: bottom center;
+}
+
+.tab-card--five[data-active='2'] .tab-card__panel {
+  border-top-right-radius: var(--radius-md);
+}
+
+.tab-card--five[data-active='4'] .tab-card__panel {
+  border-top-right-radius: 0;
+}
+
 /* Wide variant: grows past the reading column on large screens. It uses
    margins, not a transform, so the fixed tooltip sheets inside still work. */
 .article-content .tab-card--wide {
@@ -4185,6 +4214,16 @@ body[data-theme='dark'] .tab-card__tab:hover::before {
   }
 
   .tab-card--six[data-active] .tab-card__panel {
+    border-top-left-radius: var(--radius-md);
+    border-top-right-radius: var(--radius-md);
+  }
+
+  .tab-card--five .tab-card__tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.35rem;
+  }
+
+  .tab-card--five[data-active] .tab-card__panel {
     border-top-left-radius: var(--radius-md);
     border-top-right-radius: var(--radius-md);
   }
