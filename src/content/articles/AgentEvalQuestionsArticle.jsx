@@ -1,0 +1,241 @@
+const link = (href, label = href) => (
+  <a href={href} target="_blank" rel="noreferrer">
+    {label}
+  </a>
+);
+
+function YoutubeIcon() {
+  return (
+    <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <rect width="20" height="14" rx="4" fill="#ff0000" />
+      <path d="M8 4l5 3-5 3z" fill="#ffffff" />
+    </svg>
+  );
+}
+
+export function AgentEvalQuestionsArticle() {
+  return (
+    <>
+      <section className="article-panel aeq">
+        <h2 id="q1">
+          <span className="aeq__num">1</span>Where do I start with agent evals?
+        </h2>
+        <div className="aeq__answer">
+        <p>
+          <strong>Trace:</strong> a detailed, step-by-step record of everything an AI agent
+          does during a single run or conversation, not just the final output.
+        </p>
+        <p>
+          Read the traces to see what is going wrong, then pick one behavior to test. Start by
+          building a small dataset with a handful of examples, run a baseline, and every time
+          you find a new failure, add it to the dataset. Then fix the failure, run a new
+          experiment, and verify that your fix works by comparing the results to your baseline.
+        </p>
+        <p>Repeat that loop and you have a great starter eval suite.</p>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q2">
+          <span className="aeq__num">2</span>What is the difference between offline and online
+          evaluation?
+        </h2>
+        <div className="aeq__answer">
+        <p>
+          <strong>Offline evals</strong> run before you ship, on a fixed set of examples or
+          tasks. They catch regressions when you make changes to your agent, like editing a
+          prompt or adding a tool, but they only cover the cases you thought of.
+        </p>
+        <p>
+          <strong>Online evals</strong> score real traces in production, so you can see how
+          your agent handles real user input. And when something fails in production, you can
+          add it as an example to your offline dataset.
+        </p>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q3">
+          <span className="aeq__num">3</span>How many types of agent evaluators are there?
+        </h2>
+        <div className="aeq__answer">
+        <p>There are four main types:</p>
+        <ul className="bullet-list">
+          <li>
+            <strong>Code evaluators</strong> are fast and cheap, like checking that the output is
+            valid JSON.
+          </li>
+          <li>
+            <strong>LLM judges</strong> handle things code can&rsquo;t, like whether a reply
+            actually answers a user&rsquo;s question.
+          </li>
+          <li>
+            <strong>Human review</strong> is slower, but it&rsquo;s a necessary step in your
+            evaluation process, particularly to align your LLM judges with your team&rsquo;s
+            judgment.
+          </li>
+          <li>
+            <strong>Pairwise evaluators</strong> compare two outputs side by side, which helps
+            when you&rsquo;re picking between two prompts or models.
+          </li>
+        </ul>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q4">
+          <span className="aeq__num">4</span>Are evals and benchmarks the same thing?
+        </h2>
+        <div className="aeq__answer">
+        <p>
+          A benchmark is a type of offline eval. The difference is that each task in a benchmark
+          gets its own sandbox-style environment, takes more steps, and gets scored on the end
+          state. For example, you could ask a coding agent to fix a bug, then run the tests to
+          see if the fix actually worked.
+        </p>
+        <p>So every benchmark is an eval, but not every eval is a benchmark.</p>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q5">
+          <span className="aeq__num">5</span>Can you really trust an LLM judge?
+        </h2>
+        <div className="aeq__answer">
+        <p>The short answer is yes, once you&rsquo;ve checked it.</p>
+        <p>
+          An LLM reviewer is a lot like a human reviewer. You need to make sure you&rsquo;re
+          giving it clear instructions. And yes, you need to check its work from time to time to
+          see if you agree with its decision-making.
+        </p>
+        <p>Some tips:</p>
+        <ul className="bullet-list">
+          <li>Align your judge with human feedback.</li>
+          <li>Ask narrow questions.</li>
+          <li>Use pass/fail scoring or labels instead of an ambiguous 1-to-10 scale.</li>
+          <li>To cut down cost, try a cheaper LLM judge, like a decision model.</li>
+        </ul>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q6">
+          <span className="aeq__num">6</span>When would I use a code evaluator over an LLM judge?
+        </h2>
+        <div className="aeq__answer">
+        <p>
+          Use code whenever you can. If the check has a clear, deterministic answer, code is the
+          way to go. Some examples would be &ldquo;Is this response under 200 words?&rdquo; or
+          &ldquo;Did the agent call the search tool?&rdquo; Code is fast, cheap, and gives you
+          the same result every time.
+        </p>
+        <p>
+          Save LLM judges for things that need some judgment, like whether a reply is clear or
+          friendly. Basically, try code first and bring in LLMs when code can&rsquo;t do the job.
+        </p>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q7">
+          <span className="aeq__num">7</span>Do I really have to build my own agent evals?
+        </h2>
+        <div className="aeq__answer">
+        <p>
+          LangSmith has prebuilt LLM evaluator templates for things like hallucination or
+          leaking personal info, and you can tweak them for your agent. There are also
+          open-source packages for evaluation. If you use a coding agent like Claude Code,
+          LangChain&rsquo;s Eval Engineering Skill can help you write evals too. And LangSmith
+          Engine can turn issues it finds in your traces into dataset examples for you.
+        </p>
+        <p>{link('https://github.com/langchain-ai/langchain-skills')}</p>
+        </div>
+      </section>
+
+      <section className="article-panel aeq">
+        <h2 id="q8">
+          <span className="aeq__num">8</span>Can I evaluate my agent&rsquo;s trajectory, or is it
+          just the final output?
+        </h2>
+        <div className="aeq__answer">
+        <p>
+          Yes, you totally can, and you should, because agents can still reach a correct output
+          despite following the wrong path. You can check the <strong>trajectory</strong>, which
+          is all the messages and tool calls along the way. You can also check the{' '}
+          <strong>final state</strong>, like records, files, or code changes.
+        </p>
+        <p>
+          For a coding agent fixing a bug, the most reliable check is running the tests in a
+          clean environment. Harbor handles that setup for you, and it logs everything to
+          LangSmith.
+        </p>
+        </div>
+      </section>
+
+      <section className="article-panel">
+        <h2 id="references">References</h2>
+        <ul className="bullet-list" style={{ marginTop: '1rem' }}>
+          <li>{link('https://academy.langchain.com/courses/improving-agents-with-evals')}</li>
+          <li>{link('https://docs.langchain.com/langsmith/evaluation')}</li>
+          <li>{link('https://www.langchain.com/blog/jev-agent-evals-langsmith')}</li>
+          <li style={{ listStyle: 'none', marginLeft: '-1.65rem' }}>
+            <a
+              href="https://youtu.be/ft1asCiFVGM"
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+            >
+              <YoutubeIcon />
+              https://youtu.be/ft1asCiFVGM
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <style>{`
+        .aeq h2 {
+          display: flex;
+          align-items: baseline;
+          gap: 0.75rem;
+          color: #1f6f8b;
+        }
+        body:not([data-theme='light']) .aeq h2 { color: #6cc3d9; }
+        .aeq__num {
+          flex: none;
+          display: inline-grid;
+          place-items: center;
+          width: 1.9rem;
+          height: 1.9rem;
+          border-radius: 50%;
+          background: #eef0f2;
+          border: 1px solid #dde0e4;
+          color: #4f4c49;
+          font-size: 0.95rem;
+          font-weight: 600;
+          transform: translateY(-0.1rem);
+        }
+        body:not([data-theme='light']) .aeq__num {
+          background: var(--surface-soft);
+          border-color: var(--border);
+          color: var(--text-soft);
+        }
+        .aeq .bullet-list { margin-top: 0.75rem; }
+        .aeq__answer {
+          margin-top: 1rem;
+          padding: 1.1rem 1.35rem;
+          background: #fcfcfb;
+          border: 1px solid #e6e8eb;
+          border-radius: 10px;
+          box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.06);
+        }
+        .aeq__answer > :first-child { margin-top: 0; }
+        .aeq__answer > :last-child { margin-bottom: 0; }
+        body:not([data-theme='light']) .aeq__answer {
+          background: var(--surface-strong);
+          border-color: var(--border);
+          box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.35);
+        }
+      `}</style>
+    </>
+  );
+}

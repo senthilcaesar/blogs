@@ -3,6 +3,29 @@ const imageUrl = (fileName) =>
 
 export const posts = [
   {
+    title: '8 Agent Eval Questions',
+    slug: '8-agent-eval-questions',
+    category: 'AI',
+    tags: ['ai', 'agents', 'evals', 'llm-as-judge', 'langsmith', 'benchmarks'],
+    excerpt:
+      'Read the traces to see what is going wrong, then pick one behavior to test.',
+    image: imageUrl('agent-eval-questions.webp'),
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/8-agent-eval-questions',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Agent Evals',
+      summary:
+        'Read the traces to see what is going wrong, then pick one behavior to test.',
+    },
+  },
+  {
     title: 'Install Microsoft Learn MCP Server in Claude Code',
     slug: 'microsoft-learn-mcp-server-in-claude-code',
     category: 'AI',

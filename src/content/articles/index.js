@@ -53,8 +53,10 @@ import { AgencyAiEraArticle } from './AgencyAiEraArticle';
 import { FirstAiAgentTeamArticle } from './FirstAiAgentTeamArticle';
 import { TerminologiesArticle } from './TerminologiesArticle';
 import { BuildingSharedMeaningArticle } from './BuildingSharedMeaningArticle';
+import { AgentEvalQuestionsArticle } from './AgentEvalQuestionsArticle';
 
 export const articleRegistry = {
+  '8-agent-eval-questions': AgentEvalQuestionsArticle,
   'factory-electrification-agentic-ai': FactoryElectrificationAgenticAiArticle,
   'building-shared-meaning': BuildingSharedMeaningArticle,
   terminologies: TerminologiesArticle,
