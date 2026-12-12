@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1 · Orchestration · Encore workshop</title>
+<meta name="claude:search" content="Part 1 of a Claude Code workshop on orchestration: subagents, skills, dynamic workflows and session messaging, taught through a concert-ticket app with a double-charge bug. Each segment has slide recaps, plain-language definitions, a talk track, demo steps with copyable prompts, exercises and check questions. Blue-accented tutorial page with a sidebar setlist and presenter mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Big+Shoulders+Display:wght@700;900&family=Faculty+Glyphic&family=IBM+Plex+Mono:wght@400;600&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Encore workshop design system (shared by all pages) =====
+   Idea: the workshop is a gig. The sidebar is the SETLIST (sections with minutes);
+   each section opens with a TICKET STUB header (part colour, minutes, slide refs).
+   Body type is Atkinson Hyperlegible: built for low-vision legibility, reads well on a projector. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#141826; --muted:#5A6275; --line:#D9DEE8;
+  --p1:#2C64B0; --p2:#2E7D4F; --p3:#6A4CB8; --p4:#141826;
+  --spot:#F2B705;           /* stage-light amber: used ONLY for the current section + glossary terms */
+  --part:var(--p1);         /* each page overrides this */
+  --say:#EAF1FB; --show:#141826; --ask:#FFF6D6; --note:#F1EEF9;
+  --radius-lg:14px; --radius-sm:6px;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+[data-theme="dark"]{
+  /* dark theme from knowledgelab: charcoal graphite, white text, cyan-teal accent, silver lines */
+  --bg:#474747; --surface:#3d3d3d; --ink:#ffffff; --muted:#bcc0c3; --line:rgba(188,192,195,.35);
+  --say:rgba(14,161,197,.14); --show:#303030; --ask:rgba(248,148,6,.14); --note:rgba(255,255,255,.07);
+  --spot:#0ea1c5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--font)}
+a{color:var(--part)} a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+:root{--sb-bg:#34405A;--sb-ink:#EEF1F6;--sb-muted:#B7C0D2;--sb-line:#4C5874;--sb-hover:#3F4C69;--sb-head:#1F2840}
+[data-theme="dark"]{--sb-bg:#3d3d3d;--sb-ink:#ffffff;--sb-muted:#bcc0c3;--sb-line:rgba(188,192,195,.28);--sb-hover:rgba(255,255,255,.08);--sb-head:#303030}
+.setlist{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sb-bg);color:var(--sb-ink);border-right:1px solid var(--sb-line);padding:22px 18px 30px}
+.setlist .brand{font:900 30px/1 var(--display);letter-spacing:.5px;color:var(--sb-ink);text-decoration:none;display:block}
+.setlist .brand small{display:block;font:400 13px/1.4 var(--font);color:var(--sb-muted);margin-top:6px;letter-spacing:0}
+.setlist .partpill{display:inline-block;margin:14px 0 6px;padding:3px 10px;border-radius:99px;background:var(--part);color:#fff;font-size:13px;font-weight:700}
+.setlist ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.setlist li a{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);color:var(--sb-ink);text-decoration:none;font-size:15px;line-height:1.35}
+.setlist li a:hover{background:var(--sb-hover)}
+.setlist li a.on{background:var(--spot);color:#141826;font-weight:700}
+.setlist li a .min{font:600 12px var(--mono);opacity:.8;align-self:center}
+.setlist .total{margin-top:14px;padding-top:12px;border-top:1px solid var(--sb-line);font:600 13px var(--mono);color:var(--sb-muted)}
+.setlist .pages{margin-top:18px;font-size:14px}
+.setlist .pages a{display:block;color:var(--sb-ink);padding:3px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tools button{font:700 13px var(--font);padding:7px 11px;border-radius:var(--radius-sm);border:1px solid var(--sb-line);background:var(--sb-hover);color:var(--sb-ink);cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--spot);color:#141826;border-color:var(--spot)}
+.timer{font:600 22px var(--mono);color:var(--sb-ink);margin-top:12px}
+
+main{padding:40px clamp(18px,3vw,48px) 120px;max-width:1640px}
+
+/* ---------- hero ---------- */
+.hero{padding:10px 0 34px;border-bottom:4px solid var(--part);margin-bottom:34px}
+.hero h1{font:400 48px/1.15 "Faculty Glyphic",Georgia,serif;margin:0 0 14px;letter-spacing:0;white-space:nowrap;overflow:hidden;padding-bottom:.18em;margin-bottom:8px}
+.hero .lede{font-size:21px;max-width:64ch;color:var(--ink)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero .meta span{font:600 13px var(--mono);padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+
+/* ---------- section = one "song" on the setlist ---------- */
+section.seg{scroll-margin-top:20px;margin:0 0 56px}
+.stub{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:22px}
+.stub .num{background:var(--part);color:#fff;font:900 40px/1 var(--display);padding:16px 20px;display:flex;align-items:center;
+  border-right:3px dashed var(--bg)}            /* the perforation */
+.stub h2{font:400 clamp(22px,2.4vw,30px)/1.2 "Faculty Glyphic",Georgia,serif;margin:0;padding:14px 18px;align-self:center;letter-spacing:0;text-wrap:balance}
+.stub .info{padding:12px 16px;font:600 13px/1.5 var(--mono);color:var(--muted);text-align:right;align-self:center;border-left:1px solid var(--line)}
+.stub .info b{display:block;color:var(--ink);font-size:18px}
+section.seg h3{font:700 22px/1.3 var(--font);margin:30px 0 8px}
+section.seg p,section.seg li{max-width:72ch}
+
+/* facilitator blocks */
+.say,.ask,.note,.show,.try,.docs{border-radius:var(--radius-sm);padding:14px 18px;margin:18px 0}
+.say{background:var(--say)}
+.say::before,.ask::before,.show::before,.try::before,.docs::before{display:block;font:700 13px var(--mono);margin-bottom:6px;color:var(--muted)}
+.say::before{content:"Say this"}
+.ask{background:var(--ask)} .ask::before{content:"Ask the room"}
+.try{background:var(--surface);border:2px solid var(--part)} .try::before{content:"Hands-on (participants)"}
+.docs{background:var(--surface);border:1px dashed var(--muted);font-size:16px} .docs::before{content:"From the official docs (not on the slides)"}
+.show{background:var(--show);color:#E9ECF3} .show::before{content:"Show this (live demo)";color:#A3ABBE}
+.show ol{margin:6px 0 0;padding-left:22px}
+.show :not(pre) > code{background:#ffffff14;border:1px solid #ffffff38;color:#F4D27A}
+details.note{background:var(--note)}
+details.note summary{cursor:pointer;font:700 14px var(--mono);color:var(--muted)}
+.ask details summary{cursor:pointer;font-weight:700}
+
+/* slide recap card: what was ON the original slide */
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 20px;margin:18px 0}
+.slide .ref{font:600 12px var(--mono);color:var(--part)}
+.slide h4{margin:4px 0 8px;font:700 19px/1.3 var(--font)}
+
+/* plain-language definition: what / does / why */
+.define{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px;margin:18px 0}
+.define .term{grid-column:1/-1;font:600 22px/1.3 "Lexend",system-ui,sans-serif;letter-spacing:-.01em;margin-bottom:4px;color:#46627a}
+[data-theme="dark"] .define .term{color:#a9c3d6}
+.define dt{font:700 14px var(--mono);color:var(--muted);padding-top:3px}
+.define dd{margin:0}
+
+/* glossary term inline + tooltip */
+abbr.g,span.g{text-decoration:none;border-bottom:2px dotted var(--spot);cursor:help;position:relative}
+span.g:hover::after,span.g:focus::after{content:attr(data-tip);position:absolute;left:0;top:1.6em;z-index:5;width:min(340px,80vw);
+  background:var(--ink);color:var(--bg);font:400 15px/1.45 var(--font);padding:10px 12px;border-radius:var(--radius-sm);box-shadow:0 6px 20px #0004}
+
+/* code */
+code{font-family:var(--mono);font-size:.9em} p code,li code,td code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+
+/* tables & diagrams */
+table{border-collapse:collapse;width:100%;margin:18px 0;background:var(--surface);font-size:16px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+.flow .box{background:var(--surface);border:2px solid var(--part);border-radius:var(--radius-sm);padding:10px 14px;font-weight:700}
+.flow .arrow{font:700 22px var(--mono);color:var(--muted)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.compare > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px}
+
+/* ---------- code window: dots, language tab, yellow copy button ---------- */
+:root{--cw-bg:#FCFBF7;--cw-ink:#2A2420;--cw-line:#2A2420;--cw-c:#8A8F98;--cw-k:#C0352B;--cw-v:#8B3A12;--cw-s:#1F2F6B;--cw-a:#2E7D4F;--cw-btn:#F0D272}
+[data-theme="dark"]{--cw-bg:#383838;--cw-ink:#f3f3f3;--cw-line:#bcc0c3;--cw-c:#93a1a1;--cw-k:#859900;--cw-v:#4ab9d4;--cw-s:#2aa198;--cw-a:#62c462;--cw-btn:#b58900}
+pre{margin:0;background:transparent;color:inherit;padding:22px 28px 24px;overflow:auto;font:15px/1.75 var(--mono);tab-size:2}
+pre code,p pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+.codewin{margin:20px 0;background:var(--cw-bg);color:var(--cw-ink);border:2.5px solid var(--cw-line);border-radius:22px;overflow:hidden}
+.codewin .bar{display:flex;align-items:flex-end;gap:22px;padding:10px 14px 0 20px;border-bottom:2.5px solid var(--cw-line)}
+.codewin .dots{display:flex;gap:9px;align-self:center;padding-bottom:10px}
+.codewin .dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--cw-line)}
+.codewin .dots i:nth-child(1){background:#E06C5C}.codewin .dots i:nth-child(2){background:#E9C45A}.codewin .dots i:nth-child(3){background:#C9A7EB}
+.codewin .tab{font:600 15px/1 var(--mono);padding:13px 28px 14px;background:var(--cw-bg);border:2.5px solid var(--cw-line);border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-2.5px;white-space:nowrap}
+.codewin .copy{margin-left:auto;align-self:center;margin-bottom:10px;width:42px;height:38px;display:grid;place-items:center;background:var(--cw-btn);color:#2A2420;border:2.5px solid var(--cw-line);border-radius:10px;box-shadow:3px 3px 0 var(--cw-line);cursor:pointer;padding:0}
+.codewin .copy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cw-line)}
+.codewin .copy svg{width:20px;height:20px}
+.codewin .copy.ok{background:#2f9e5b;color:#fff;transition:background-color .2s ease}
+.codewin.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codewin .t-c{color:var(--cw-c)}.codewin .t-k{color:var(--cw-k)}.codewin .t-v{color:var(--cw-v)}.codewin .t-s{color:var(--cw-s)}.codewin .t-a{color:var(--cw-a)}
+.show .codewin{margin:14px 0 4px}
+body.present pre{font-size:19px}
+@media (max-width:600px){pre{padding:16px 16px 18px;font-size:14px}.codewin .bar{gap:12px;padding-left:12px}.codewin .tab{padding:11px 14px 12px}}
+/* ---------- collapsible sidebar ---------- */
+.shell{transition:grid-template-columns .2s ease}
+.setlist .brand{background:var(--sb-head);margin:-22px -18px 0;padding:22px 64px 18px 18px;border-bottom:1px solid var(--sb-line)}
+.sbtoggle{position:absolute;top:18px;right:12px;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:var(--radius-sm);border:1px solid var(--sb-line);background:var(--sb-hover);color:var(--sb-ink);cursor:pointer}
+.sbtoggle:hover{border-color:var(--sb-muted)}
+.sbtoggle svg{width:18px;height:18px;transition:transform .2s ease}
+body.sb-min .shell{grid-template-columns:56px minmax(0,1fr)}
+body.sb-min .setlist{padding:18px 0;overflow:hidden}
+body.sb-min .setlist > :not(.sbtoggle){display:none}
+body.sb-min .sbtoggle{left:10px;right:auto}
+body.sb-min .sbtoggle svg{transform:rotate(180deg)}
+@media (max-width:860px){body.sb-min .shell{grid-template-columns:1fr}body.sb-min .setlist{height:56px}}
+/* ---------- original slide images + lightbox ---------- */
+.shot{margin:12px 0 14px}
+.shot .zoom{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:none;cursor:zoom-in;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font:600 12px var(--mono);color:var(--muted);margin-top:6px}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0a0d14e6;padding:3vh 3vw;cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox img{max-width:100%;max-height:88vh;border-radius:var(--radius-sm);box-shadow:0 10px 40px #0008;background:#fff}
+.lightbox p{color:#E9ECF3;font:600 14px var(--mono);margin:10px 0 0;text-align:center}
+@media print{.shot figcaption{display:none}.lightbox{display:none!important}}
+/* ---------- plain-English walkthrough under each slide image ---------- */
+.explain{padding:0;margin:0}
+.shotpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px;align-items:start;margin:12px 0 18px}
+.shotpair .shot{margin:0;position:sticky;top:16px}
+@media (max-width:1100px){.shotpair{grid-template-columns:minmax(0,1fr);gap:10px}.shotpair .shot{position:static}}
+.explain::before{content:"Walk through this slide";display:block;font:700 13px var(--mono);color:var(--muted);margin-bottom:6px}
+.explain p{margin:0 0 10px}.explain p:last-child{margin-bottom:0}
+/* ---------- "Encore" hover: a stage spotlight sweeps across the word ---------- */
+.setlist .brand .bw{display:inline-block;background:linear-gradient(100deg,var(--sb-ink) 38%,var(--spot) 50%,var(--sb-ink) 62%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position .8s ease,letter-spacing .35s ease}
+.setlist .brand:hover .bw,.setlist .brand:focus-visible .bw{background-position:0 0;letter-spacing:2px}
+@media (prefers-reduced-motion:reduce){.setlist .brand .bw{transition:none}.setlist .brand:hover .bw{letter-spacing:.5px}}
+/* ---------- sidebar scrollbar in the sidebar's own colours ---------- */
+.setlist{scrollbar-width:thin;scrollbar-color:var(--sb-line) transparent}
+.setlist:hover{scrollbar-color:var(--sb-muted) transparent}
+.setlist::-webkit-scrollbar{width:8px}
+.setlist::-webkit-scrollbar-track{background:transparent}
+.setlist::-webkit-scrollbar-thumb{background:var(--sb-line);border-radius:8px;border:2px solid var(--sb-bg)}
+.setlist::-webkit-scrollbar-thumb:hover{background:var(--sb-muted)}
+/* dark mode: readable accent text on charcoal (knowledgelab light cyan) */
+[data-theme="dark"] .slide .ref,[data-theme="dark"] main a:not(.go){color:#4ab9d4}
+[data-theme="dark"] main a:not(.go):hover{color:#0ea1c5}
+/* subtle cyan highlight for key sentences */
+mark.hl-cyan{background:rgba(14,161,197,.14);color:inherit;padding:.05em .2em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-theme="dark"] mark.hl-cyan{background:rgba(74,185,212,.2)}
+/* hover animation for table rows: cyan tint fades in */
+table.row-hover tr:not(:first-child) td{transition:background-color .25s ease}
+table.row-hover tr:not(:first-child):hover td{background:rgba(14,161,197,.08)}
+[data-theme="dark"] table.row-hover tr:not(:first-child):hover td{background:rgba(74,185,212,.12)}
+@media (prefers-reduced-motion:reduce){table.row-hover td{transition:none}}
+/* contained side note: subtle box, shadow falls to the bottom and right */
+.aside-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 24px 10px;margin:28px 0;box-shadow:4px 4px 0 rgba(0,0,0,.06),6px 8px 18px rgba(0,0,0,.08)}
+.aside-box table{margin-bottom:12px}
+.aside-box .aside-title{font-size:1.3em;font-weight:700;color:#0ea5e9;line-height:1.3;margin:16px 0 10px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+[data-theme="dark"] .aside-box .aside-title{color:#38bdf8}
+.aside-box b{color:#0b4f8a;font-weight:400}
+[data-theme="dark"] .aside-box b{color:#5aa9e6}
+[data-theme="dark"] .aside-box{box-shadow:4px 4px 0 rgba(0,0,0,.25),6px 8px 18px rgba(0,0,0,.35)}
+/* ---------- presenter mode: one section per screen, bigger type, arrows step ---------- */
+body.present{font-size:22px}
+body.present main{max-width:none}
+body.present section.seg,body.present .hero{display:none}
+body.present section.seg.current{display:block;min-height:90vh}
+body.present details.note{display:none}
+body.present.notes details.note{display:block}
+
+@media (max-width:860px){.shell{grid-template-columns:1fr}.setlist{position:relative;height:auto}.compare{grid-template-columns:1fr}.define{grid-template-columns:1fr}}
+@media print{.setlist,.copy,.tools{display:none}.shell{display:block}section.seg{break-inside:avoid-page}details.note{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="setlist" aria-label="Workshop setlist">
+    <button class="sbtoggle" id="btnSide" type="button" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <a class="brand" href="index.html"><span class="bw">Encore</span><small>Advanced Claude Code, half-day workshop</small></a>
+    <span class="partpill">Part 1 · Orchestration</span>
+    <ol id="setlist"><!-- filled by script from section.seg[data-min] --></ol>
+    <div class="total" id="total"></div>
+    <div class="tools">
+      <button id="btnPresent" aria-pressed="false" title="P">Presenter mode</button>
+      <button id="btnNotes" aria-pressed="false" title="N">Show notes</button>
+      <button id="btnTheme" aria-pressed="false" title="D">Dark</button>
+      <button id="btnTimer" aria-pressed="false" title="T">Start timer</button>
+    </div>
+    <div class="timer" id="timer" aria-live="off">00:00</div>
+    <div class="pages">
+      <a href="index.html">Workshop home</a>
+      <a href="part1-orchestration.html">Part 1 · Orchestration</a>
+      <a href="part2-long-horizon.html">Part 2 · Long-horizon tasks</a>
+      <a href="part3-starts-without-you.html">Part 3 · Starts without you</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>Orchestration: one Claude leads, many Claudes read</h1>
+      <p class="lede">Last weekend some Encore fans paid twice for the same Night Owls ticket. Finding out why means reading logs, payment code and a week of commits, which is far more than one Claude session can hold without losing the plot. In this part we hand that reading to helpers, write our bug-fixing routine down once so Claude follows it without being told, and then let Claude write a small program that sends 11 agents through every route in the app. Three primitives, one running example, about an hour.</p>
+      <div class="meta"><span>60 min</span><span>Slides 2–32</span><span>Subagents · Skills · Dynamic workflows · SendMessage</span></div>
+    </header>
+
+    <!-- ===================================================== S1 -->
+    <section class="seg" id="s1" data-min="5" data-title="Why split the work">
+      <div class="stub"><div class="num">1</div><h2>Why one Claude shouldn't read everything</h2><div class="info"><b>5 min</b>slides 2–3</div></div>
+
+      <p>Every Claude session has a memory with a hard edge. Everything you type, every file Claude opens and every line of log it reads lands in the same space, and when that space fills up, the early parts — often your actual goal — get squeezed out or summarised away. That space is called the context window.</p>
+
+      <dl class="define"><span class="term">Context window</span>
+        <dt>What it is</dt><dd>The working memory of one Claude session: everything Claude can "see" at once, including your messages, its replies, and every file and command output it has read.</dd>
+        <dt>What it does</dt><dd>It holds the conversation so Claude can reason about all of it together. Picture a desk: whatever is on the desk, Claude can use; whatever falls off the edge, it can't.</dd>
+        <dt>Why it exists</dt><dd>A model can only pay attention to a fixed amount of text at a time. The desk has a size, so a big pile of logs pushes your instructions off the side.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">Tokens</span>
+        <dt>What it is</dt><dd>The unit Claude counts text in. A token is roughly three-quarters of an English word; a line of log might be 20–40 tokens.</dd>
+        <dt>What it does</dt><dd>It measures how full the context window is and how much work costs. The slides show numbers like "52.7k tokens", which means about 52,700 tokens of reading.</dd>
+        <dt>Why it exists</dt><dd>Models read text as small chunks, not whole words. Counting chunks is how both the memory limit and the bill are measured, a bit like a taxi meter that ticks per hundred metres.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 2 · 1 · Orchestration · Why it matters</span><h4>Context is limited, so your main session should lead and let others read</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 2"><img src="slides/part1/2.png" alt="Original workshop slide 2: Context is limited, so your main session should lead and let others read" width="929" height="502" loading="lazy"></button><figcaption>Original slide 2. Click to enlarge.</figcaption></figure><div class="explain"><p>Look at the two halves of this picture. On the left, one Claude, the little orange robot, tries to do everything alone, so it carries a tall stack of papers on its head. The bar underneath is its context, which is its working memory for this conversation, and it's almost completely red. Logs have filled it up, and the original goal is buried somewhere underneath.</p><p>On the right, one Claude wears a blue cap. That's the lead, your main session. <mark class="hl-cyan">Three smaller helpers do the heavy reading: one reads logs, one reads code, one reads commits, which are the saved history of code changes</mark>. Their bars fill up instead. The lead's bar stays nearly empty, with just a little green, because only three short reports come back to it.</p><p>For Encore, that means the main Claude keeps its head clear while helpers dig through the payment mess. The line at the bottom names the payoff: a clean context, speed, and a second opinion.</p></div></div>
+        <div class="compare">
+          <div class="bad"><b>One Claude does it all</b><p>One robot carries a tall stack of papers. Its context bar is almost entirely red.</p><p><i>"Context is full of logs. The goal is buried."</i></p></div>
+          <div class="good"><b>One Claude leads, others read</b><p>A lead robot (blue cap) sends three helpers off: <b>logs</b>, <b>code</b>, <b>commits</b>. Each helper's bar fills up; the lead's bar barely moves.</p><p><i>"Only three short reports come back"</i></p></div>
+        </div>
+        <p>Splitting work buys three things: <em>a clean context, speed, and a second opinion.</em></p>
+      </div>
+
+      <p>So the trick is to stop asking one Claude to do the reading. The main session becomes the lead: it decides what needs reading, sends helpers to read it, and keeps only their short reports. In practice, the lead's desk stays clear enough to remember that the question was "why were fans charged twice?", not "what is on line 48,000 of the gateway log?"</p>
+
+      <p>The workshop slides name three building blocks, which they call <em>primitives</em> (basic parts you combine), for organising that kind of team. Each answers a different question.</p>
+
+      <div class="slide"><span class="ref">Slide 3</span><h4>Three primitives answer who, how, and at what scale</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 3"><img src="slides/part1/3.png" alt="Original workshop slide 3: Three primitives answer who, how, and at what scale" width="929" height="474" loading="lazy"></button><figcaption>Original slide 3. Click to enlarge.</figcaption></figure><div class="explain"><p>This slide is the map for the whole of Part 1. You see three columns, three robots, and three questions. The first column, subagents, answers who does the work. A subagent is a helper Claude with its own fresh memory, its own tools and its own instructions. The second, skills, answers how we do the work. A skill is your team's playbook written in a file, and Claude only opens it when the task matches.</p><p>The third, dynamic workflows, answers how to do it at scale. <mark class="hl-cyan">A workflow is a small script that runs many agents and makes them check each other</mark>.</p><p>The pink boxes at the bottom tell you what we'll actually do with Encore: three helpers hunt one bug, a four-step routine fixes bugs, and one plain question turns into a full audit. The footer line matters too. These pieces stack: a skill can call a subagent, and a workflow can run dozens of them.</p></div></div>
+        <table>
+          <tr><th></th><th>Subagents</th><th>Skills</th><th>Dynamic workflows</th></tr>
+          <tr><th>Answers</th><td><b>Who does the work</b></td><td><b>How we do the work</b></td><td><b>How to do it at scale</b></td></tr>
+          <tr><th>In short</th><td>Helpers with their own context, tools and instructions.</td><td>Your team's playbook, loaded only when the task matches.</td><td>A script that runs many agents and cross-checks them.</td></tr>
+          <tr><th>Demo</th><td>Three helpers hunt one bug.</td><td>A four-step way to fix bugs.</td><td>Ask one question. Claude designs the audit.</td></tr>
+        </table>
+        <p>They stack: <em>a skill can call a subagent, and a workflow runs dozens of them.</em></p>
+      </div>
+
+      <dl class="define"><span class="term">Orchestration / orchestrator</span>
+        <dt>What it is</dt><dd>Orchestration means coordinating several workers on one job. The orchestrator is whoever holds the plan: here, your main Claude session (or, later, a script).</dd>
+        <dt>What it does</dt><dd>It splits the job, hands out the parts, and combines what comes back. Think of a head chef calling orders to the line cooks and plating the final dish.</dd>
+        <dt>Why it exists</dt><dd>One worker can't hold a big job in its head at once. A coordinator who only keeps the summaries can.</dd>
+      </dl>
+
+      <div class="say"><p>"Raise your hand if you've had a long Claude session where, an hour in, it forgot what you originally asked for. That's the context window filling up. Today we keep our main session clean by sending helpers to do the heavy reading. We'll learn three tools: subagents decide <i>who</i> does the work, skills decide <i>how</i>, and workflows decide <i>at what scale</i>. And we'll use all three on one real-feeling bug in Encore, our concert ticket app."</p></div>
+
+      <div class="ask"><p>Our main session reads 50,000 tokens of logs itself, then 30,000 tokens of commits. What risk does that create for the actual question we asked?</p><details><summary>Answer</summary><p>The goal can get buried under 80,000 tokens of raw material. Claude may lose track of the question, mix details up, or run out of room. Helpers would read the same material in their own windows and hand back a few hundred tokens of summary each.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Keep this to five minutes. The point is the picture on slide 2: a full red bar versus a nearly empty green one. Don't explain the three primitives in depth yet; slide 3 is a map of the next 50 minutes.</p>
+        <p>Likely question: "How big is the context window?" It depends on the model and plan, and it changes between releases. Avoid quoting a number; say "big, but logs are bigger".</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S2 -->
+    <section class="seg" id="s2" data-min="5" data-title="What a subagent is">
+      <div class="stub"><div class="num">2</div><h2>A subagent is a helper with its own desk</h2><div class="info"><b>5 min</b>slide 4</div></div>
+
+      <p>A subagent is a second Claude that your main session starts for one job. It gets its own empty context window, its own set of tools and, if you choose, its own model. It does the job, then hands back only a summary. All the reading it did stays on its desk, not yours.</p>
+
+      <dl class="define"><span class="term">Subagent</span>
+        <dt>What it is</dt><dd>A helper Claude that your main session starts for one specific job, with a fresh, empty memory.</dd>
+        <dt>What it does</dt><dd>It does the job (read these logs, review this file), then reports back a short summary. Picture sending an intern to the archive: they read the boxes and come back with one page of notes, not the boxes.</dd>
+        <dt>Why it exists</dt><dd>So bulky reading doesn't fill your main session, so jobs can run at the same time, and so you get a second opinion from someone who didn't write the code.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 4</span><h4>A subagent is a helper with its own context window</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 4"><img src="slides/part1/4.png" alt="Original workshop slide 4: A subagent is a helper with its own context window" width="929" height="474" loading="lazy"></button><figcaption>Original slide 4. Click to enlarge.</figcaption></figure><div class="explain"><p>On the left you get the definition. A subagent is a second Claude with one job, and it reports back when it's done. It starts with a fresh context, meaning a blank working memory, it uses the tools and model you choose, and it hands back only a summary.</p><p>Now follow the picture on the right. At the top sits your conversation, the capped robot, with a nearly empty bar. Dashed lines fan down to three helpers, and each box shows one thing the helper owns. The first has its own context and reads the logs; notice the green “summary” tag, which is the only thing that travels back up. The second has its own tools, here read-only, so it can look but not change anything. The third has its own model, a fast and cheap one.</p><p>The blue box says why you care: your main session stays clean, the jobs run at the same time, and fresh eyes don't share your blind spots. You save a helper as a file, like <code>.claude/agents/your-helper.md</code>.</p></div></div>
+        <table>
+          <tr><th>What it is</th><th>How it works</th><th>Why it matters</th></tr>
+          <tr><td>A second Claude with one job<br>Reports back when it's done</td><td>Starts with a fresh context<br>Uses the tools and model you pick<br>Returns only a summary</td><td>Main context window stays clean<br>Jobs run in parallel<br>Fresh eyes don't share main session's blind spots</td></tr>
+        </table>
+        <p>File: <code>.claude/agents/your-helper.md</code></p>
+        <div class="flow"><span class="box">Your conversation (mostly empty bar)</span><span class="arrow">→</span><span class="box">Its own context · reads logs</span><span class="box">Its own tools · read-only</span><span class="box">Its own model · fast and cheap</span><span class="arrow">→</span><span class="box">summary back up</span></div>
+      </div>
+
+      <p>Three words on that slide need unpacking. <b>Tools</b> are the actions Claude can take: <code>Read</code> opens a file, <code>Grep</code> searches inside files, <code>Glob</code> finds files by name pattern, <code>Bash</code> runs terminal commands, and editing tools change files. Giving a helper fewer tools is like giving a visitor a badge that opens only some doors. <b>Model</b> means which Claude brain runs the helper, which we come to in the next segment. And <b>fresh eyes</b> matters more than it sounds: the main session has already convinced itself of a theory, while the helper has not.</p>
+
+      <dl class="define"><span class="term">Tools (Read, Grep, Glob, Bash)</span>
+        <dt>What it is</dt><dd>The named actions Claude is allowed to take: read a file, search text, list files, run a command, edit a file.</dd>
+        <dt>What it does</dt><dd>Each tool is one kind of hands-on action. A subagent's tool list says exactly which ones it may use, like the key ring you hand a house-sitter.</dd>
+        <dt>Why it exists</dt><dd>Limiting tools keeps a helper safe and focused. A reviewer that can't edit files can't "helpfully" change your code.</dd>
+      </dl>
+
+      <div class="docs"><p>Subagent files live in <code>.claude/agents/</code> (this project, shared through the repo) or <code>~/.claude/agents/</code> (all your projects). Each is a markdown file with a short settings header; only <code>name</code> and <code>description</code> are required, and Claude reads the <code>description</code> to decide when to hand work to that helper. Subagents do not see your conversation history: they get only the brief Claude writes for them. Source: <a href="https://code.claude.com/docs/en/sub-agents">code.claude.com/docs/en/sub-agents</a></p></div>
+
+      <div class="say"><p>"A subagent is a second Claude with one job. It starts with an empty desk, uses only the tools and model we give it, and comes back with a summary. That's it. The magic is in what <i>doesn't</i> come back: the 50,000 tokens of logs stay with the helper."</p></div>
+
+      <div class="ask"><p>A subagent finishes reading 28,000 tokens of payment code. How much of that lands in your main session?</p><details><summary>Answer</summary><p>Only its final summary, usually a few paragraphs. The raw reading stays in the subagent's own context window.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Beginners often think a subagent "shares" the chat. Stress early: it sees only the brief (we return to this on slide 11 as "Know the limit").</p>
+        <p>If someone asks "can a subagent start its own subagents?": the docs say yes, nesting is allowed up to a default depth. Don't go further; it's not in these slides.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S3 -->
+    <section class="seg" id="s3" data-min="8" data-title="Demo: the double charge">
+      <div class="stub"><div class="num">3</div><h2>Three helpers hunt one bug</h2><div class="info"><b>8 min</b>slides 5–8</div></div>
+
+      <p>Here is our case. Fans started complaining this weekend that they saw two identical lines on their card statement: <i>Night Owls · Row F −$80.00</i>, twice. The clues are spread across three places — the payment logs, the checkout code and last week's commits — and each is too big to read in one sitting alongside the others.</p>
+
+      <div class="slide"><span class="ref">Slide 5 · Objective</span><h4>Find out why some fans got charged twice</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 5"><img src="slides/part1/5.png" alt="Original workshop slide 5: Find out why some fans got charged twice" width="929" height="474" loading="lazy"></button><figcaption>Original slide 5. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's our first real problem. On the right you see two lines from a bank statement: “Night Owls · Row F, minus $80.00,” twice. The second amount is highlighted pink, because that's the charge the fan never should have paid. That's Encore's bug: some fans paid for the same ticket twice.</p><p>The left side sets the scene. Fans started complaining this weekend, and there's far too much to read in one session: logs, payment code and recent changes. So here's the plan. We'll send three subagents, helper Claudes with their own memory, to look at the logs, the code and the commits. Then we'll save a reusable helper whose whole job is to try to break our fixes. And we'll tell Claude which model, meaning which size of Claude brain, each helper should use.</p><p>Keep that pink $80 in mind. Everything in this section chases it.</p></div></div>
+        <div class="compare">
+          <div><b>What's going on</b><ul><li>Fans started complaining this weekend</li><li>There's too much to read in one session</li></ul></div>
+          <div><b>What we'll do</b><ul><li>Send three subagents to look at logs, code and commits</li><li>Build a “skeptic” subagent we can reuse: after we fix a problem, it tests the fix to make sure the problem is really gone</li><li>Tell Claude which model each one should use</li></ul></div>
+        </div>
+        <p>Visual: two identical charge lines, <code>Night Owls · Row F −$80.00</code>, the second highlighted in pink.</p>
+      </div>
+
+      <p>The prompt that starts the hunt is plain English, but it's built from five parts on purpose. The slides colour-code them, and the same five parts come back in every demo today, so it's worth learning the shape now.</p>
+
+      <div class="slide"><span class="ref">Slide 6</span><h4>How this prompt is built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 6"><img src="slides/part1/6.png" alt="Original workshop slide 6: How this prompt is built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 6. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the Claude Code terminal, open in the <code>encore</code> folder, and someone has typed one prompt at the bottom. The colours aren't part of Claude Code; we added them so you can see how the prompt is put together. The card on the right names each colour.</p><p>Blue says what's going on: fans got charged twice and I don't know why. Green says how to do it: send three subagents, and give each one a single clear job, so one reads logs, one reads payment code, one reads last week's commits. Brown picks the model. Haiku is the small, fast Claude, good for gathering, and Sonnet is the stronger one, good for judging. Red says what I want: tell me the cause. Purple sets the limit: don't fix anything yet.</p><p>You can reuse this shape for almost any prompt. Notice there's no special syntax here, just plain English with those five parts.</p></div></div>
+<pre><code>some fans got charged twice this weekend and i have no idea why. send out 3 subagents: one pulls the double charges from the logs, one reads the payment code, one reads last week's commits. use haiku for the logs and sonnet for the other two. tell me the cause. don't fix anything yet</code></pre>
+        <table class="row-hover">
+          <tr><th>Part</th><th>Text in the prompt</th><th>Why</th></tr>
+          <tr><td>What's going on</td><td>some fans got charged twice this weekend and i have no idea why.</td><td>Say what you see.</td></tr>
+          <tr><td>How to do it</td><td>send out 3 subagents: one pulls the double charges from the logs, one reads the payment code, one reads last week's commits.</td><td>One clear job each.</td></tr>
+          <tr><td>Which model</td><td>use haiku for the logs and sonnet for the other two.</td><td>Haiku gathers. Sonnet judges.</td></tr>
+          <tr><td>What I want</td><td>tell me the cause.</td><td>The answer we need.</td></tr>
+          <tr><td>The limit</td><td>don't fix anything yet</td><td>Look first.</td></tr>
+        </table>
+      </div>
+
+      <dl class="define"><span class="term">Model choice (Haiku, Sonnet, Opus)</span>
+        <dt>What it is</dt><dd>Claude comes in sizes. Haiku is the small, fast, cheap one; Sonnet is the strong all-rounder; Opus is the most capable and the most expensive.</dd>
+        <dt>What it does</dt><dd>You can run each helper on a different size. Think of a kitchen: the prep cook chops onions quickly, the head chef tastes the sauce.</dd>
+        <dt>Why it exists</dt><dd>Not every job needs the best brain. Pulling matching lines out of a log is gathering, so a fast model is enough; deciding which code change caused a bug is judgment, so it deserves a stronger one.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 7</span><h4>Each helper runs on the model we picked for its job</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 7"><img src="slides/part1/7.png" alt="Original workshop slide 7: Each helper runs on the model we picked for its job" width="929" height="474" loading="lazy"></button><figcaption>Original slide 7. Click to enlarge.</figcaption></figure><div class="explain"><p>We pressed Enter, and now the prompt sits in a grey block at the top. Right below it, Claude answers in one line: it has started all three subagents, the logs one on Haiku and the other two on Sonnet, and it'll report the cause once they're back.</p><p>Then you see three rows, each with a little robot and an orange bar. Those are the three helpers working side by side, at the same time. On the right of each bar, you can read which model it runs on and how many tokens it has used. A token is roughly a chunk of a word, so it's a rough measure of how much the helper has read. The log reader used about 52,700, the others about 28,000 and 30,000.</p><p>The callout explains the choice. Pulling lines out of logs is gathering, so Haiku does it cheaply. Spotting a bug in code takes judgment, so Sonnet does that part.</p></div></div>
+<pre><code>● I've started all three subagents: logs on Haiku, payment code on Sonnet, and
+  last week's commits on Sonnet. I'll give you the cause once they report back.
+
+  Find double charges in logs   haiku · 52.7k tokens
+  Read payment code             sonnet · 28.3k tokens
+  Read last week's commits      sonnet · 30.0k tokens</code></pre>
+        <p><i>In this case:</i> Pulling lines from logs is gathering, so Haiku. Spotting a bug in code or commits takes judgment, so Sonnet.</p>
+      </div>
+
+      <p>Add those token counts up and the point of slide 2 becomes a sum: 52.7k + 28.3k + 30.0k is about 111,000 tokens of reading. None of it lands in the main session. What lands is the answer on slide 8, a dozen lines long.</p>
+
+      <div class="slide"><span class="ref">Slide 8</span><h4>The main session compares three independent reports</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 8"><img src="slides/part1/8.png" alt="Original workshop slide 8: The main session compares three independent reports" width="929" height="474" loading="lazy"></button><figcaption>Original slide 8. Click to enlarge.</figcaption></figure><div class="explain"><p>The three helper rows have turned dim, which means they've finished. Now the main session speaks, and its first line is the one to notice: all three agree on the cause, and nothing has been changed, just as we asked.</p><p>Read the cause slowly with the room. Two small changes caused it. Each one looks fine on its own, but together they charge some fans twice.</p><p>On December 1, Leo made the app try a payment again if it seems to fail. Every payment carries a reference number, called an idempotency key, which tells the payment company “if you see this number twice, it's the same payment, so charge it only once.” But Leo's code gives every new try a brand-new number, so the payment company treats each try as a separate purchase.</p><p>On December 4, Priya made the app wait less before it gives up on a payment: 2 seconds instead of 10. Now picture a fan paying $80 when the payment company takes 3 seconds to reply. The payment goes through, but after 2 seconds the app decides it failed. It tries again with a new number, and the fan gets charged another $80.</p><p>It's like posting a cheque and sending a second one because the first seemed lost. The first wasn't lost, only slow, so the company cashes both.</p><p><mark class="hl-cyan">So this is one bug with two causes, not two separate bugs. Neither change charges anyone twice on its own. With only Leo's change, the app still waits 10 seconds, so it almost never retries a payment that worked. With only Priya's change, the app gives up too early and may show a wrong “payment failed” message, but it doesn't try again, so the fan pays once. Leo's change is the real fault, because a retry should always reuse the same reference number. Priya's change made it happen often enough for fans to notice. That's why the right fix is to reuse the number, not just to wait longer again.</mark></p><p>The logs line brings the proof: 30 orders charged twice. The gaps line is honest: there's no log for Sunday, so there may be more. Sonnet found the cause; Haiku brought the evidence.</p></div></div>
+<pre><code>● All three agree on the cause. Nothing has been changed.
+  Cause: Leo's Dec 1 retry loop (0105b7a) makes a new idempotency key on every
+  attempt. Priya's Dec 4 change (704f3b7) cut the gateway timeout from 10s to 2s.
+  Slow charges that had actually succeeded now time out, get retried under a new
+  key, and are billed again.
+  Logs: 30 orders were charged twice. Each shows a charge, a 2000ms timeout, a
+  second charge under a different key, then success.
+  Gaps: No log covers Sunday Dec 6, so there may be more.
+
+* Worked for 33s</code></pre>
+        <p>When they agree, you can trust the answer more. <i>In this case:</i> Sonnet found the cause. Haiku brought the evidence: 30 orders.</p>
+      </div>
+
+      <p>The cause needs two everyday ideas. A <b>timeout</b> is how long Encore waits for the card company before giving up; a <b>retry</b> is trying again after giving up. Neither change was wrong on its own. Together they meant a slow-but-successful charge looked like a failure, so Encore charged again.</p>
+
+      <dl class="define"><span class="term">Idempotency key</span>
+        <dt>What it is</dt><dd>A unique ticket number Encore attaches to a payment request so the card company can spot a repeat.</dd>
+        <dt>What it does</dt><dd>If the same key arrives twice, the gateway (the card company's door) says "already done" instead of charging again. It's like a cloakroom ticket: hand in the same ticket twice, you still get one coat.</dd>
+        <dt>Why it exists</dt><dd>Networks are flaky, so systems retry. The key makes retries safe. Leo's loop made a <i>new</i> ticket on every attempt, so every retry looked like a brand-new purchase.</dd>
+      </dl>
+
+      <div class="say"><p>"Notice what I did <i>not</i> do: I didn't open a single log file. Three helpers read about 111,000 tokens between them; I got twelve lines back. And because they worked independently, when all three point at the same two commits, I believe it more than if one Claude had read everything and told me a story."</p></div>
+
+      <div class="show"><ol>
+        <li>Open a terminal in the Encore repo and start Claude Code.</li>
+        <li>Paste the slide 6 prompt exactly. Point at the five colour parts on the slide as you go.</li>
+        <li>While the three rows tick, read out the model and token count for each (slide 7).</li>
+        <li>When the answer lands, scroll to the "Gaps" line and read it aloud: good helpers tell you what they couldn't check.</li>
+      </ol>
+<pre><code>cd ~/encore
+claude</code></pre>
+<pre><code>some fans got charged twice this weekend and i have no idea why. send out 3 subagents: one pulls the double charges from the logs, one reads the payment code, one reads last week's commits. use haiku for the logs and sonnet for the other two. tell me the cause. don't fix anything yet</code></pre>
+      </div>
+
+      <div class="ask"><p>Why does the prompt end with "don't fix anything yet"?</p><details><summary>Answer</summary><p>It sets a limit: look first. We want the diagnosis checked before anyone touches payment code. It also keeps the helpers read-only in spirit, so nothing changes while we're still investigating. The reply confirms it: "Nothing has been changed."</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p><b>Prepare the Encore repo before the session.</b> This demo needs: <code>encore/checkout.py</code> with a retry loop that calls <code>gateway.charge(uuid.uuid4().hex, card, …)</code>; a payment log with ~30 double charges (charge, 2000 ms timeout, second charge under a different key); and git history with a Dec 1 retry-loop commit by "Leo" and a Dec 4 timeout change (10 s → 2 s) by "Priya". The hashes <code>0105b7a</code> and <code>704f3b7</code> on the slide come from the original workshop repo; yours will differ. No Encore code exists in this workshop folder yet.</p>
+        <p>Live output varies run to run. If Claude's wording differs from slide 8, say so and compare the substance (two commits, 30 orders, a gap).</p>
+        <p>The status line on the slides reads "auto mode on (shift+tab to cycle)". That's Claude Code's auto permission mode; it means you won't be asked to approve each read. Part 1 doesn't depend on it, but if you run in default mode, expect approval prompts.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S4 -->
+    <section class="seg" id="s4" data-min="6" data-title="Save a skeptic">
+      <div class="stub"><div class="num">4</div><h2>Save a helper whose only job is to doubt us</h2><div class="info"><b>6 min</b>slides 9–11</div></div>
+
+      <p>The three helpers in the last demo were one-offs: Claude invented them for that prompt and forgot them afterwards. Some helpers are worth keeping. The one we want next is a <i>skeptic</i>: whenever someone drafts a fix, it tries to break it. A person who wrote a fix is the worst person to attack it, because they already believe it works.</p>
+
+      <div class="slide"><span class="ref">Slide 9</span><h4>How this prompt is built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 9"><img src="slides/part1/9.png" alt="Original workshop slide 9: How this prompt is built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 9. Click to enlarge.</figcaption></figure><div class="explain"><p>We've found the cause, so now we build something we can keep. At the top, faded, you can still see the last answer about the double charges. At the bottom sits a new prompt, again in four colours.</p><p>Red says what I want: make me a subagent called skeptic. A subagent, remember, is a helper Claude with its own fresh memory, and this one we'll save and reuse. Green gives it one job and one attitude: try to break a fix and tell us how. Brown picks the model: Opus, the most capable Claude, because hunting for holes in a fix is the hardest thinking in this whole story. Purple sets the limit: it can read code and run it, but it can't edit files.</p><p>That last part matters. A doubter that can quietly change the code isn't a doubter any more. We only give it the tools it needs.</p></div></div>
+<pre><code>nice. now make me a subagent called skeptic. its only job is to try to break a fix and tell us how. use opus for this one. it can read code and run it, but it can't edit files</code></pre>
+        <table>
+          <tr><th>Part</th><th>Text</th><th>Why</th></tr>
+          <tr><td>What I want</td><td>nice. now make me a subagent called skeptic.</td><td>A helper we can reuse.</td></tr>
+          <tr><td>How to do it</td><td>its only job is to try to break a fix and tell us how.</td><td>One job, one attitude.</td></tr>
+          <tr><td>Which model</td><td>use opus for this one.</td><td>The hardest thinking gets Opus.</td></tr>
+          <tr><td>The limit</td><td>it can read code and run it, but it can't edit files</td><td>Only the tools it needs.</td></tr>
+        </table>
+      </div>
+
+      <p>Claude answers by writing one small file. That file is the whole subagent.</p>
+
+      <div class="slide"><span class="ref">Slide 10</span><h4>A custom subagent is one markdown file</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 10"><img src="slides/part1/10.png" alt="Original workshop slide 10: A custom subagent is one markdown file" width="929" height="474" loading="lazy"></button><figcaption>Original slide 10. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's what Claude did with that request. The line starting with <code>Write</code> is a tool call: Claude created a new file called <code>.claude/agents/skeptic.md</code>. Below it you see the file's top section, between the two dashed lines. It holds the helper's name, skeptic; a description that tells Claude when to use it, after a fix is drafted; the model, opus; and the tools it may use: Read, Grep and Glob, which read and search files, and Bash, which runs commands. Under the dashes comes its instruction: “You are the skeptic.”</p><p>Then Claude adds a careful note. Bash can run commands, so in principle it could still write files. That's why Claude also put the “no file changes” rule into the prompt, not just the tool list.</p><p>The big idea in the callout is simple: a custom subagent is one markdown file, which is a plain text file. Because <code>model: opus</code> is saved in it, we never have to ask for Opus again.</p></div></div>
+<pre><code>● Write(.claude/agents/skeptic.md)
+  └ ---
+    name: skeptic
+    description: Tries to break a proposed or applied fix and reports exactly how
+    it fails. Use after a fix is drafted…
+    model: opus
+    tools: Read, Grep, Glob, Bash
+    ---
+    You are the skeptic. Your only job is to try to break a fix and tell us how.
+
+● I created the skeptic subagent at .claude/agents/skeptic.md.
+  - Limit: Bash could still write files in principle, so the "no file changes"
+  rule is in its prompt as well as the tool list.
+
+* Worked for 10s</code></pre>
+        <p>A name, when to use it, its model, its tools and its instructions. <i>In this case:</i> <code>model: opus</code> is saved in the file, so we don't have to ask again.</p>
+      </div>
+
+      <dl class="define"><span class="term">Markdown file &amp; frontmatter</span>
+        <dt>What it is</dt><dd>Markdown is plain text with light formatting (a <code>.md</code> file). Frontmatter is the short settings block at the very top, fenced by two <code>---</code> lines.</dd>
+        <dt>What it does</dt><dd>The frontmatter holds labelled settings (<code>name</code>, <code>description</code>, <code>model</code>, <code>tools</code>); everything below it is the helper's instructions in ordinary sentences. Picture a recipe card: the top strip says "serves 4, 20 minutes", the body says how to cook.</dd>
+        <dt>Why it exists</dt><dd>Claude Code needs a few settings it can read reliably, and you need instructions you can read and edit like a note. One file gives you both, and you can commit it to the repo so the whole team gets the same skeptic.</dd>
+      </dl>
+
+      <p>Look closely at Claude's own warning under the file. We asked for "can't edit files", and Claude left out the edit tools. But <code>Bash</code> runs any terminal command, and a terminal command can write a file. So Claude also wrote the rule into the instructions. In practice, a tool list is a strong fence and a sentence is a polite request; Claude used both and told us which was which.</p>
+
+      <div class="slide"><span class="ref">Slide 11 · Take it home</span><h4>Send the work out, and match the model to the job</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 11"><img src="slides/part1/11.png" alt="Original workshop slide 11: Send the work out, and match the model to the job" width="929" height="474" loading="lazy"></button><figcaption>Original slide 11. Click to enlarge.</figcaption></figure><div class="explain"><p>This is a “take it home” card, and you'll see one at the end of each section. Read it left to right, like three pieces of advice.</p><p>The green column says when to use a subagent, a helper Claude with its own memory. Reach for one when a side job would flood your chat with clutter, like reading thousands of log lines, or when you want an opinion from someone who didn't write the code. The red column gives the catch. A helper doesn't see your conversation, only the brief you hand it, so write that brief well. And unless you say otherwise, it runs on the same model as your main session, so name a cheaper one when the job is simple.</p><p>The blue column gives you something to try today. Ask a Haiku helper, the fast one, to list every TODO note in your repo, then a Sonnet helper, the stronger one, to pick the three riskiest. Same pattern as Encore: one gathers, one judges.</p></div></div>
+        <table>
+          <tr><th>Use it when</th><th>Know the limit</th><th>Try it in your repo now</th></tr>
+          <tr><td>A side task would flood your chat, or you want an opinion from someone who didn't write the code.</td><td>A helper doesn't see your conversation, only its brief, and by default it runs on your main session's model.</td><td><code>❯ have a haiku subagent list every TODO in this repo. then have a sonnet subagent pick the 3 riskiest</code></td></tr>
+        </table>
+      </div>
+
+      <div class="docs"><p>The <code>model</code> field accepts <code>haiku</code>, <code>sonnet</code>, <code>opus</code>, a full model ID, or <code>inherit</code>. If you leave it out, the subagent runs on the same model as the conversation that started it, which matches slide 11's "by default it runs on your main session's model". A model named in the prompt for one run takes priority over the file's setting. Source: <a href="https://code.claude.com/docs/en/sub-agents">code.claude.com/docs/en/sub-agents</a></p></div>
+
+      <div class="say"><p>"Two rules from this slide. One: a helper only knows what's in its brief, so write the brief like you're messaging a colleague who just walked in. Two: if you don't name a model, the helper uses yours, which can mean paying Opus prices to grep for TODOs. Match the model to the job."</p></div>
+
+      <div class="show"><ol>
+        <li>In the same session as the last demo, paste the slide 9 prompt.</li>
+        <li>When Claude writes the file, open it in the terminal so the room sees it's just text.</li>
+        <li>Point at each frontmatter line: name, description (when to use it), model, tools.</li>
+        <li>Read Claude's "Limit" note aloud and explain the Bash caveat.</li>
+      </ol>
+<pre><code>nice. now make me a subagent called skeptic. its only job is to try to break a fix and tell us how. use opus for this one. it can read code and run it, but it can't edit files</code></pre>
+<pre><code>cat .claude/agents/skeptic.md</code></pre>
+      </div>
+
+      <div class="try"><p><b>5 minutes, in Encore or your own repo.</b> Paste the slide 11 prompt. Watch for two helpers on two different models, and notice that the second one gets only the first one's list, not the whole repo.</p>
+<pre><code>have a haiku subagent list every TODO in this repo. then have a sonnet subagent pick the 3 riskiest</code></pre>
+        <p>Stretch: ask Claude to save a helper of your own (say, <code>release-notes</code>) and open the file it writes.</p></div>
+
+      <div class="ask"><p>Our skeptic has <code>tools: Read, Grep, Glob, Bash</code>. Why isn't that list alone enough to guarantee it never edits a file?</p><details><summary>Answer</summary><p>Bash can run any command, including ones that write files. So the "no edits" rule also lives in the instructions. The tool list blocks the edit tools; the sentence asks Claude not to write through Bash either.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>The slide-10 description is cut off on screen ("Use after a fix is drafted…"). Don't invent the rest; whatever Claude writes live is fine.</p>
+        <p>Likely question: "Where's the list of my subagents?" They're the files in <code>.claude/agents/</code> and <code>~/.claude/agents/</code>. In current versions, <code>/agents</code> prints a pointer to those folders rather than a full editor (older versions opened a wizard), per the docs. Check your installed version before demoing it.</p>
+        <p>We need the skeptic file to exist for segment 6. If the live run fails, create it by hand from the slide-10 text before moving on.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S5 -->
+    <section class="seg" id="s5" data-min="6" data-title="What a skill is">
+      <div class="stub"><div class="num">5</div><h2>A skill is your team's playbook, in a file</h2><div class="info"><b>6 min</b>slides 12–14</div></div>
+
+      <p>Our team fixes every bug the same way: reproduce it with a test, make the smallest fix, ask the <span class="g" tabindex="0" data-tip="Our saved subagent (.claude/agents/skeptic.md) that runs on Opus and tries to break a fix.">skeptic</span> to break it, fix what it finds. We've typed those four steps into Claude so many times we could recite them. A skill is where we write them once.</p>
+
+      <dl class="define"><span class="term">Skill</span>
+        <dt>What it is</dt><dd>A folder holding a markdown file of instructions for one kind of job, such as "fix a bug", "deploy" or "triage an issue".</dd>
+        <dt>What it does</dt><dd>Claude always knows the skill exists (it sees the name and a one-line description). When your request matches, Claude opens the full instructions and follows them. It's a laminated checklist hanging on the kitchen wall: everybody sees the title; you read the steps when you're making that dish.</dd>
+        <dt>Why it exists</dt><dd>So the job gets done your team's way every time, without anyone pasting the same steps again, and without the steps taking up memory until they're needed.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">SKILL.md</span>
+        <dt>What it is</dt><dd>The one required file inside a skill folder, for example <code>.claude/skills/fix-bug/SKILL.md</code>.</dd>
+        <dt>What it does</dt><dd>Its frontmatter carries the <code>name</code> and <code>description</code>; its body carries the steps. The folder name becomes the skill's name, and the folder can hold extra files (examples, scripts) next to it.</dd>
+        <dt>Why it exists</dt><dd>A fixed file name in a fixed place lets Claude Code find every skill without you registering it anywhere.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slides 12–13</span><h4>A skill is your team's playbook, in a file</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 12"><img src="slides/part1/12.png" alt="Original workshop slide 12: A skill is your team&#x27;s playbook, in a file" width="929" height="474" loading="lazy"></button><figcaption>Original slide 12. Click to enlarge.</figcaption></figure><div class="explain"><p>Now we move from who does the work to how we do it. The left side gives the definition. A skill is a set of instructions for one kind of job, written once in markdown, which is just a plain text file.</p><p>Look at the picture on the right. There's a bookshelf with five coloured book spines: deploy, fix-bug, api-style, release and triage. Each book is a skill. The caption on top is the key point: Claude only sees the names and descriptions on the spines. It hasn't opened any book yet, so they cost almost nothing in its memory. Below the shelf, the robot hears a request: “can you fix it?”</p><p>So which book will it reach for? That's the question the next slide answers. For now, notice the file path at the bottom left, <code>.claude/skills/fix-bug/SKILL.md</code>. That's where the fix-bug book really lives in Encore's project.</p></div></div><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 13"><img src="slides/part1/13.png" alt="Original workshop slide 13: A skill is your team&#x27;s playbook, in a file" width="929" height="474" loading="lazy"></button><figcaption>Original slide 13. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the same slide, one moment later. Look at the shelf: the green fix-bug spine has faded out, because Claude has pulled that book off the shelf. Next to the robot, the book has opened into a green card called <code>fix-bug/SKILL.md</code>, and now Claude can read the steps inside.</p><p>There are four ticked steps: reproduce the bug, make the smallest fix, ask skeptic to break it, and fix what it finds. That third step points at the skeptic helper we just built, so one skill can call on a subagent.</p><p>The green caption finishes the sentence from the last slide: Claude only sees the names and descriptions until the task matches, and then the full skill loads. That's why you can keep dozens of skills on the shelf without slowing Claude down. You can also open one yourself by typing a slash and its name, like <code>/fix-bug</code>.</p></div></div>
+        <table>
+          <tr><th>What it is</th><th>How it works</th><th>Why it matters</th></tr>
+          <tr><td>Instructions for one kind of job<br>Written once, in markdown</td><td>Claude always sees the description<br>Steps load when the task matches<br>Or when you type <code>/name</code></td><td>The job gets done your way<br>No more pasting the same steps<br>Almost no context cost until it's used</td></tr>
+        </table>
+        <p>File: <code>.claude/skills/fix-bug/SKILL.md</code></p>
+        <p><b>Slide 12 visual:</b> "Claude only sees names and descriptions…" above a shelf of five spines: <code>deploy</code>, <code>fix-bug</code>, <code>api-style</code>, <code>release</code>, <code>triage</code>. A robot asks "can you fix it?"</p>
+        <p><b>Slide 13 visual:</b> the <code>fix-bug</code> spine leaves the shelf and opens as a card, <code>fix-bug/SKILL.md</code>: ✓ Reproduce the bug · ✓ Make the smallest fix · ✓ Ask skeptic to break it · ✓ Fix what it finds. Caption: "…until the task matches. Then it loads."</p>
+        <div class="flow"><span class="box">Shelf: names + descriptions only</span><span class="arrow">→</span><span class="box">"can you fix it?" matches fix-bug</span><span class="arrow">→</span><span class="box">Full SKILL.md loads</span><span class="arrow">→</span><span class="box">Claude follows the 4 steps</span></div>
+      </div>
+
+      <p>The shelf picture is the important one. Claude keeps only the spines in its context window, a line or two per skill. Five skills at, say, 30 tokens of description each cost about 150 tokens, whether or not you use them. The full steps load only when a request matches. This is called <i>progressive disclosure</i>: show the catalogue first, open the book only when needed. In practice, a team can keep dozens of skills on the shelf without slowing down sessions that don't use them.</p>
+
+      <dl class="define"><span class="term">Slash command (/name)</span>
+        <dt>What it is</dt><dd>A command you type that starts with <code>/</code>, such as <code>/fix-bug</code> or <code>/workflows</code>.</dd>
+        <dt>What it does</dt><dd>It runs a named thing directly. For a skill, typing <code>/fix-bug</code> loads it even if your words wouldn't have matched the description. It's the difference between asking the waiter "what's good?" and ordering by dish number.</dd>
+        <dt>Why it exists</dt><dd>Sometimes you want certainty rather than Claude's judgment about whether the skill applies.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 14 · Objective</span><h4>Get Claude to fix bugs the way our team does</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 14"><img src="slides/part1/14.png" alt="Original workshop slide 14: Get Claude to fix bugs the way our team does" width="929" height="474" loading="lazy"></button><figcaption>Original slide 14. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the second Encore objective: get Claude to fix bugs the way our team does. On the right you see four numbered boxes, and that's our team's routine for every bug. First, reproduce the bug with a test, which is a small program that checks the code behaves correctly. Second, make the smallest fix you can. Third, hand the fix to skeptic, our doubting helper, and let it try to break it. Fourth, fix whatever it finds.</p><p>The left side explains why this needs a skill. We follow those same four steps for every bug, and we're tired of typing them out each time.</p><p>So the plan has two parts. We'll save the steps as a skill, the playbook-in-a-file from the last slide. Then we'll report a bug in plain words, without mentioning the skill at all, and watch whether Claude follows the steps on its own. That's the real test.</p></div></div>
+        <div class="compare">
+          <div><b>What's going on</b><ul><li>We follow the same four steps for every bug</li><li>We're tired of typing them every time</li></ul><b>What we'll do</b><ul><li>Save the steps as a skill</li><li>Report a bug and see if Claude follows them</li></ul></div>
+          <div><ol><li>Reproduce the bug with a test</li><li>Make the smallest fix</li><li>Ask skeptic to break it</li><li>Fix what it finds</li></ol></div>
+        </div>
+        <p><b>The four steps, in plain words</b></p>
+        <ol>
+          <li><b>Reproduce the bug with a test.</b> Before changing anything, we write a small check that makes the bug happen on purpose. A test is a short program that runs part of the app and says “pass” or “fail.” For the double charge, the test pretends to be a fan paying $80 while the payment company is slow to reply, then counts how many times the fan got charged. Today it counts two, so the test fails. That's what we want at this stage: it proves we really understand the bug. Later, the same test tells us when the bug is gone, because it starts to pass. A car mechanic works the same way: they make the rattle happen before they start repairs, so they know they're fixing the right thing.</li>
+          <li><b>Make the smallest fix.</b> We change as little as we can to stop the bug. Here, that means one thing: every retry reuses the same reference number instead of making a new one. We don't tidy up other code or add new features while we're in there. A small change is easy to check, and it's less likely to break something else. When a fuse blows, you replace the fuse. You don't rewire the house.</li>
+          <li><b>Ask skeptic to break it.</b> We hand the fix to skeptic, the helper we built earlier, whose only job is to doubt it. Skeptic reads the change and tries the awkward cases the writer might have missed: what if a fan presses Pay twice because the page feels slow and they think the first tap didn't work, or the internet drops halfway, or two fans buy at the same moment? The person who wrote a fix believes it works, so they're the worst person to test it. A fresh pair of eyes is like a proofreader who spots the typo you read past five times.</li>
+          <li><b>Fix what it finds.</b> If skeptic finds a hole, we close it and run the tests again. We repeat until skeptic has nothing left to report. In our demo, skeptic spots that a fan who taps Pay again, because the page feels slow, could still be charged twice. So Claude adds a check for that too. Only then do we call the bug fixed.</li>
+        </ol>
+      </div>
+
+      <div class="docs"><p>Skills live in <code>.claude/skills/&lt;name&gt;/SKILL.md</code> (project) or <code>~/.claude/skills/&lt;name&gt;/SKILL.md</code> (personal). Claude sees each skill's description at all times and loads the body only when the skill is invoked, by you with <code>/name</code> or by Claude when your request matches. Setting <code>disable-model-invocation: true</code> makes a skill run only when you type it. Custom slash commands in <code>.claude/commands/</code> have been merged into skills and still work. Source: <a href="https://code.claude.com/docs/en/skills">code.claude.com/docs/en/skills</a></p></div>
+
+      <div class="say"><p>"A subagent is <i>who</i>. A skill is <i>how</i>. Imagine a new teammate on day one: you don't read them every runbook; you show them the shelf of titles and say 'open the right one when you need it.' That's exactly what Claude does with skills."</p></div>
+
+      <div class="ask"><p>We have five skills on the shelf. A fan reports a bug. Which part of each skill does Claude read to decide which one to open?</p><details><summary>Answer</summary><p>The description. Claude always sees names and descriptions; it opens the full SKILL.md only for the one whose description matches.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Slides 12 and 13 are two frames of one animation. Click through them slowly so the room sees the spine leave the shelf.</p>
+        <p>Likely question: "Skill or subagent, what's the difference?" A skill is instructions Claude follows in your session; a subagent is a separate worker with its own context. The next demo shows a skill calling a subagent.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S6 -->
+    <section class="seg" id="s6" data-min="10" data-title="Demo: fix-bug skill">
+      <div class="stub"><div class="num">6</div><h2>We teach Claude how we fix bugs</h2><div class="info"><b>10 min</b>slides 15–22</div></div>
+
+      <p>We'll write the skill in one prompt, then open a brand-new session and report the double charge in ten words, without mentioning the skill. If the skill works, Claude should run all four steps on its own.</p>
+
+      <div class="slide"><span class="ref">Slide 15</span><h4>How this prompt is built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 15"><img src="slides/part1/15.png" alt="Original workshop slide 15: How this prompt is built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 15. Click to enlarge.</figcaption></figure><div class="explain"><p>We're back in a fresh Claude Code terminal, and the prompt at the bottom is coloured by role again. The card on the right decodes it.</p><p>Blue explains why: we fix bugs the same way every time, and that repeated routine is exactly what makes something worth saving as a skill. Red names it: make a skill called fix-bug. Green, the longest part, spells out the four steps the way you'd tell a new teammate. Write a test that reproduces the bug, and it should fail until we fix it. Make the smallest fix. Ask skeptic to break it. Fix what skeptic finds. Purple sets the limit: keep it short.</p><p>That last instruction is worth a moment. Claude reads a skill and follows it, and a short skill gets followed more reliably than a long one. You don't need any special format either. You describe your routine in your own words, and Claude writes the file.</p></div></div>
+<pre><code>we fix bugs the same way every time, so let's make it a skill called fix-bug. step 1, write a test that reproduces the bug. it should fail until we fix it. step 2, make the smallest fix. step 3, ask skeptic to break it. step 4, fix what skeptic finds. keep it short</code></pre>
+        <table>
+          <tr><th>Part</th><th>Text</th><th>Why</th></tr>
+          <tr><td>What's going on</td><td>we fix bugs the same way every time,</td><td>Why this is a skill.</td></tr>
+          <tr><td>What I want</td><td>so let's make it a skill called fix-bug.</td><td>Give it a name.</td></tr>
+          <tr><td>How to do it</td><td>step 1, write a test that reproduces the bug. it should fail until we fix it. step 2, make the smallest fix. step 3, ask skeptic to break it. step 4, fix what skeptic finds.</td><td>The steps, as you'd tell a teammate.</td></tr>
+          <tr><td>The limit</td><td>keep it short</td><td>Short skills get followed.</td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 16</span><h4>The description is the trigger</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 16"><img src="slides/part1/16.png" alt="Original workshop slide 16: The description is the trigger" width="929" height="474" loading="lazy"></button><figcaption>Original slide 16. Click to enlarge.</figcaption></figure><div class="explain"><p>Claude took that prompt and wrote the skill. The <code>Write</code> line is a tool call: Claude created the file <code>.claude/skills/fix-bug/SKILL.md</code>. Underneath you can read what's inside. First comes the name, fix-bug, then a description that ends with “Use when the user reports a bug to fix.” After that come the four steps, now tidied up: Reproduce, Fix, Break it, and Repair. Step 4 even adds a nice detail we didn't ask for: write a test for each problem skeptic finds. The whole thing took eight seconds.</p><p>The callout points at the most important line in the file, and it isn't the steps. It's the description. Remember the bookshelf? The description is the label on the spine, the only part Claude always sees. It's the trigger that tells Claude when to open the book.</p><p>Also notice step 3 names our <code>skeptic</code> helper. So the skill now directs other helpers. It's orchestrating, which just means coordinating the work.</p></div></div>
+<pre><code>● Write(.claude/skills/fix-bug/SKILL.md)
+  └ name: fix-bug
+    description: Fix a bug… Use when the user reports a bug to fix.
+
+    1. Reproduce. Write a test that reproduces the bug. Confirm it fails for the
+    right reason.
+    2. Fix. Make the smallest change that makes the test pass.
+    3. Break it. Ask the `skeptic` agent to try to break the fix.
+    4. Repair. Fix whatever skeptic finds, adding a test for each problem.
+
+* Worked for 8s</code></pre>
+        <p>It tells Claude when to load the rest. <i>In this case:</i> Step 3 calls our subagent. The skill is now orchestrating.</p>
+      </div>
+
+      <p>Step 1 asks for a <b>test</b>: a small program that runs our code and checks the result, here "one payment attempt should produce one charge". A test that fails before the fix and passes after is proof the fix did something. Encore's tests run with <code>pytest</code>, Python's standard test runner.</p>
+
+      <div class="slide"><span class="ref">Slide 17</span><h4>How this prompt is built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 17"><img src="slides/part1/17.png" alt="Original workshop slide 17: How this prompt is built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 17. Click to enlarge.</figcaption></figure><div class="explain"><p>This one's short on purpose. Look at the top: the terminal is empty, because this is a brand-new session. Claude doesn't remember the conversation where we built the skill.</p><p>At the bottom there's a single prompt in two colours. Blue says what's going on: fans get charged twice when the payment times out. A timeout is when the payment company takes too long to answer, so our app gives up waiting. Red says what I want: can you fix it? That's the whole prompt.</p><p>Now point out what's missing. We don't say “use the fix-bug skill.” We don't list the four steps. We don't mention skeptic. We're talking to Claude the way a fan might complain to the support desk. If the skill's description does its job, Claude should recognise this as a bug report and reach for the playbook on its own. The next slide shows whether it does.</p></div></div>
+<pre><code>fans get charged twice when the payment times out. can you fix it?</code></pre>
+        <p>What's going on: <i>A new session. No mention of the skill.</i> · What I want: <i>That's the whole prompt.</i></p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 18 · Step 1</span><h4>Claude loads the skill by itself and starts with step 1</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 18"><img src="slides/part1/18.png" alt="Original workshop slide 18: Claude loads the skill by itself and starts with step 1" width="929" height="474" loading="lazy"></button><figcaption>Original slide 18. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the answer: yes, it does. Walk down the terminal from the top. Under our one-line prompt, the first thing Claude does is <code>Skill(fix-bug)</code>, “Launching skill: fix-bug.” Nobody told it to. It matched our bug report to the description on the spine and opened the book.</p><p>Next it reads <code>encore/checkout.py</code>, the payment code, just 15 lines. From that it spots the cause. Every payment carries a reference number, called an idempotency key. If the payment company sees the same number twice, it knows it's the same payment and charges only once. But each time the code tries a payment again, it makes a brand-new number, so the payment company thinks it's a new purchase and charges the fan again. Then it says it'll write the failing test first, which is exactly step 1.</p><p>The last block shows the test run. <code>pytest</code> is a tool that runs Python tests. The red line says the new test, “timeout retry does not double charge,” failed, while two older tests passed. That failure is good news. The test expects one charge, finds two, and so proves the bug is real.</p></div></div>
+<pre><code>● Skill(fix-bug)
+  └ Launching skill: fix-bug
+
+● Read(encore/checkout.py)
+  └ Read 15 lines
+
+● Cause: each retry uses a new idempotency key. I'll write the failing test first.
+
+● Bash(python3 -m pytest -q)
+  └ FAILED test_timeout_retry_does_not_double_charge
+    1 failed, 2 passed in 0.03s</code></pre>
+        <p><i>In this case:</i> The test expects one charge and finds two. The bug is reproduced.</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 19 · Step 2</span><h4>Step 2 is the smallest fix, and the tests pass</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 19"><img src="slides/part1/19.png" alt="Original workshop slide 19: Step 2 is the smallest fix, and the tests pass" width="929" height="474" loading="lazy"></button><figcaption>Original slide 19. Click to enlarge.</figcaption></figure><div class="explain"><p>The story carries on from the last slide. Claude first confirms the test fails for the right reason, two charges, and then names the fix: one key per payment, reused across retries.</p><p>Look at the coloured block under <code>Update(encore/checkout.py)</code>. That's a diff, a before-and-after view of the change. Green lines with a plus were added; the red line with a minus was removed. Before, the code made a brand-new random key inside the charge call, so every retry got a fresh one. Now Claude makes the key once, in the first green line, and passes that same key into every attempt. It's a tiny change, which is step 2: the smallest fix.</p><p>Then Claude runs the tests again, and the bottom line reads “3 passed.” The callout makes the key point here. Many sessions would stop at this moment and say “done.” Our skill doesn't let it.</p></div></div>
+<pre><code>● Fails for the right reason (two charges). Now the fix: one key per payment,
+  reused across retries.
+
+● Update(encore/checkout.py)
+  └ Updated encore/checkout.py
+  + key = uuid.uuid4().hex
+  -     gateway.charge(uuid.uuid4().hex, card,
+  +     gateway.charge(key, card,
+
+● Bash(python3 -m pytest -q)
+  └ 3 passed in 0.01s</code></pre>
+        <p>Many sessions would stop here. <i>In this case:</i> One key per payment, reused on each retry.</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 20 · Step 3</span><h4>Step 3 hands the fix to a helper whose only job is to doubt it</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 20"><img src="slides/part1/20.png" alt="Original workshop slide 20: Step 3 hands the fix to a helper whose only job is to doubt it" width="929" height="474" loading="lazy"></button><figcaption>Original slide 20. Click to enlarge.</figcaption></figure><div class="explain"><p>This is step 3, and the text has turned red. That's the <code>skeptic</code> helper talking, the one we built earlier that runs on Opus, can't edit files, and only exists to break fixes. Claude handed it the job “Break the double-charge fix.”</p><p>Read its reply slowly. The fix only holds for retries inside a single <code>pay()</code> call, meaning one press of the Pay button. Then it says, “I broke it two ways.” First, separate <code>pay()</code> calls still double charge. Second, if all three attempts time out and a later call comes in, that call makes a new key and charges again.</p><p>In plain words, as the callout puts it: if a fan gets impatient and presses Pay again, their card still gets charged twice. The tests passed, and the bug was still there. A helper whose only job is to doubt the work found it. That's why we have step 3.</p></div></div>
+<pre><code>● skeptic(Break the double-charge fix)
+  └ The fix holds only for retries inside a single pay() call. I broke it two
+    ways.
+    1. Separate pay() calls double charge.
+    2. All three attempts time out… A later pay() call made a new key and charged
+    again.</code></pre>
+        <p><i>In this case:</i> It finds two more ways. If the fan presses Pay again, the card is still charged twice.</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 21 · Step 4</span><h4>Step 4 closes both holes, with a test for each</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 21"><img src="slides/part1/21.png" alt="Original workshop slide 21: Step 4 closes both holes, with a test for each" width="929" height="474" loading="lazy"></button><figcaption>Original slide 21. Click to enlarge.</figcaption></figure><div class="explain"><p>Step 4: fix what skeptic finds. The top line says the skeptic found two real gaps, and Claude explains its plan. It'll store the payment key on the order itself and skip any order that's already paid.</p><p>The green diff shows two new lines. The first says that if this order's status is already “paid,” stop and do nothing. The second keeps one key saved on the order, so even a second press of Pay reuses the same key. Then the tests run again: “5 passed.” We started with three tests, so Claude added a test for each hole, just as the skill says.</p><p>The final message is honest. Fans shouldn't get charged twice on a timeout any more. Then comes a “Not fixed” note: a declined card leaves the order marked “new.” That isn't a double charge, so Claude left it alone and asks us whether to handle it. All four steps ran from one short prompt, in 38 seconds.</p></div></div>
+<pre><code>● The skeptic found two real gaps. I'll store the key on the order and skip orders
+  that are already paid.
+
+● Update(encore/checkout.py)
+  └ Updated encore/checkout.py
+  + if order["status"] == "paid": return order
+  + key = order.setdefault("payment_key", uuid.uuid4().hex)
+
+● Bash(python3 -m pytest -q)
+  └ 5 passed in 0.02s
+
+● Fans should no longer get charged twice on a payment timeout.
+  - Not fixed: a declined card leaves the order as "new". It isn't a double
+  charge, so I left it. Want me to handle it?
+
+* Worked for 38s</code></pre>
+        <p><i>In this case:</i> All four steps ran, from a one-line prompt. It also tells us what it left alone.</p>
+      </div>
+
+      <div class="flow"><span class="box">1 Reproduce · 1 failed</span><span class="arrow">→</span><span class="box">2 Smallest fix · 3 passed</span><span class="arrow">→</span><span class="box">3 Skeptic (Opus) breaks it 2 ways</span><span class="arrow">→</span><span class="box">4 Repair · 5 passed</span></div>
+
+      <p>Step 2 is where most sessions stop: tests green, job done. But the fix only remembered the key inside one <code>pay()</code> call. A fan who gave up and pressed Pay again started a fresh call with a fresh key. The skeptic, which had never seen the fix being written, found that in one pass. Crucially, nobody typed "use the skeptic" in this session. The skill said so, and the skill loaded because its description matched "can you fix it?".</p>
+
+      <div class="slide"><span class="ref">Slide 22 · Take it home</span><h4>Write the playbook once, then just ask</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 22"><img src="slides/part1/22.png" alt="Original workshop slide 22: Write the playbook once, then just ask" width="929" height="474" loading="lazy"></button><figcaption>Original slide 22. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the take-home card for skills, read left to right.</p><p>The green column says when to write one: when you've pasted the same steps three times, or when new teammates keep asking “how do we do this here?” That's your signal that the routine belongs in a file. The red column gives the honest limit. Claude interprets a skill, which means it reads it and follows it with judgment, so now and then it can miss a step. If something must happen every single time with no exceptions, you want a hook instead, which is a rule the system runs automatically. That's Part 2 of the workshop.</p><p>The blue column has a nice shortcut to try. You don't have to write a skill from scratch. <mark class="hl-cyan">After you've done a job well with Claude, type: “look at what we just did and turn it into a skill so we do it the same way next time.”</mark> Claude writes the playbook from the work you just finished.</p></div></div>
+        <table>
+          <tr><th>Use it when</th><th>Know the limit</th><th>Try it in your repo now</th></tr>
+          <tr><td>You've pasted the same steps three times, or new teammates keep asking how it's done.</td><td>Claude interprets a skill, so steps can be missed. For "always", use a hook. That's part 2.</td><td><code>❯ look at what we just did and turn it into a skill so we do it the same way next time</code></td></tr>
+        </table>
+      </div>
+
+      <dl class="define"><span class="term">Hook (preview)</span>
+        <dt>What it is</dt><dd>A rule Claude Code itself enforces at a fixed moment, such as "before any file edit" or "when Claude stops", by running a command you supply.</dd>
+        <dt>What it does</dt><dd>It runs every time, whatever Claude thinks. A skill is advice Claude reads; a hook is the smoke alarm wired into the ceiling.</dd>
+        <dt>Why it exists</dt><dd>Because Claude interprets skills, it can skip a step. When a step must happen without exception, you need something that doesn't rely on judgment. Part 2 covers hooks.</dd>
+      </dl>
+
+      <div class="say"><p>"Watch the first line of the new session: <code>Skill(fix-bug)</code>. I never typed fix-bug. Claude read the shelf, matched 'can you fix it?' to the description, and pulled the playbook. Then look at step 3: the skill called the subagent we saved ten minutes ago. That's the stacking from slide 3: a skill can call a subagent."</p></div>
+
+      <div class="show"><ol>
+        <li>In the current session, paste the slide 15 prompt. Show the file Claude writes.</li>
+        <li>Quit Claude (<code>/exit</code> or Ctrl+D) and start a fresh session, so nothing from before carries over.</li>
+        <li>Paste the slide 17 prompt. Pause on the <code>Skill(fix-bug)</code> line.</li>
+        <li>Narrate each step as it appears: failing test (1 failed) → fix (3 passed) → skeptic's two attacks → repair (5 passed).</li>
+        <li>End on the "Not fixed" line: a good run tells you what it deliberately left alone.</li>
+      </ol>
+<pre><code>we fix bugs the same way every time, so let's make it a skill called fix-bug. step 1, write a test that reproduces the bug. it should fail until we fix it. step 2, make the smallest fix. step 3, ask skeptic to break it. step 4, fix what skeptic finds. keep it short</code></pre>
+<pre><code>cat .claude/skills/fix-bug/SKILL.md
+claude</code></pre>
+<pre><code>fans get charged twice when the payment times out. can you fix it?</code></pre>
+      </div>
+
+      <div class="try"><p><b>5 minutes.</b> Think of something your team does the same way every time (a code review checklist, a release note format). Do it once with Claude, then paste the slide 22 prompt and read the SKILL.md it writes. Is the description specific enough that Claude would pick it up from a casual request?</p>
+<pre><code>look at what we just did and turn it into a skill so we do it the same way next time</code></pre></div>
+
+      <div class="ask"><p>The tests passed after step 2. Why did the skill still call the skeptic, and what did that buy us?</p><details><summary>Answer</summary><p>Passing tests only prove the cases we thought of. The skeptic, with fresh eyes and no stake in the fix, found two cases we hadn't: separate <code>pay()</code> calls, and a later call after three timeouts. Both would still double-charge fans.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>The demo depends on the skeptic file from segment 4 and the buggy <code>checkout.py</code>. If you already ran the fix earlier, <code>git stash</code> or <code>git checkout encore/checkout.py</code> to restore the bug before step 3.</p>
+        <p>The slide 16 view doesn't show the <code>---</code> fences around the frontmatter, and the description is truncated ("Fix a bug…"). The docs say SKILL.md's first line must be the opening <code>---</code>; check the file Claude writes has both fences.</p>
+        <p>If Claude doesn't pick up the skill automatically live, don't panic: type <code>/fix-bug</code> followed by the bug, and use it to teach the "or when you type /name" bullet. Then improve the description.</p>
+        <p>Pitfall: long skills get skimmed. "keep it short" is in the prompt on purpose.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S7 -->
+    <section class="seg" id="s7" data-min="5" data-title="What a workflow is">
+      <div class="stub"><div class="num">7</div><h2>A dynamic workflow is a script that runs the agents</h2><div class="info"><b>5 min</b>slides 23–24</div></div>
+
+      <p>Three helpers fit comfortably in one conversation. Thirty don't. Each one's summary still lands in the main session, and the main session still has to decide, turn by turn, who to send next. A dynamic workflow moves that plan out of the conversation and into a small program that Claude writes for the task.</p>
+
+      <dl class="define"><span class="term">Dynamic workflow</span>
+        <dt>What it is</dt><dd>A short JavaScript program that Claude writes for your specific task, which starts and coordinates many subagents.</dd>
+        <dt>What it does</dt><dd>It sends out agents, checks their findings with more agents, combines everything, and hands you one answer. "Dynamic" means Claude designs the shape fresh each time from your question. Think of a wedding planner who writes the day's run-sheet, then runs it, rather than the bride phoning every supplier herself.</dd>
+        <dt>Why it exists</dt><dd>When a job needs dozens of agents, keeping the plan and every result in one conversation would flood it. In a script, intermediate results stay in the script, and you get back only the final report.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">Fan-out</span>
+        <dt>What it is</dt><dd>Sending the same kind of job to many agents at once, one per item (one per file, one per route).</dd>
+        <dt>What it does</dt><dd>It turns one long queue into many short parallel ones. Picture eight cashiers opening at once instead of one.</dd>
+        <dt>Why it exists</dt><dd>When the same check applies to many things, doing them side by side is faster, and each agent gets a small, focused job.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 23</span><h4>A dynamic workflow is a script that runs the agents</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 23"><img src="slides/part1/23.png" alt="Original workshop slide 23: A dynamic workflow is a script that runs the agents" width="929" height="474" loading="lazy"></button><figcaption>Original slide 23. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the third tool: dynamic workflows. On the left, a workflow is a small JavaScript program, and Claude writes it for your task. It fans out work to many agents, cross-checks them, combines the results, runs in the background, and hands back one answer.</p><p>Follow the picture from left to right. The black box labelled “script” is the program. Lines fan out to eight robots in the Audit column, each checking one piece of the code. Five get a green tick, meaning nothing's wrong. Three get an orange question mark, meaning they think they've found a problem. Each question mark goes to a second, purple-capped robot in the Verify column, whose job is to double-check that claim. All three come back stamped “confirmed.” Finally everything flows into one document under Report: one answer.</p><p>So your findings get checked before you ever see them. To start one, you just say “use a workflow,” and you type <code>/workflows</code> to watch it run.</p></div></div>
+        <table>
+          <tr><th>What it is</th><th>How it works</th><th>Why it matters</th></tr>
+          <tr><td>A small JavaScript program<br>Claude designs it for your task</td><td>Fans out, cross-checks, combines<br>Runs in the background<br>Returns one result</td><td>Covers a whole codebase<br>Findings get checked before you see them<br>Reruns as a slash command</td></tr>
+        </table>
+        <p><code>say "use a workflow"  ·  /workflows to watch</code></p>
+        <div class="flow"><span class="box">script</span><span class="arrow">→</span><span class="box">Audit: 8 agents (5 ✓, 3 ?)</span><span class="arrow">→</span><span class="box">Verify: 3 agents, each "confirmed"</span><span class="arrow">→</span><span class="box">Report: one answer</span></div>
+      </div>
+
+      <p>The diagram has three columns. In <b>Audit</b>, eight agents each check one thing; five come back clean and three come back with a question mark. Only those three go on to <b>Verify</b>, where a fresh agent tries to prove each finding wrong. What survives goes into a single <b>Report</b>. This is the skeptic idea from segment 4, built into the shape of the job rather than added as a step.</p>
+
+      <dl class="define"><span class="term">Cross-check (verify)</span>
+        <dt>What it is</dt><dd>A second, independent agent that examines a finding and tries to disprove it.</dd>
+        <dt>What it does</dt><dd>It filters out false alarms before you see them. Like a second doctor reading the same X-ray without being told the first diagnosis.</dd>
+        <dt>Why it exists</dt><dd>A wrong finding can waste someone's day. Having one agent attack another's claim is cheap compared with a person chasing a ghost.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 24 · Objective</span><h4>Find out if fans can see or change other people's orders</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 24"><img src="slides/part1/24.png" alt="Original workshop slide 24: Find out if fans can see or change other people&#x27;s orders" width="929" height="474" loading="lazy"></button><figcaption>Original slide 24. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the third Encore objective, and it's a scary one: can fans see or change other people's orders? The left side sets it up. Our app has eight routes. A route is one web address the app answers, like “show my order” or “change my email.” We're not sure every route checks who's asking.</p><p>The code box on the right shows why that's hard to spot by eye. The top line, <code>@owner_only</code>, is a guard that's supposed to let only the order's owner through, and the comment says “looks safe.” Below it, the code fetches an order by its <code>id</code> and changes the email on it. That <code>id</code> is highlighted pink, and it's a clue. Hold that thought, because it comes back at the end.</p><p>Our plan is short. We'll ask the question in plain words, add “use a workflow,” and let Claude decide how to split up the work. We won't design the audit ourselves.</p></div></div>
+        <div class="compare">
+          <div><b>What's going on</b><ul><li>Our app has eight routes</li><li>We're not sure they all check who's asking</li></ul><b>What we'll do</b><ul><li>Ask our question and say "use a workflow"</li><li>Let Claude decide how to split up the work</li></ul></div>
+          <div>
+<pre><code>@owner_only      # looks safe
+def handle(user, body, id):
+    order = db.get_order(id)
+    order["email"] = body["email"]</code></pre>
+            <p>The <code>id</code> parameter is highlighted.</p></div>
+        </div>
+      </div>
+
+      <dl class="define"><span class="term">Route</span>
+        <dt>What it is</dt><dd>One web address in Encore that does one thing, such as "show my receipt" or "transfer my ticket". Encore has eight, one file each in <code>encore/routes/</code>.</dd>
+        <dt>What it does</dt><dd>It receives a request from a fan's browser or phone and answers it. Think of a counter window at a box office, each with its own sign.</dd>
+        <dt>Why it exists</dt><dd>Splitting the app into routes keeps each job small. The catch: each counter has to check who's asking on its own.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">Decorator (@owner_only)</span>
+        <dt>What it is</dt><dd>A line starting with <code>@</code> placed above a Python function that wraps extra behaviour around it.</dd>
+        <dt>What it does</dt><dd><code>@owner_only</code> is meant to check that the order belongs to the fan making the request before the function runs. Like a bouncer standing in front of a door.</dd>
+        <dt>Why it exists</dt><dd>So you write the ownership check once and reuse it. The danger, as we'll see, is a bouncer standing at the wrong door: the code "looks safe" without being safe.</dd>
+      </dl>
+
+      <div class="docs"><p>The docs describe a dynamic workflow as a JavaScript script Claude writes that a runtime executes in the background while your session stays responsive. You start one by asking in your own words ("use a workflow") or with the keyword <code>ultracode</code>; <code>/workflows</code> opens the progress view. Workflows are available on all paid plans (on Pro, switch them on in <code>/config</code>), and the first launch asks you to approve the plan. Source: <a href="https://code.claude.com/docs/en/workflows">code.claude.com/docs/en/workflows</a></p></div>
+
+      <div class="say"><p>"Subagents are who, skills are how, workflows are <i>at what scale</i>. With subagents, Claude is the manager making every call. With a workflow, Claude writes the plan down as code and steps back, and the code runs the team. Our question is simple to say and tedious to check: can a fan see or change someone else's order? Eight routes, each needing a careful read."</p></div>
+
+      <div class="ask"><p>On slide 23, why do only three agents appear in the Verify column when eight ran in Audit?</p><details><summary>Answer</summary><p>Only flagged findings need checking. The five routes that came back clean skip Verify, which saves tokens. The three suspicious ones each get a second agent that tries to disprove them.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Point at the <code>id</code> highlight on slide 24 and leave it as a puzzle; segment 8 reveals why it matters.</p>
+        <p>If someone asks about <code>ultracode</code>: the docs list it as a keyword that also starts a workflow, and <code>/effort ultracode</code> makes Claude plan workflows for every substantial task. It isn't on the slides; mention it only if asked.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S8 -->
+    <section class="seg" id="s8" data-min="9" data-title="Demo: 11-agent audit">
+      <div class="stub"><div class="num">8</div><h2>We audit every route with 11 agents</h2><div class="info"><b>9 min</b>slides 25–31</div></div>
+
+      <p>Notice how short this prompt is. We say "use a workflow", we name the folder, and we ask our question. We don't say how many agents, which model, or what to check. Claude designs that.</p>
+
+      <div class="slide"><span class="ref">Slide 25</span><h4>How this prompt is built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 25"><img src="slides/part1/25.png" alt="Original workshop slide 25: How this prompt is built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 25. Click to enlarge.</figcaption></figure><div class="explain"><p>A fresh terminal again, and the shortest planning prompt we've written yet. It has just two colours.</p><p>Green is how to do it: “use a workflow to check every route in <code>encore/routes</code>.” Those three words, “use a workflow,” are the switch. They tell Claude to write a small program that runs many agents, instead of doing everything itself in this chat. An agent here just means another Claude working on one piece of the job. Red is what I want: “i want to know if a fan can see or change someone else's order.”</p><p>Now point out everything we left out. We don't say how many agents to use. We don't say to check each route separately, or to double-check the findings. The callout says it plainly: just the question, and Claude works out the plan. Compare that with the first prompt today, where we spelled out three helpers and their jobs. Here we hand over the design too.</p></div></div>
+<pre><code>use a workflow to check every route in encore/routes. i want to know if a fan can see or change someone else's order</code></pre>
+        <p>How to do it: <i>"Use a workflow" turns it on.</i> · What I want: <i>Just the question. Claude works out the plan.</i></p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 26</span><h4>Claude designs the shape by itself and writes it as code</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 26"><img src="slides/part1/26.png" alt="Original workshop slide 26: Claude designs the shape by itself and writes it as code" width="929" height="474" loading="lazy"></button><figcaption>Original slide 26. Click to enlarge.</figcaption></figure><div class="explain"><p>Walk through what Claude did, line by line. First, <code>Bash(ls encore/routes)</code>: Claude listed the folder to see what's there, and found 8 route files, starting with <code>change_email.py</code> and <code>order_cancel.py</code>.</p><p>Next comes the <code>Workflow</code> line, and this is Claude writing the program. It named it <code>encore-route-authz-audit</code>; “authz” is short for authorisation, meaning who's allowed to do what. Don't worry about reading the code. Its shape is the point. There are two phases, Audit and Verify. For every route, one agent audits that file. If an agent says the route is vulnerable, meaning open to abuse, a second agent gets the claim with the instruction “Skeptically verify this claim. Try to refute it.”</p><p>The last line confirms it's running in the background. The callout says the surprising part: we never asked for one agent per route, or for a second agent to challenge each finding. Claude designed that shape by itself.</p></div></div>
+<pre><code>● Bash(ls encore/routes)
+  └ change_email.py  order_cancel.py  … 8 routes
+
+● Workflow(encore-route-authz-audit)
+  └ phases: [{ title: 'Audit' }, { title: 'Verify' }]
+    await pipeline(ROUTES,
+      r =&gt; agent(`Audit encore/routes/${r}.py …`),
+      a =&gt; a.vulnerable &amp;&amp;
+           agent(`Skeptically verify this claim. Try to refute it …`))
+
+● The audit is running in the background. Each route that gets flagged is then
+  checked by a second agent that tries to disprove it.</code></pre>
+        <p><i>In this case:</i> We never asked for this: one agent per route, then a second agent that tries to disprove each finding.</p>
+      </div>
+
+      <p>You don't need to read JavaScript to follow that script. <code>phases</code> names the two stages. <code>pipeline(ROUTES, …)</code> means "for each route, do these steps in order". The first step starts an <code>agent</code> to audit that route's file. The second step says: only if the audit found it vulnerable, start another agent to try to refute the claim. The name, <code>authz</code>, is short for authorization: checking whether this person is allowed to do this thing.</p>
+
+      <div class="slide"><span class="ref">Slide 27</span><h4>Results stay inside the script, so your session stays free and clean</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 27"><img src="slides/part1/27.png" alt="Original workshop slide 27: Results stay inside the script, so your session stays free and clean" width="929" height="474" loading="lazy"></button><figcaption>Original slide 27. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the workflow's progress view, and it reads like a scoreboard. Under Audit, you see all eight routes, each with its own little robot and bar. Five came back green, “ok.” Three came back red, “flagged”: <code>change_email</code>, <code>receipt</code> and <code>transfer</code>.</p><p>Under Verify, only those three appear, because only flagged routes get a second look. A fresh agent tried to disprove each finding, and all three came back “confirmed.” So these aren't guesses any more.</p><p>The callout gives the cost: 11 agents, 48 tool calls and 214,000 tokens. A token is roughly a chunk of a word, so that's a lot of reading. Here's the clever part, though. All of that reading happened inside the script, not in our chat. Our main session didn't have to hold any of it, so it stays free for us to keep working, and clean, without a pile of logs in its memory.</p></div></div>
+<pre data-lang="text" data-label="Workflow output"><code>Audit
+  change_email   flagged
+  order_cancel   ok
+  order_get      ok
+  receipt        flagged
+  seats          ok
+  show_info      ok
+  transfer       flagged
+  wallet_pass    ok
+Verify
+  change_email   confirmed
+  receipt        confirmed
+  transfer       confirmed</code></pre>
+        <p><i>In this case:</i> 11 agents, 48 tool calls, 214,000 tokens. Three flagged, three confirmed.</p>
+      </div>
+
+      <p>Eleven agents is 8 auditors plus 3 verifiers. And 214,000 tokens is roughly twice what our three bug-hunters read in segment 3. If all of that had flowed through the main conversation, it would have buried the question several times over. Instead it stayed in the script's variables, and the conversation received one answer.</p>
+
+      <div class="slide"><span class="ref">Slide 28</span><h4>Each finding survived a second agent before it reached us</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 28"><img src="slides/part1/28.png" alt="Original workshop slide 28: Each finding survived a second agent before it reached us" width="929" height="474" loading="lazy"></button><figcaption>Original slide 28. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the answer, and it starts with “Yes.” Three of the eight routes let a fan see or change someone else's order, and a second agent confirmed each one.</p><p>Take the three bullets one at a time. <code>change_email</code> is the code from the objective slide, the one that “looked safe.” Its address names the order <code>&lt;id&gt;</code>, but the <code>@owner_only</code> guard looks for something called <code>order_id</code>, so the guard never runs. That's why <code>id</code> was pink. <code>transfer</code>: a fan called Ben can send a request on Ana's order and take ownership of it. <code>receipt</code>: Ben asked for order 1's receipt and got Ana's email, card and total back.</p><p>Then Claude clears the other five. It notes that <code>wallet_pass</code> is only protected by a <code>/wallet/</code> guard in <code>app.py</code>, the app's main file. So the audit caught the route that looked safe, and cleared the one that only looked broken. It took a minute and 29 seconds.</p></div></div>
+<pre><code>● Yes. Three of the 8 routes let a fan see or change someone else's order, and a
+  second agent confirmed each one.
+  - change_email: it declares the path param as &lt;id&gt;, so the @owner_only check,
+    which looks for order_id, never runs.
+  - transfer: Ben can POST {"to":"ben"} on ana's order and take ownership of it.
+  - receipt: call.py ben GET /orders/1/receipt returned ana's email, card and
+    total.
+  The other five are safe. wallet_pass is only protected by the /wallet/ guard in
+  app.py.
+
+* Worked for 1m 29s</code></pre>
+        <p><i>In this case:</i> It caught the route that looked safe, and cleared the one that only looked broken.</p>
+      </div>
+
+      <p>Here is the answer to slide 24's puzzle. <code>change_email</code> carries the <code>@owner_only</code> bouncer, but the bouncer looks for a parameter called <code>order_id</code>, and this route calls it <code>id</code>. So the check never runs, and any fan can rewrite the email on any order. Meanwhile <code>wallet_pass</code> has no decorator at all and "looks broken", yet a guard elsewhere, in <code>app.py</code>, protects it. A reader skimming for <code>@owner_only</code> would have got both wrong.</p>
+
+      <div class="slide"><span class="ref">Slide 29</span><h4>How this prompt is built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 29"><img src="slides/part1/29.png" alt="Original workshop slide 29: How this prompt is built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 29. Click to enlarge.</figcaption></figure><div class="explain"><p>The results are still on screen from the last slide, and now we type a new prompt at the bottom. It has two parts.</p><p>Red is what I want: “save that workflow so the team can run it again.” The audit worked, so we don't want it to vanish when this session closes. Green is how to do it: “call it route-audit.” That name matters, because it becomes the name of a command, a shortcut anyone can type.</p><p>The callout sums up the habit we're trying to teach here: good runs become commands. When Claude does something well, don't just say thanks and move on. Ask it to save the result so the next person gets the same quality without redoing the design. We did the same thing earlier with the skeptic helper and the fix-bug skill, and this is the workflow version of that move.</p></div></div>
+<pre><code>save that workflow so the team can run it again. call it route-audit</code></pre>
+        <p>What I want: <i>Good runs become commands.</i> · How to do it: <i>This is the command name.</i></p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 30</span><h4>A saved workflow becomes a slash command for everyone who clones the repo</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 30"><img src="slides/part1/30.png" alt="Original workshop slide 30: A saved workflow becomes a slash command for everyone who clones the repo" width="929" height="474" loading="lazy"></button><figcaption>Original slide 30. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's what happened after we asked to save it. First, a <code>Bash</code> tool call, which means Claude ran a terminal command. It made a folder called <code>.claude/workflows</code> and saved the program inside it as <code>route-audit.js</code>. The <code>.js</code> ending means it's a JavaScript file.</p><p>Then Claude confirms it in plain words and adds an important warning. The list of routes is hardcoded to the eight current files. Hardcoded means the names are written straight into the program, so it won't notice new ones on its own. If someone adds a ninth route, they need to add it to the list called <code>ROUTES</code>. Claude tells us about the weak spot instead of hiding it.</p><p>The callout explains the payoff. Because the file lives inside the project folder, everyone who clones the repo, meaning downloads their own copy, gets it too. Next release, anyone on the Encore team just types <code>/route-audit</code>.</p></div></div>
+<pre><code>● Bash(mkdir -p .claude/workflows &amp;&amp; …)
+  └ .claude/workflows/route-audit.js
+
+● I saved the workflow as route-audit in .claude/workflows/route-audit.js.
+  The route list is hardcoded to the 8 current files. If someone adds a route,
+  they need to add it to ROUTES.
+
+* Worked for 7s</code></pre>
+        <p><i>In this case:</i> Next release, anyone types <code>/route-audit</code>.</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 31 · Take it home</span><h4>Reach for a workflow when the job outgrows a few helpers</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 31"><img src="slides/part1/31.png" alt="Original workshop slide 31: Reach for a workflow when the job outgrows a few helpers" width="929" height="474" loading="lazy"></button><figcaption>Original slide 31. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the last take-home card of this part, read left to right like the others.</p><p>Green says when to reach for a workflow. Use one when the same step repeats over many files, like checking all eight routes, or when a wrong finding would waste someone's day, because the workflow double-checks every finding before you see it. Red gives the honest limit. A workflow uses many more tokens, which are the chunks of text Claude reads and writes, so it costs more. And once it starts, you can't steer it; it takes no input mid-run. So try it on one folder first before you point it at the whole codebase.</p><p>Blue gives you a safe first try: “use a workflow to find dead code in one folder. i only want things that are safe to delete.” Dead code is code nothing uses any more. Notice it follows the same pattern as our audit: the magic words, a small scope, and a plain question.</p></div></div>
+        <table>
+          <tr><th>Use it when</th><th>Know the limit</th><th>Try it in your repo now</th></tr>
+          <tr><td>The same step repeats over many files, or a wrong finding would waste someone's day.</td><td>It uses many more tokens and takes no input mid-run. Try one folder first.</td><td><code>❯ use a workflow to find dead code in one folder. i only want things that are safe to delete</code></td></tr>
+        </table>
+      </div>
+
+      <div class="aside-box">
+      <p class="aside-title">Why not just send out several subagents instead?</p>
+      <p>You can, and for a small job you should. The two approaches differ in who runs the team.</p>
+      <p><b>With subagents, your main Claude is the manager.</b> It sends out each helper, waits, reads each report and decides what to do next. That works well for a few helpers, like the three in the double-charge demo, but it gets worse as the team grows:</p>
+      <ul>
+        <li><b>Every report lands in the main session's memory.</b> The route audit uses 8 checkers and 3 verifiers, so 11 reports would come back and fill up the main session's context. That's the same problem slide 2 warns about.</li>
+        <li><b>The checking step depends on Claude remembering it.</b> Claude decides on the fly whether to double-check each finding. On a busy day it might skip that step or do it unevenly.</li>
+        <li><b>Nothing gets saved.</b> Next release, you'd have to explain the whole setup again.</li>
+      </ul>
+      <p><b>With a workflow, a script is the manager.</b> Claude writes a small program that runs the team:</p>
+      <ul>
+        <li><b>The script passes results between agents.</b> Checkers hand their findings straight to verifiers, and only the final report comes back to you. Your main session stays clear.</li>
+        <li><b>The checking always happens.</b> It's written into the script: every finding goes to a verifier before you see it. That's how the route audit caught one route that looked safe but wasn't, and cleared one that only looked broken.</li>
+        <li><b>It runs in the background.</b> You can keep working and watch its progress with <code>/workflows</code>.</li>
+        <li><b>You can save it and run it again.</b> It becomes a command like <code>/route-audit</code> that anyone on the team can type.</li>
+      </ul>
+      <p><b>The trade-off.</b> A workflow costs more, because it uses many more tokens. You also can't steer it once it starts, since it takes no input mid-run. Subagents let you jump in and change direction.</p>
+      <table class="row-hover">
+        <tr><th>Use subagents when</th><th>Use a workflow when</th></tr>
+        <tr><td>You need a few helpers for a one-off job, and you want to steer as you go.</td><td>The same check repeats over many files, every finding must be double-checked, or you'll want to run the same job again.</td></tr>
+      </table>
+      </div>
+
+      <div class="docs"><p>Saved workflows live in <code>.claude/workflows/</code> (shared with everyone who clones the repo) or <code>~/.claude/workflows/</code> (only you), and run as <code>/&lt;name&gt;</code>. Besides asking Claude as on slide 29, you can save from the progress view: run <code>/workflows</code>, select the run, press <code>s</code>. The script API includes <code>agent()</code> (start one subagent), <code>pipeline()</code> (run steps per item in a list) and <code>parallel()</code> (run several tasks at once). Limits from the docs: no input from you mid-run, up to 16 agents at a time by default, and a "Large workflow" warning above 25 agents or about 1.5 million projected tokens. The docs advise running on a small slice first, as slide 31 does. Source: <a href="https://code.claude.com/docs/en/workflows">code.claude.com/docs/en/workflows</a></p></div>
+
+      <div class="say"><p>"Two things to notice. First, Claude invented the audit-then-verify shape on its own; we just asked a question. Second, the verify step changed the answer: it found the route that <i>looked</i> safe and cleared the one that only <i>looked</i> broken. And when a run is good, we save it, so next release anyone types <code>/route-audit</code>. Read Claude's warning, though: the route list is hardcoded. Add a ninth route and you must update it."</p></div>
+
+      <div class="show"><ol>
+        <li>Start a fresh session in the Encore repo and paste the slide 25 prompt.</li>
+        <li>If Claude Code asks you to approve the workflow, choose "View raw script" first so the room sees the code, then run it.</li>
+        <li>While it runs, type <code>/workflows</code> to open the progress view; show Audit filling, then Verify.</li>
+        <li>When the answer arrives, walk through <code>change_email</code> (the bouncer at the wrong door) and <code>wallet_pass</code> (safe despite looks).</li>
+        <li>Paste the slide 29 prompt, then show the saved file and type <code>/route-audit</code> in the <code>/</code> menu to show it's now a command.</li>
+      </ol>
+<pre><code>use a workflow to check every route in encore/routes. i want to know if a fan can see or change someone else's order</code></pre>
+<pre><code>/workflows</code></pre>
+<pre><code>save that workflow so the team can run it again. call it route-audit</code></pre>
+<pre><code>ls .claude/workflows/</code></pre>
+      </div>
+
+      <div class="try"><p><b>5 minutes, one folder only.</b> Pick a small folder and paste the slide 31 prompt (replace "one folder" with the path). Open <code>/workflows</code> while it runs and note how many agents Claude chose and how many tokens it used. Compare with the 214,000 of our 11-agent audit.</p>
+<pre><code>use a workflow to find dead code in one folder. i only want things that are safe to delete</code></pre></div>
+
+      <div class="ask"><p><code>wallet_pass</code> has no <code>@owner_only</code> decorator. Why did the workflow still call it safe, and why does that matter?</p><details><summary>Answer</summary><p>A separate <code>/wallet/</code> guard in <code>app.py</code> protects it. A quick human scan for the decorator would have flagged it as broken and wasted someone's time; the verifying agent checked the real behaviour and cleared it.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p><b>Fixture needed:</b> <code>encore/routes/</code> with eight files (<code>change_email</code>, <code>order_cancel</code>, <code>order_get</code>, <code>receipt</code>, <code>seats</code>, <code>show_info</code>, <code>transfer</code>, <code>wallet_pass</code>), an <code>@owner_only</code> decorator that reads <code>order_id</code>, an <code>app.py</code> with a <code>/wallet/</code> guard, test users "ana" and "ben", and a <code>call.py</code> helper for making requests. None of this exists in the workshop folder yet.</p>
+        <p>Cost warning: this run used about 214,000 tokens on the slide. On a Pro plan, check that dynamic workflows are switched on in <code>/config</code> before the session. Run it once beforehand so the room isn't waiting on a cold start.</p>
+        <p>Slide 30 shows Claude saving the file with a shell command when asked. The documented route is the <code>s</code> key in <code>/workflows</code>. Both produce a file in <code>.claude/workflows/</code>; I could not confirm from the docs whether a file written by hand gets picked up without <code>/reload-skills</code> or a restart, so if <code>/route-audit</code> doesn't appear, run <code>/reload-skills</code> (documented for edited workflows) or restart Claude.</p>
+        <p>The slide-26 script uses <code>pipeline()</code> with two steps per route. The docs' example shows a single step; treat the two-step form as what Claude wrote in that run, not a pattern you must reproduce.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S9 -->
+    <section class="seg" id="s9" data-min="4" data-title="SendMessage">
+      <div class="stub"><div class="num">9</div><h2>SendMessage: your sessions talk to each other</h2><div class="info"><b>4 min</b>slide 32</div></div>
+
+      <p>The audit found a hole in <code>transfer</code>. Meanwhile, a colleague's Claude session in another terminal is working on checkout and could have the same kind of gap. Until recently you'd copy the finding from one terminal and paste it into the other. SendMessage lets one session tell the other directly.</p>
+
+      <dl class="define"><span class="term">SendMessage</span>
+        <dt>What it is</dt><dd>A tool Claude uses to send a short text message to another of your Claude Code sessions (and to subagents).</dd>
+        <dt>What it does</dt><dd>You say "tell @checkout what we found", and Claude writes and delivers the message. The other session reads it and acts on it. It's a note passed between desks, not a copy of your whole notebook.</dd>
+        <dt>Why it exists</dt><dd>When you run sessions side by side, they learn things the others need. Passing notes keeps them in sync without you acting as the postman.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 32</span><h4>SendMessage lets your sessions talk to each other</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 32"><img src="slides/part1/32.png" alt="Original workshop slide 32: SendMessage lets your sessions talk to each other" width="929" height="474" loading="lazy"></button><figcaption>Original slide 32. Click to enlarge.</figcaption></figure><div class="explain"><p>This last slide adds one more tool: SendMessage, which lets two Claude sessions talk to each other. Picture two terminals open at once, each with its own Claude working on a different job.</p><p>Look at the right side. The top terminal, with the blue header, is a session named <code>@audit</code>. You type, in plain words, “tell @checkout what we found in the transfer route.” The red tag says “You type this.” Claude then calls <code>SendMessage(checkout)</code> for you; that's the blue tag, “Claude calls this.” A dashed line carries “a short text message” down to the green terminal, <code>@checkout</code>. It was busy working on checkout, receives “transfer lets a fan take someone else's order,” and starts checking checkout for the same gap.</p><p>The left side adds the details. It sends text only, no files or history. Claude can also send one on its own, so long runs can report back. You name a session with <code>/rename</code> and list them with <code>/list-agents</code>.</p></div></div>
+        <table>
+          <tr><th>What it is</th><th>How it works</th><th>Why it matters</th></tr>
+          <tr><td>Claude's tool for messaging a session<br>Sends text only, no files or history</td><td>You ask in plain words: "tell @checkout…"<br>Claude calls SendMessage for you<br>It can also send one on its own</td><td>No copy-pasting between terminals<br>Parallel sessions stay in sync<br>Long runs can report back</td></tr>
+        </table>
+        <p><code>/rename to name a session  ·  /list-agents</code></p>
+        <div class="compare">
+          <div><b>Terminal 1 · @audit</b>
+<pre><code>❯ tell @checkout what we found
+  in the transfer route          ← You type this
+● SendMessage(checkout)          ← Claude calls this</code></pre></div>
+          <div><b>Terminal 2 · @checkout</b>
+<pre><code>● Working on checkout…
+↳ Message from @audit: transfer lets a fan
+  take someone else's order…
+● Checking checkout for the same gap.</code></pre></div>
+        </div>
+        <p>Between them: "a short text message".</p>
+      </div>
+
+      <dl class="define"><span class="term">Session name, /rename and /list-agents</span>
+        <dt>What it is</dt><dd>Every Claude Code session can have a name, like <code>audit</code> or <code>checkout</code>. <code>/rename</code> sets it; <code>/list-agents</code> shows which sessions and helpers Claude can reach.</dd>
+        <dt>What it does</dt><dd>The name is the address other sessions use: <code>@checkout</code>. It's the name on a mailbox.</dd>
+        <dt>Why it exists</dt><dd>With several terminals open, "the other session" is ambiguous. Names make the target clear.</dd>
+      </dl>
+
+      <div class="docs"><p>Cross-session messaging needs Claude Code v2.1.224 or later on macOS and Linux (v2.1.234 on native Windows) and is on with nothing to enable. Messages between sessions on the same machine travel over a local socket, never through Anthropic's servers. A message is plain text, never the sender's history or files. It can't approve anything on your behalf, and the receiving session's own permission prompts still apply. You can set <code>crossSessionInbound</code> to <code>accept</code>, <code>hold</code> or <code>refuse</code> to control what a session does with incoming messages. <code>/list-agents</code> is also available as <code>/peers</code>. Source: <a href="https://code.claude.com/docs/en/cross-session-messaging">code.claude.com/docs/en/cross-session-messaging</a></p></div>
+
+      <div class="say"><p>"One last piece of orchestration: across terminals. Name your sessions with <code>/rename</code>, then just say 'tell @checkout what we found.' Claude writes a short note and sends it. Only text travels; the other session doesn't get our history, and a message can't approve anything over there."</p></div>
+
+      <div class="show"><ol>
+        <li>In the audit session from segment 8, type <code>/rename audit</code>.</li>
+        <li>Open a second terminal in the same repo, start <code>claude</code>, type <code>/rename checkout</code>, and give it a task (for example, "review encore/checkout.py for anything that trusts the order id from the request").</li>
+        <li>Back in the audit session, run <code>/list-agents</code> to show <code>checkout</code> is reachable.</li>
+        <li>Type the slide 32 prompt and switch to the second terminal to watch the message arrive.</li>
+      </ol>
+<pre><code>/rename audit
+/list-agents</code></pre>
+<pre><code>tell @checkout what we found in the transfer route</code></pre>
+      </div>
+
+      <div class="ask"><p>Session @audit sends @checkout a message. Can @checkout see the 214,000 tokens of audit work?</p><details><summary>Answer</summary><p>No. SendMessage carries text only, no files or history. @checkout sees the short note Claude wrote, and has to open any files itself.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Check versions on the demo machine (<code>claude --version</code>) before the session; if <code>/list-agents</code> isn't recognised, the session doesn't have messaging.</p>
+        <p>This slide has no Encore objective slide of its own; it's a short add-on. If time is tight, show the slide and skip the live demo.</p>
+        <p>The docs say <code>/rename</code> followed by a name sets the session name; the slide shows <code>/rename</code> as the way to name a session. Use an unused name.</p>
+      </details>
+    </section>
+
+    <!-- ===================================================== S10 -->
+    <section class="seg" id="s10" data-min="2" data-title="Recap &amp; glossary">
+      <div class="stub"><div class="num">10</div><h2>Recap: who, how, at what scale</h2><div class="info"><b>2 min</b>slides 2–32</div></div>
+
+      <p>We started with a weekend of double charges and a main session that couldn't read everything. Three <span class="g" tabindex="0" data-tip="A helper Claude with its own fresh context window, tools and model, which returns only a summary.">subagents</span> read 111,000 tokens and sent back twelve lines that named two commits and 30 orders. A saved skeptic on Opus became the team's professional doubter. A four-step <span class="g" tabindex="0" data-tip="A SKILL.md playbook Claude loads when a request matches its description, or when you type /name.">skill</span> turned "can you fix it?" into a failing test, a fix, an attack on the fix and a better fix. And a <span class="g" tabindex="0" data-tip="A JavaScript script Claude writes that runs many agents in the background and returns one answer.">dynamic workflow</span> sent 11 agents through eight routes and found a bouncer at the wrong door. The pattern underneath never changed: keep the lead session's desk clear, and let someone else do the reading.</p>
+
+      <div class="flow"><span class="box">Subagents · who</span><span class="arrow">→</span><span class="box">Skills · how</span><span class="arrow">→</span><span class="box">Workflows · at what scale</span><span class="arrow">→</span><span class="box">SendMessage · between sessions</span></div>
+
+      <table>
+        <tr><th>Slides</th><th>Primitive</th><th>Encore demo</th><th>Saved file</th></tr>
+        <tr><td>2–11</td><td>Subagents</td><td>Why fans were charged twice; save a skeptic</td><td><code>.claude/agents/skeptic.md</code></td></tr>
+        <tr><td>12–22</td><td>Skills</td><td>fix-bug runs four steps from a one-line prompt</td><td><code>.claude/skills/fix-bug/SKILL.md</code></td></tr>
+        <tr><td>23–31</td><td>Dynamic workflows</td><td>11-agent route audit, saved as /route-audit</td><td><code>.claude/workflows/route-audit.js</code></td></tr>
+        <tr><td>32</td><td>SendMessage</td><td>@audit tells @checkout about the transfer hole</td><td>(none)</td></tr>
+      </table>
+
+      <h3>Part 1 glossary</h3>
+      <table>
+        <tr><th>Term</th><th>Plain meaning</th></tr>
+        <tr><td>Context window</td><td>Claude's working memory for one session; the desk everything has to fit on.</td></tr>
+        <tr><td>Tokens</td><td>The chunks Claude counts text in (about ¾ of a word). They measure both memory use and cost.</td></tr>
+        <tr><td>Main session</td><td>The Claude conversation you're typing into; the lead that hands out work.</td></tr>
+        <tr><td>Primitive</td><td>A basic building block you combine with others. Part 1 has three: subagents, skills, workflows.</td></tr>
+        <tr><td>Orchestration / orchestrator</td><td>Coordinating many workers on one job; the orchestrator holds the plan (your session, or a script).</td></tr>
+        <tr><td>Subagent</td><td>A helper Claude with its own fresh memory, tools and model, which returns only a summary.</td></tr>
+        <tr><td>Tools (Read, Grep, Glob, Bash)</td><td>The actions Claude may take: read a file, search text, find files by pattern, run a terminal command.</td></tr>
+        <tr><td>Model choice (Haiku / Sonnet / Opus)</td><td>Picking a Claude size per job: Haiku gathers fast and cheap, Sonnet judges, Opus takes the hardest thinking.</td></tr>
+        <tr><td>Markdown</td><td>Plain text with light formatting, saved as <code>.md</code>.</td></tr>
+        <tr><td>Frontmatter</td><td>The settings block between <code>---</code> lines at the top of a subagent or skill file.</td></tr>
+        <tr><td>Skeptic</td><td>Our saved subagent whose only job is to try to break a fix.</td></tr>
+        <tr><td>Idempotency key</td><td>A unique ticket number on a payment so a repeat request isn't charged twice.</td></tr>
+        <tr><td>Timeout / retry</td><td>How long to wait before giving up / trying again after giving up.</td></tr>
+        <tr><td>Skill</td><td>A team playbook in a file; Claude sees its description always and loads the steps when a task matches.</td></tr>
+        <tr><td>SKILL.md</td><td>The required file in a skill folder, holding the name, description and steps.</td></tr>
+        <tr><td>Description (as trigger)</td><td>The one-line summary Claude reads to decide when to load a skill or use a subagent.</td></tr>
+        <tr><td>Progressive disclosure</td><td>Showing only titles until one is needed, then opening the full instructions.</td></tr>
+        <tr><td>Slash command</td><td>A command starting with <code>/</code>, like <code>/fix-bug</code> or <code>/route-audit</code>, that runs a named thing directly.</td></tr>
+        <tr><td>Test / pytest</td><td>A small program that checks code behaves as expected; pytest runs Python tests.</td></tr>
+        <tr><td>Hook</td><td>A rule Claude Code enforces every time at a fixed moment, unlike a skill which Claude interprets (Part 2).</td></tr>
+        <tr><td>Dynamic workflow</td><td>A JavaScript script Claude writes for your task that runs many agents in the background and returns one answer.</td></tr>
+        <tr><td>Fan-out</td><td>Sending the same job to many agents at once, one per item.</td></tr>
+        <tr><td>Cross-check / verify</td><td>A second agent trying to disprove a finding before you see it.</td></tr>
+        <tr><td><code>/workflows</code></td><td>The command that opens the progress view of running and finished workflows.</td></tr>
+        <tr><td>Route</td><td>One web address in Encore that does one job (receipt, transfer…).</td></tr>
+        <tr><td>Authorization (authz)</td><td>Checking whether this person is allowed to do this thing.</td></tr>
+        <tr><td>Decorator (<code>@owner_only</code>)</td><td>A Python line above a function that wraps a check around it; here, "is this your order?".</td></tr>
+        <tr><td>Background (run)</td><td>Work that continues while your session stays free for other prompts.</td></tr>
+        <tr><td>SendMessage</td><td>Claude's tool for sending a short text note to another of your sessions.</td></tr>
+        <tr><td><code>/rename</code>, <code>/list-agents</code></td><td>Name the current session; list the sessions and helpers Claude can message.</td></tr>
+        <tr><td>Auto mode</td><td>A permission mode (shown as "auto mode on" in the status line) where Claude Code doesn't ask you to approve each action.</td></tr>
+      </table>
+
+      <div class="say"><p>"If you remember one sentence: your main session should lead and let others read. Subagents are who, skills are how, workflows are at what scale. After the break, Part 2 picks up the thread we left on slide 22: what to do when 'usually' isn't good enough and a step must happen every time."</p></div>
+
+      <div class="ask"><p>Match each job to a primitive: (a) review one diff with fresh eyes, (b) always fix bugs in our four steps, (c) check all 200 API endpoints for the same mistake.</p><details><summary>Answer</summary><p>(a) a subagent, (b) a skill, (c) a dynamic workflow. And they stack: the skill in (b) calls the subagent in (a), and the workflow in (c) runs dozens of subagents.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>If you're running over, cut the SendMessage live demo (segment 9) and keep this recap. If you're early, let people finish the segment 8 hands-on exercise.</p>
+        <p>Point people to the three files they now have in the Encore repo; they're the takeaway.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script>
+(()=>{
+  const segs=[...document.querySelectorAll('section.seg')];
+  const list=document.getElementById('setlist');let total=0;
+  segs.forEach(s=>{const m=+s.dataset.min||0;total+=m;const li=document.createElement('li');
+    li.innerHTML=`<a href="#${s.id}"><span>${s.dataset.title||s.querySelector('h2').textContent}</span></a>`;list.appendChild(li);});
+  document.getElementById('total').textContent=`Total ${Math.floor(total/60)}h ${String(total%60).padStart(2,'0')}m · ${segs.length} segments`;
+  const links=[...list.querySelectorAll('a')];
+  const mark=i=>{links.forEach((a,j)=>a.classList.toggle('on',i===j));segs.forEach((s,j)=>s.classList.toggle('current',i===j));};
+  let cur=0;const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!document.body.classList.contains('present')){cur=segs.indexOf(e.target);mark(cur);}})},{rootMargin:'-30% 0px -60% 0px'});
+  segs.forEach(s=>io.observe(s));
+  links.forEach((a,i)=>a.addEventListener('click',()=>{cur=i;mark(i);}));
+  const toggle=(btn,cls,el=document.body)=>{const on=el.classList.toggle(cls);btn.setAttribute('aria-pressed',on);return on;};
+  const bP=document.getElementById('btnPresent'),bN=document.getElementById('btnNotes'),bD=document.getElementById('btnTheme'),bT=document.getElementById('btnTimer');
+  bP.onclick=()=>{toggle(bP,'present');mark(cur);scrollTo(0,0);};
+  bN.onclick=()=>toggle(bN,'notes');
+  const setTheme=t=>{document.documentElement.dataset.theme=t;bD.setAttribute('aria-pressed',t==='dark');localStorage.setItem('encore-theme',t);};
+  setTheme(localStorage.getItem('encore-theme')||'light');bD.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  let t0=null,tick=null;const tEl=document.getElementById('timer');
+  bT.onclick=()=>{if(tick){clearInterval(tick);tick=null;bT.textContent='Start timer';bT.setAttribute('aria-pressed',false);return;}
+    t0=Date.now()-(t0?0:0);tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tEl.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;},1000);bT.textContent='Stop timer';bT.setAttribute('aria-pressed',true);};
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+    if(e.key==='p'||e.key==='P')bP.click(); if(e.key==='n'||e.key==='N')bN.click(); if(e.key==='d'||e.key==='D')bD.click(); if(e.key==='t'||e.key==='T')bT.click();
+    if(document.body.classList.contains('present')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){cur=Math.max(0,Math.min(segs.length-1,cur+(e.key==='ArrowRight'?1:-1)));mark(cur);scrollTo(0,0);}});
+  /* collapsible sidebar: button or S key, remembered per browser */
+  const bS=document.getElementById('btnSide');
+  const setSide=min=>{document.body.classList.toggle('sb-min',min);bS.setAttribute('aria-expanded',!min);
+    const l=min?'Expand sidebar':'Collapse sidebar';bS.setAttribute('aria-label',l);bS.title=l+' (S)';try{localStorage.setItem('encore-sidebar',min?'min':'open');}catch(e){}};
+  try{setSide(localStorage.getItem('encore-sidebar')==='min');}catch(e){}
+  bS.onclick=()=>setSide(!document.body.classList.contains('sb-min'));
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='s'||e.key==='S')bS.click();});
+  /* slide images: click to enlarge, Esc or click to close */
+  const lb=document.createElement('div');lb.className='lightbox';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Enlarged slide');
+  lb.innerHTML='<div><img alt=""><p></p></div>';document.body.appendChild(lb);
+  let lbFrom=null;const lbClose=()=>{lb.classList.remove('open');if(lbFrom)lbFrom.focus();};
+  document.querySelectorAll('.shot .zoom').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');
+    lb.querySelector('img').src=i.src;lb.querySelector('img').alt=i.alt;lb.querySelector('p').textContent=i.alt+'  ·  Esc or click to close';lbFrom=b;lb.classList.add('open');lb.tabIndex=-1;lb.focus();}));
+  lb.addEventListener('click',lbClose);
+  document.addEventListener('keydown',e=>{if(lb.classList.contains('open')&&e.key==='Escape'){e.preventDefault();lbClose();}},true);
+  /* page title: keep on one line, shrink to fit (max 48px, min 18px) */
+  const h1=document.querySelector('.hero h1');
+  const fitTitle=()=>{if(!h1)return;h1.style.fontSize='48px';const w=h1.clientWidth,sw=h1.scrollWidth;
+    if(sw>w)h1.style.fontSize=Math.max(18,Math.floor(48*w/sw*10)/10-0.5)+'px';};
+  if(h1){const titleRO=new ResizeObserver(fitTitle);titleRO.observe(h1);if(document.fonts)document.fonts.ready.then(fitTitle);}
+  /* code windows: detect language, highlight, add dots + tab + copy button */
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const R={
+    shell:[[/#(?!!).*$/,'c'],[/"(?:\\.|[^"\\])*"|'[^']*'/,'s'],[/(?:^|\$ |\| *|\$\()(?:claude|cat|cd|ls|git|python3|pytest|mkdir|jq|echo|curl|npm|grep|exit)\b/,'k'],[/(?:^| )--?[A-Za-z][\w-]*/,'v'],[/\$\w+|\$\{[^}]+\}/,'v']],
+    python:[[/#.*$/,'c'],[/"(?:\\.|[^"\\])*"|'[^']*'/,'s'],[/@[\w.]+/,'v'],[/\b(?:def|return|if|elif|else|for|in|import|from|as|and|or|not|None|True|False|class|with|try|except|raise|lambda|while|pass)\b/,'k'],[/\b\d+(?:\.\d+)?\b/,'v']],
+    json:[[/"(?:\\.|[^"\\])*"(?=\s*:)/,'v'],[/"(?:\\.|[^"\\])*"/,'s'],[/\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?\b/,'k']],
+    claude:[[/^\s*[❯>].*$/,'v'],[/^\s*[⎿└].*$/,'c'],[/^\s*\+.*$/,'a'],[/^\s*✓.*$/,'a'],[/(?:●|✗)\s*[\w-]+(?=\()/,'k'],[/^\s*●/,'k'],[/\*\s*Worked for.*$/,'c']],
+    markdown:[[/^---\s*$/,'c'],[/^[\w-]+:(?=\s)/,'v'],[/^#{1,6} .*$/,'k'],[/`[^`]+`/,'s']],
+    prompt:[[/^\s*\/[\w:-]+/,'k'],[/@[\w-]+/,'v'],[/<[^>\n]+>/,'s']],
+    files:[[/←.*$/,'c'],[/[\w.-]+\/(?=\s|$)/,'v'],[/[├└│─]+/,'c']],
+    log:[[/\b(?:ERROR|FATAL)\b/,'k'],[/\b(?:WARN|INFO)\b/,'v'],[/'[^']*'|"[^"]*"/,'s']],
+    text:[]
+  };
+  const LABEL={shell:'Shell',python:'Python',json:'JSON',claude:'Claude Code',markdown:'Markdown',prompt:'Prompt',files:'Files',log:'Log',text:'Text'};
+  const detect=t=>{const f=t.replace(/^\s+/,'');
+    if(/^[{\[]/.test(f))return'json';
+    if(/^\s*[●❯⎿✓✗]/m.test(f))return'claude';
+    if(/^(?:\$ |(?:cd|cat|ls|git|python3|mkdir|jq|npm|curl|claude|grep)\b|\w+=\$\()/.test(f))return'shell';
+    if(/^(?:\s*(?:def|import|from|class|if|for|return)\b|@\w+|\w+\s*=\s*\w|#\s.*\.py)/m.test(f))return'python';
+    if(/^---\s*$/m.test(f)||/^#{1,3} /m.test(f))return'markdown';
+    if(/[├└]──/.test(f))return'files';
+    if(/^(?:ERROR|WARN|INFO)\b/.test(f))return'log';
+    return'prompt';};
+  const hl=(t,lang)=>{const rules=R[lang]||[];if(!rules.length)return esc(t);
+    const big=new RegExp(rules.map(r=>'('+r[0].source+')').join('|'),'gm');let out='',last=0,m;
+    while((m=big.exec(t))){if(m[0]===''){big.lastIndex++;continue;}const i=m.slice(1).findIndex(x=>x!==undefined);
+      out+=esc(t.slice(last,m.index))+'<span class="t-'+rules[i][1]+'">'+esc(m[0])+'</span>';last=m.index+m[0].length;}
+    return out+esc(t.slice(last));};
+  const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+  const ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  document.querySelectorAll('pre').forEach(p=>{
+    const code=p.querySelector('code')||p;const raw=code.textContent.replace(/\n$/,'');
+    const lang=p.dataset.lang||detect(raw);
+    code.innerHTML=hl(raw,lang);
+    const win=document.createElement('div');win.className='codewin'+(/^(?:prompt|claude|text|log)$/.test(lang)?' wrap':'');
+    win.innerHTML='<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab">'+esc(p.dataset.label||LABEL[lang]||lang)+'</span><button class="copy" type="button" aria-label="Copy code" title="Copy">'+ICON_COPY+'</button></div>';
+    p.replaceWith(win);win.appendChild(p);
+    const b=win.querySelector('.copy');
+    b.onclick=()=>{navigator.clipboard.writeText(raw).then(()=>{b.innerHTML=ICON_OK;b.classList.add('ok');b.setAttribute('aria-label','Copied');setTimeout(()=>{b.innerHTML=ICON_COPY;b.classList.remove('ok');b.setAttribute('aria-label','Copy code');},1400);}).catch(()=>{});};
+  });
+})();
+</script>
+</body>
+</html>

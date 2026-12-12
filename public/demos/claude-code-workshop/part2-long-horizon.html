@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2 · Long-horizon tasks · Encore workshop</title>
+<meta name="claude:search" content="Part 2 of a Claude Code workshop on long-horizon tasks: tests, mutation testing, hooks and the /goal command, taught through a concert-ticket app's pricing code. Each segment has slide recaps, plain-language definitions, a talk track, demo steps, exercises and check questions. Green-accented tutorial page with a sidebar setlist and presenter mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Big+Shoulders+Display:wght@700;900&family=Faculty+Glyphic&family=IBM+Plex+Mono:wght@400;600&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Encore workshop design system (shared by all pages) =====
+   Idea: the workshop is a gig. The sidebar is the SETLIST (sections with minutes);
+   each section opens with a TICKET STUB header (part colour, minutes, slide refs).
+   Body type is Atkinson Hyperlegible: built for low-vision legibility, reads well on a projector. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#141826; --muted:#5A6275; --line:#D9DEE8;
+  --p1:#2C64B0; --p2:#2E7D4F; --p3:#6A4CB8; --p4:#141826;
+  --spot:#F2B705;           /* stage-light amber: used ONLY for the current section + glossary terms */
+  --part:var(--p1);         /* each page overrides this */
+  --say:#EAF1FB; --show:#141826; --ask:#FFF6D6; --note:#F1EEF9;
+  --radius-lg:14px; --radius-sm:6px;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+[data-theme="dark"]{
+  /* dark theme from knowledgelab: charcoal graphite, white text, cyan-teal accent, silver lines */
+  --bg:#474747; --surface:#3d3d3d; --ink:#ffffff; --muted:#bcc0c3; --line:rgba(188,192,195,.35);
+  --say:rgba(14,161,197,.14); --show:#303030; --ask:rgba(248,148,6,.14); --note:rgba(255,255,255,.07);
+  --spot:#0ea1c5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--font)}
+a{color:var(--part)} a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+:root{--sb-bg:#34405A;--sb-ink:#EEF1F6;--sb-muted:#B7C0D2;--sb-line:#4C5874;--sb-hover:#3F4C69;--sb-head:#1F2840}
+[data-theme="dark"]{--sb-bg:#3d3d3d;--sb-ink:#ffffff;--sb-muted:#bcc0c3;--sb-line:rgba(188,192,195,.28);--sb-hover:rgba(255,255,255,.08);--sb-head:#303030}
+.setlist{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sb-bg);color:var(--sb-ink);border-right:1px solid var(--sb-line);padding:22px 18px 30px}
+.setlist .brand{font:900 30px/1 var(--display);letter-spacing:.5px;color:var(--sb-ink);text-decoration:none;display:block}
+.setlist .brand small{display:block;font:400 13px/1.4 var(--font);color:var(--sb-muted);margin-top:6px;letter-spacing:0}
+.setlist .partpill{display:inline-block;margin:14px 0 6px;padding:3px 10px;border-radius:99px;background:var(--part);color:#fff;font-size:13px;font-weight:700}
+.setlist ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.setlist li a{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);color:var(--sb-ink);text-decoration:none;font-size:15px;line-height:1.35}
+.setlist li a:hover{background:var(--sb-hover)}
+.setlist li a.on{background:var(--spot);color:#141826;font-weight:700}
+.setlist li a .min{font:600 12px var(--mono);opacity:.8;align-self:center}
+.setlist .total{margin-top:14px;padding-top:12px;border-top:1px solid var(--sb-line);font:600 13px var(--mono);color:var(--sb-muted)}
+.setlist .pages{margin-top:18px;font-size:14px}
+.setlist .pages a{display:block;color:var(--sb-ink);padding:3px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tools button{font:700 13px var(--font);padding:7px 11px;border-radius:var(--radius-sm);border:1px solid var(--sb-line);background:var(--sb-hover);color:var(--sb-ink);cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--spot);color:#141826;border-color:var(--spot)}
+.timer{font:600 22px var(--mono);color:var(--sb-ink);margin-top:12px}
+
+main{padding:40px clamp(18px,3vw,48px) 120px;max-width:1640px}
+
+/* ---------- hero ---------- */
+.hero{padding:10px 0 34px;border-bottom:4px solid var(--part);margin-bottom:34px}
+.hero h1{font:400 48px/1.15 "Faculty Glyphic",Georgia,serif;margin:0 0 14px;letter-spacing:0;white-space:nowrap;overflow:hidden;padding-bottom:.18em;margin-bottom:8px}
+.hero .lede{font-size:21px;max-width:64ch;color:var(--ink)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero .meta span{font:600 13px var(--mono);padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+
+/* ---------- section = one "song" on the setlist ---------- */
+section.seg{scroll-margin-top:20px;margin:0 0 56px}
+.stub{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:22px}
+.stub .num{background:var(--part);color:#fff;font:900 40px/1 var(--display);padding:16px 20px;display:flex;align-items:center;
+  border-right:3px dashed var(--bg)}            /* the perforation */
+.stub h2{font:400 clamp(22px,2.4vw,30px)/1.2 "Faculty Glyphic",Georgia,serif;margin:0;padding:14px 18px;align-self:center;letter-spacing:0;text-wrap:balance}
+.stub .info{padding:12px 16px;font:600 13px/1.5 var(--mono);color:var(--muted);text-align:right;align-self:center;border-left:1px solid var(--line)}
+.stub .info b{display:block;color:var(--ink);font-size:18px}
+section.seg h3{font:700 22px/1.3 var(--font);margin:30px 0 8px}
+section.seg p,section.seg li{max-width:72ch}
+
+/* facilitator blocks */
+.say,.ask,.note,.show,.try,.docs{border-radius:var(--radius-sm);padding:14px 18px;margin:18px 0}
+.say{background:var(--say)}
+.say::before,.ask::before,.show::before,.try::before,.docs::before{display:block;font:700 13px var(--mono);margin-bottom:6px;color:var(--muted)}
+.say::before{content:"Say this"}
+.ask{background:var(--ask)} .ask::before{content:"Ask the room"}
+.try{background:var(--surface);border:2px solid var(--part)} .try::before{content:"Hands-on (participants)"}
+.docs{background:var(--surface);border:1px dashed var(--muted);font-size:16px} .docs::before{content:"From the official docs (not on the slides)"}
+.show{background:var(--show);color:#E9ECF3} .show::before{content:"Show this (live demo)";color:#A3ABBE}
+.show ol{margin:6px 0 0;padding-left:22px}
+.show :not(pre) > code{background:#ffffff14;border:1px solid #ffffff38;color:#F4D27A}
+details.note{background:var(--note)}
+details.note summary{cursor:pointer;font:700 14px var(--mono);color:var(--muted)}
+.ask details summary{cursor:pointer;font-weight:700}
+
+/* slide recap card: what was ON the original slide */
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 20px;margin:18px 0}
+.slide .ref{font:600 12px var(--mono);color:var(--part)}
+.slide h4{margin:4px 0 8px;font:700 19px/1.3 var(--font)}
+
+/* plain-language definition: what / does / why */
+.define{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px;margin:18px 0}
+.define .term{grid-column:1/-1;font:600 22px/1.3 "Lexend",system-ui,sans-serif;letter-spacing:-.01em;margin-bottom:4px;color:#46627a}
+[data-theme="dark"] .define .term{color:#a9c3d6}
+.define dt{font:700 14px var(--mono);color:var(--muted);padding-top:3px}
+.define dd{margin:0}
+
+/* glossary term inline + tooltip */
+abbr.g,span.g{text-decoration:none;border-bottom:2px dotted var(--spot);cursor:help;position:relative}
+span.g:hover::after,span.g:focus::after{content:attr(data-tip);position:absolute;left:0;top:1.6em;z-index:5;width:min(340px,80vw);
+  background:var(--ink);color:var(--bg);font:400 15px/1.45 var(--font);padding:10px 12px;border-radius:var(--radius-sm);box-shadow:0 6px 20px #0004}
+
+/* code */
+code{font-family:var(--mono);font-size:.9em} p code,li code,td code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+
+/* tables & diagrams */
+table{border-collapse:collapse;width:100%;margin:18px 0;background:var(--surface);font-size:16px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+.flow .box{background:var(--surface);border:2px solid var(--part);border-radius:var(--radius-sm);padding:10px 14px;font-weight:700}
+.flow .arrow{font:700 22px var(--mono);color:var(--muted)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.compare > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px}
+
+/* ---------- code window: dots, language tab, yellow copy button ---------- */
+:root{--cw-bg:#FCFBF7;--cw-ink:#2A2420;--cw-line:#2A2420;--cw-c:#8A8F98;--cw-k:#C0352B;--cw-v:#8B3A12;--cw-s:#1F2F6B;--cw-a:#2E7D4F;--cw-btn:#F0D272}
+[data-theme="dark"]{--cw-bg:#383838;--cw-ink:#f3f3f3;--cw-line:#bcc0c3;--cw-c:#93a1a1;--cw-k:#859900;--cw-v:#4ab9d4;--cw-s:#2aa198;--cw-a:#62c462;--cw-btn:#b58900}
+pre{margin:0;background:transparent;color:inherit;padding:22px 28px 24px;overflow:auto;font:15px/1.75 var(--mono);tab-size:2}
+pre code,p pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+.codewin{margin:20px 0;background:var(--cw-bg);color:var(--cw-ink);border:2.5px solid var(--cw-line);border-radius:22px;overflow:hidden}
+.codewin .bar{display:flex;align-items:flex-end;gap:22px;padding:10px 14px 0 20px;border-bottom:2.5px solid var(--cw-line)}
+.codewin .dots{display:flex;gap:9px;align-self:center;padding-bottom:10px}
+.codewin .dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--cw-line)}
+.codewin .dots i:nth-child(1){background:#E06C5C}.codewin .dots i:nth-child(2){background:#E9C45A}.codewin .dots i:nth-child(3){background:#C9A7EB}
+.codewin .tab{font:600 15px/1 var(--mono);padding:13px 28px 14px;background:var(--cw-bg);border:2.5px solid var(--cw-line);border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-2.5px;white-space:nowrap}
+.codewin .copy{margin-left:auto;align-self:center;margin-bottom:10px;width:42px;height:38px;display:grid;place-items:center;background:var(--cw-btn);color:#2A2420;border:2.5px solid var(--cw-line);border-radius:10px;box-shadow:3px 3px 0 var(--cw-line);cursor:pointer;padding:0}
+.codewin .copy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cw-line)}
+.codewin .copy svg{width:20px;height:20px}
+.codewin .copy.ok{background:#2f9e5b;color:#fff;transition:background-color .2s ease}
+.codewin.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+td pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codewin .t-c{color:var(--cw-c)}.codewin .t-k{color:var(--cw-k)}.codewin .t-v{color:var(--cw-v)}.codewin .t-s{color:var(--cw-s)}.codewin .t-a{color:var(--cw-a)}
+.show .codewin{margin:14px 0 4px}
+body.present pre{font-size:19px}
+@media (max-width:600px){pre{padding:16px 16px 18px;font-size:14px}.codewin .bar{gap:12px;padding-left:12px}.codewin .tab{padding:11px 14px 12px}}
+/* ---------- collapsible sidebar ---------- */
+.shell{transition:grid-template-columns .2s ease}
+.setlist .brand{background:var(--sb-head);margin:-22px -18px 0;padding:22px 64px 18px 18px;border-bottom:1px solid var(--sb-line)}
+.sbtoggle{position:absolute;top:18px;right:12px;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:var(--radius-sm);border:1px solid var(--sb-line);background:var(--sb-hover);color:var(--sb-ink);cursor:pointer}
+.sbtoggle:hover{border-color:var(--sb-muted)}
+.sbtoggle svg{width:18px;height:18px;transition:transform .2s ease}
+body.sb-min .shell{grid-template-columns:56px minmax(0,1fr)}
+body.sb-min .setlist{padding:18px 0;overflow:hidden}
+body.sb-min .setlist > :not(.sbtoggle){display:none}
+body.sb-min .sbtoggle{left:10px;right:auto}
+body.sb-min .sbtoggle svg{transform:rotate(180deg)}
+@media (max-width:860px){body.sb-min .shell{grid-template-columns:1fr}body.sb-min .setlist{height:56px}}
+/* ---------- original slide images + lightbox ---------- */
+.shot{margin:12px 0 14px}
+.shot .zoom{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:none;cursor:zoom-in;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font:600 12px var(--mono);color:var(--muted);margin-top:6px}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0a0d14e6;padding:3vh 3vw;cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox img{max-width:100%;max-height:88vh;border-radius:var(--radius-sm);box-shadow:0 10px 40px #0008;background:#fff}
+.lightbox p{color:#E9ECF3;font:600 14px var(--mono);margin:10px 0 0;text-align:center}
+@media print{.shot figcaption{display:none}.lightbox{display:none!important}}
+/* ---------- plain-English walkthrough under each slide image ---------- */
+.explain{padding:0;margin:0}
+.shotpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px;align-items:start;margin:12px 0 18px}
+.shotpair .shot{margin:0;position:sticky;top:16px}
+@media (max-width:1100px){.shotpair{grid-template-columns:minmax(0,1fr);gap:10px}.shotpair .shot{position:static}}
+.explain::before{content:"Walk through this slide";display:block;font:700 13px var(--mono);color:var(--muted);margin-bottom:6px}
+.explain p{margin:0 0 10px}.explain p:last-child{margin-bottom:0}
+/* ---------- "Encore" hover: a stage spotlight sweeps across the word ---------- */
+.setlist .brand .bw{display:inline-block;background:linear-gradient(100deg,var(--sb-ink) 38%,var(--spot) 50%,var(--sb-ink) 62%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position .8s ease,letter-spacing .35s ease}
+.setlist .brand:hover .bw,.setlist .brand:focus-visible .bw{background-position:0 0;letter-spacing:2px}
+@media (prefers-reduced-motion:reduce){.setlist .brand .bw{transition:none}.setlist .brand:hover .bw{letter-spacing:.5px}}
+/* ---------- sidebar scrollbar in the sidebar's own colours ---------- */
+.setlist{scrollbar-width:thin;scrollbar-color:var(--sb-line) transparent}
+.setlist:hover{scrollbar-color:var(--sb-muted) transparent}
+.setlist::-webkit-scrollbar{width:8px}
+.setlist::-webkit-scrollbar-track{background:transparent}
+.setlist::-webkit-scrollbar-thumb{background:var(--sb-line);border-radius:8px;border:2px solid var(--sb-bg)}
+.setlist::-webkit-scrollbar-thumb:hover{background:var(--sb-muted)}
+/* dark mode: readable accent text on charcoal (knowledgelab light cyan) */
+[data-theme="dark"] .slide .ref,[data-theme="dark"] main a:not(.go){color:#4ab9d4}
+[data-theme="dark"] main a:not(.go):hover{color:#0ea1c5}
+/* subtle cyan highlight for key sentences */
+mark.hl-cyan{background:rgba(14,161,197,.14);color:inherit;padding:.05em .2em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-theme="dark"] mark.hl-cyan{background:rgba(74,185,212,.2)}
+/* ---------- presenter mode: one section per screen, bigger type, arrows step ---------- */
+body.present{font-size:22px}
+body.present main{max-width:none}
+body.present section.seg,body.present .hero{display:none}
+body.present section.seg.current{display:block;min-height:90vh}
+body.present details.note{display:none}
+body.present.notes details.note{display:block}
+
+@media (max-width:860px){.shell{grid-template-columns:1fr}.setlist{position:relative;height:auto}.compare{grid-template-columns:1fr}.define{grid-template-columns:1fr}}
+@media print{.setlist,.copy,.tools{display:none}.shell{display:block}section.seg{break-inside:avoid-page}details.note{display:block}body{background:#fff}}
+</style>
+<style>:root{--part:var(--p2)}</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="setlist" aria-label="Workshop setlist">
+    <button class="sbtoggle" id="btnSide" type="button" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <a class="brand" href="index.html"><span class="bw">Encore</span><small>Advanced Claude Code, half-day workshop</small></a>
+    <span class="partpill">Part 2 · Long-horizon tasks</span>
+    <ol id="setlist"><!-- filled by script from section.seg[data-min] --></ol>
+    <div class="total" id="total"></div>
+    <div class="tools">
+      <button id="btnPresent" aria-pressed="false" title="P">Presenter mode</button>
+      <button id="btnNotes" aria-pressed="false" title="N">Show notes</button>
+      <button id="btnTheme" aria-pressed="false" title="D">Dark</button>
+      <button id="btnTimer" aria-pressed="false" title="T">Start timer</button>
+    </div>
+    <div class="timer" id="timer" aria-live="off">00:00</div>
+    <div class="pages">
+      <a href="index.html">Workshop home</a>
+      <a href="part1-orchestration.html">Part 1 · Orchestration</a>
+      <a href="part2-long-horizon.html">Part 2 · Long-horizon tasks</a>
+      <a href="part3-starts-without-you.html">Part 3 · Starts without you</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>Long-horizon tasks</h1>
+      <p class="lede">Encore's pricing file decides what every fan pays, and nobody dares touch it. In this part we let Claude work on it for a long stretch without us watching, and we stay calm about it because we build three kinds of check first. Tests tell Claude when it got something wrong. A hook refuses to let Claude finish if an old order's price moved. And <code>/goal</code> hands Claude a five-item to-do list and keeps it going until a second model agrees the list is done.</p>
+      <div class="meta"><span>59 min</span><span>Slides 2–34</span><span>Tests · Hooks · /goal</span></div>
+    </header>
+
+    <!-- ===================== S1 ===================== -->
+    <section class="seg" id="s1" data-min="6" data-title="Why long runs drift">
+      <div class="stub"><div class="num">1</div><h2>Why a long run needs checks along the way</h2><div class="info"><b>6 min</b>slides 2–4</div></div>
+
+      <p>Picture Claude working on Encore's checkout for an hour while we get coffee. In that hour it might read forty files, run the tests twenty times and make a hundred small decisions. Simply put, a <em>long-horizon task</em> is any job where Claude takes many steps in a row without a human checking each one.</p>
+
+      <dl class="define"><span class="term">Long-horizon task</span>
+        <dt>What it is</dt><dd>A job long enough that Claude takes dozens or hundreds of steps (read a file, edit, run a command) before you look again.</dd>
+        <dt>What it does</dt><dd>It lets you hand over a big piece of work, such as "build all five new discounts", instead of feeding Claude one small request at a time.</dd>
+        <dt>Why it exists</dt><dd>Your time is the scarce thing. Think of a road trip: you don't want to stop the car every kilometre to ask "are we still going the right way?", but you do want road signs that tell the driver when they've taken a wrong turn.</dd>
+      </dl>
+
+      <p>The trouble is that small errors pile up. If each step has even a 1% chance of being wrong, the chance that all 100 steps are right is 0.99 multiplied by itself 100 times, which comes to about 37%. That is exactly the red line on slide 3. Now add a check every ten steps that catches and fixes mistakes: the line saws back up to 100% each time, and the run never drifts far. In practice, how long we can safely leave Claude alone depends far less on how clever it is than on how well it can check its own work.</p>
+
+      <div class="slide"><span class="ref">Slide 2</span><h4>Long-horizon tasks</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 2"><img src="slides/part2/2.png" alt="Original workshop slide 2: Long-horizon tasks" width="929" height="474" loading="lazy"></button><figcaption>Original slide 2. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the opening slide for Part 2, and the green title says what the whole part is about: long-horizon tasks. That's a fancy way of saying jobs where Claude works for a long stretch, many steps in a row, while you're off doing something else. The line underneath sets our question for this whole part: how do you keep the quality high when you aren't watching?</p><p>Look along the bottom. A little parade of pink creatures walks behind the bigger orange one with the white cap, which is Claude. Above every other creature sits a white check mark. That's the whole idea in one picture: a long line of steps, with a check every so often. The three boxes in the middle, <b>Tests</b>, <b>Hooks</b> and <code>/goal</code>, are the three tools we'll use on Encore to put those check marks there.</p></div></div><p><em>Part 2 · Stage 3.</em> "How to keep quality high when Claude works for a long time without you." Tags: <b>Tests</b> · <b>Hooks</b> · <b>/goal</b>. Visual: a line of small pixel creatures walking behind the Claude mascot, every other one with a check mark above its head.</p></div>
+
+      <div class="slide"><span class="ref">Slide 3</span><h4>Small errors compound, so a long run needs checks along the way</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 3"><img src="slides/part2/3.png" alt="Original workshop slide 3: Small errors compound, so a long run needs checks along the way" width="929" height="474" loading="lazy"></button><figcaption>Original slide 3. Click to enlarge.</figcaption></figure><div class="explain"><p>This chart shows why long runs go wrong, and it's worth a slow look. The bottom edge counts the steps Claude takes on its own, from 0 to 100. The left edge shows the chance that the work is still completely right. Both lines start at the top left, at 100%.</p><p>Follow the red line first. It slides down smoothly, and by step 100 it sits at 37%, with a sad little Claude at the end. No single step is terrible; small slips just pile on top of each other. Now follow the green line. It dips a little, but every 10 steps there's a check mark, and the line snaps right back to 100%. The check doesn't stop mistakes from happening; it catches them before they stack up.</p><p>So the sentence at the bottom is the takeaway: how long you can leave Claude alone depends on how well it can check its own work.</p></div></div>
+        <p>Chart: y-axis "chance that the work is still fully right" (0–100%); x-axis "steps Claude takes without you" (0–100).</p>
+        <div class="compare">
+          <div class="bad"><b>No checks</b><br>A smooth red curve sinks from 100% to <b>37%</b> by step 100.</div>
+          <div class="good"><b>Checked every 10</b><br>A green sawtooth dips a little, then snaps back to 100% at a check mark every 10 steps.</div>
+        </div>
+        <p>Caption: "How long Claude can run depends on <em>how well it can check itself.</em>"</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 4</span><h4>Three primitives turn a long run into a safe one</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 4"><img src="slides/part2/4.png" alt="Original workshop slide 4: Three primitives turn a long run into a safe one" width="929" height="474" loading="lazy"></button><figcaption>Original slide 4. Click to enlarge.</figcaption></figure><div class="explain"><p>Here are the three tools we'll build today, side by side. The slide calls them primitives, which just means basic building blocks you combine, like Lego bricks. Each column names a tool in green, says its job in bold, and shows the Encore demo in the pink box.</p><p>On the left, <b>Tests</b> define "done": a test is a check that answers pass or fail, and Claude can run it by itself. In the demo we lock in what the old pricing code does, then attack those tests. In the middle, <b>Hooks</b> enforce the rules. A hook is a small script that Claude Code runs every single time at a set moment, no matter what anyone typed. That demo keeps old orders at the price fans already paid. On the right, <code>/goal</code> keeps it going: you set a finish line and a second model checks after every turn whether Claude has reached it. That demo gets five items built from one prompt.</p><p>The line at the bottom gives the order: build the checks first, then hand over the long job.</p></div></div>
+        <table>
+          <tr><th></th><th>Tests</th><th>Hooks</th><th>/goal</th></tr>
+          <tr><th>Job</th><td>Define "done"</td><td>Enforce the rules</td><td>Keep it going</td></tr>
+          <tr><th>What it is</th><td>Checks Claude can run by itself, and that Claude can help you build.</td><td>Your scripts, run at fixed moments, whatever the prompt says.</td><td>A finish line that a second model checks after every turn.</td></tr>
+          <tr><th>Demo</th><td>Lock in old code, then attack the tests.</td><td>Old orders keep their price.</td><td>One prompt, five items done.</td></tr>
+        </table>
+        <p>"Build the checks first. <em>Then hand over the long job.</em>"</p>
+      </div>
+
+      <dl class="define"><span class="term">Primitive</span>
+        <dt>What it is</dt><dd>A basic building block of Claude Code that you combine with others, like a single Lego brick.</dd>
+        <dt>What it does</dt><dd>Each of today's three does one job: tests say what "done" looks like, hooks enforce rules, <code>/goal</code> keeps the work moving.</dd>
+        <dt>Why it exists</dt><dd>No single feature makes a long run safe. Like a kitchen that needs a recipe, a smoke alarm and a timer, you get safety from a few simple parts working together.</dd>
+      </dl>
+
+      <div class="say"><p>"If you remember one number from this part, make it 37. If Claude has a one-in-a-hundred chance of slipping on each step, after a hundred steps the odds that everything is still right are about a third. So the question isn't 'how do I make Claude perfect?' It's 'how do I give Claude ways to catch its own slips?' We'll build three of those today, all on Encore: tests, a hook and a goal."</p></div>
+
+      <div class="ask"><p>If Claude checks its work every 10 steps instead of never, why does the green line on slide 3 still dip between checks?</p><details><summary>Answer</summary><p>Mistakes still happen between checks. The check doesn't prevent errors; it finds and fixes them before they pile up. That is why the line dips, then snaps back to 100%.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Keep this short; the demos carry the part. The 37% is consistent with a 1% error chance per step (0.99<sup>100</sup> ≈ 0.366). The slide doesn't state the 1% figure, so present it as "the curve matches about 1% per step", not as a measured fact about Claude.</p>
+        <p>Likely question: "Is 1% realistic?" Honest answer: nobody can give one number; it depends on the task. The shape of the curve is the point, not the exact figure.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S2 ===================== -->
+    <section class="seg" id="s2" data-min="6" data-title="Tests: Claude's eyes">
+      <div class="stub"><div class="num">2</div><h2>Tests are how Claude sees its own mistakes</h2><div class="info"><b>6 min</b>slides 5–6</div></div>
+
+      <p>When Claude edits <code>pricing.py</code>, how does it know the VIP price is still right? It can't feel that something is off. It needs something outside itself that says "pass" or "fail". That something is a test.</p>
+
+      <dl class="define"><span class="term">Test</span>
+        <dt>What it is</dt><dd>Any command that answers pass or fail, and runs without you. For Encore it's a small Python function that says "a basic ticket must cost 112.00" and checks it.</dd>
+        <dt>What it does</dt><dd>Claude runs it, reads the failure, fixes the code and runs it again. The failure message is Claude's eyes.</dd>
+        <dt>Why it exists</dt><dd>Without one, "done" just means "Claude stopped typing". A test is like the bathroom scale after a diet: you don't argue with it, you read it.</dd>
+      </dl>
+
+      <p>Here's the catch the slide puts in one line: <code>passing tests ≠ good tests</code>. A test that checks almost nothing will pass whether the code is right or wrong, and then bad work looks finished. The picture on slide 5 shows the fix. Throw bugs at your tests on purpose; any bug that slips through a gap and lands in <span class="g" tabindex="0" data-tip="The live system real fans use. A bug here charges real people real money.">production</span> marks a hole in the net. The good news is that Claude can write the tests and attack them too.</p>
+
+      <div class="slide"><span class="ref">Slide 5</span><h4>Tests are how Claude sees its own mistakes</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 5"><img src="slides/part2/5.png" alt="Original workshop slide 5: Tests are how Claude sees its own mistakes" width="929" height="474" loading="lazy"></button><figcaption>Original slide 5. Click to enlarge.</figcaption></figure><div class="explain"><p>This slide zooms in on the first tool, tests. On the left, the slide says a test is any command that says pass or fail and runs without you. Claude runs it, reads the failure message, fixes the code and runs it again.</p><p>Now the picture on the right. The green platforms in a row are your tests. Grey bugs sit on top of them, which means the tests caught them. But look at the gaps between the groups of platforms. Three red bugs have dropped straight through those gaps and landed on the black bar labelled production, which is the live app that real fans use. Claude stands in the middle, throwing bugs at the tests on purpose to find where the gaps are.</p><p>So the bottom line reads <code>passing tests ≠ good tests</code>. A green tick only tells you the bugs you tested for got caught. For Encore, a bug that slips through a gap means a fan gets charged the wrong price.</p></div></div>
+        <table>
+          <tr><th>What it is</th><td>Any command that says pass or fail · Runs without you</td></tr>
+          <tr><th>How it works</th><td>Claude runs it and reads the failure · Fixes the code · Runs it again</td></tr>
+          <tr><th>Why it matters</th><td>Weak tests make bad work look finished · Claude can write the tests · Claude can attack them too</td></tr>
+        </table>
+        <pre data-lang="text" data-label="Slide text"><code>passing tests ≠ good tests</code></pre>
+        <p>Picture, "Throw bugs at your tests on purpose": green platforms labelled <em>your tests</em> catch most bugs, but red bugs fall through the gaps onto a black bar labelled <em>production</em>.</p>
+      </div>
+
+      <p>Slide 6 gives five ways to get Claude to build this safety net, each with a sentence you can type. We'll demo the first and the third today.</p>
+
+      <div class="slide"><span class="ref">Slide 6</span><h4>Five ways to have Claude build the safety net</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 6"><img src="slides/part2/6.png" alt="Original workshop slide 6: Five ways to have Claude build the safety net" width="929" height="474" loading="lazy"></button><figcaption>Original slide 6. Click to enlarge.</figcaption></figure><div class="explain"><p>If tests are a safety net, this slide shows five ways to get Claude to weave one. Each pink box gives you words you can actually type.</p><p>First, <b>Lock in today</b>: you ask Claude to write tests that record what the old code does right now, before anyone changes it. Second, <b>Test first</b>: when there's a bug, Claude writes a test that shows the bug happening, then fixes the code until the test passes. Third, <b>Test the tests</b>: Claude breaks a copy of the code on purpose, say in 30 small ways, and counts how many breaks the tests notice. Fourth, <b>Replay real data</b>: you run old inputs, like past Encore orders, through the new code and check every one gets the same price. Fifth, <b>Use the app</b>: Claude runs it like a real user would, in the terminal or the browser, with <code>/verify</code>.</p><p>The line at the bottom is the key idea for the rest of this part: the best checks come from something that didn't write the code.</p></div></div>
+        <table>
+          <tr><th>Way</th><th>What it means</th><th>Say</th></tr>
+          <tr><td>Lock in today</td><td>Pin what old code does now, before anyone touches it.</td><td><code>write tests that lock in what it does today</code></td></tr>
+          <tr><td>Test first</td><td>Reproduce the bug with a test, then fix the code.</td><td><code>write a test that reproduces the bug, then fix it</code></td></tr>
+          <tr><td>Test the tests</td><td>Break the code on purpose and count what gets caught.</td><td><code>break a copy in 30 ways. how many get caught?</code></td></tr>
+          <tr><td>Replay real data</td><td>Run past inputs through new code and compare.</td><td><code>every old order must get the same price</code></td></tr>
+          <tr><td>Use the app</td><td>Run it like a user, in the terminal or the browser.</td><td><code>/verify</code></td></tr>
+        </table>
+        <p>"The best checks come <em>from something that didn't write the code.</em>"</p>
+      </div>
+
+      <dl class="define"><span class="term">Test first (reproduce the bug)</span>
+        <dt>What it is</dt><dd>Before fixing a bug, write a test that fails because of it.</dd>
+        <dt>What it does</dt><dd>For Encore's double-charge bug, Claude writes a test that buys one ticket and asserts the fan is charged once. It fails today; after the fix it passes.</dd>
+        <dt>Why it exists</dt><dd>It proves the fix fixed <em>that</em> bug, and it stays behind as a tripwire so the bug can't sneak back. Like a mechanic who first makes the rattle happen, then fixes it, then drives again.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">Replay real data</span>
+        <dt>What it is</dt><dd>Running real past inputs, such as every order Encore has ever sold, through the new code and comparing results with what actually happened.</dd>
+        <dt>What it does</dt><dd>It finds differences that hand-written tests never thought to check.</dd>
+        <dt>Why it exists</dt><dd>Real data is messier than anything you'd invent. It's like testing a new till by re-ringing last month's receipts. We use this idea in the hook demo.</dd>
+      </dl>
+
+      <div class="docs"><p><code>/verify</code> is a real bundled skill in Claude Code. The commands reference describes it as: "Confirm a code change does what it should by building your project's app, running it, and observing the result, rather than relying on tests or type checks." A companion skill, <code>/run-skill-generator</code>, teaches <code>/run</code> and <code>/verify</code> how to launch your project. Source: <a href="https://code.claude.com/docs/en/commands">code.claude.com/docs/en/commands</a></p></div>
+
+      <div class="say"><p>"A test is just a question Claude can ask without us: 'is this still right?' The trap is that a test can say yes to everything. So today we'll write tests for Encore's pricing, and then we'll try to fool them. Look at the bottom line of slide 6: the best checks come from something that didn't write the code. Keep that in mind; it's going to bite us in about ten minutes."</p></div>
+
+      <div class="ask"><p>Your test suite says "43 passed". Name one way the code could still be wrong.</p><details><summary>Answer</summary><p>The tests might not check the thing that broke. For example, if no test covers a discount on a mail-delivery order, a bug there passes unnoticed. Passing only means "nothing we asked about failed".</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Beginners often think "tests" means a special framework. Stress the slide's definition: <em>any command</em> that says pass or fail. A script that prints OK or exits with an error counts.</p>
+        <p>Don't demo all five ways; name them and move on. "Replay real data" returns as the hook in segment 6, so you can point forward to it.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S3 ===================== -->
+    <section class="seg" id="s3" data-min="6" data-title="Demo: lock in pricing">
+      <div class="stub"><div class="num">3</div><h2>Demo: lock in what pricing.py does today</h2><div class="info"><b>6 min</b>slides 7–9</div></div>
+
+      <p>Encore's <code>pricing.py</code> is the scariest file in the repo. It decides what every fan pays, it's written in one-letter variable names, and it has no tests. Nobody wants to rewrite it because nobody can say what "still works" means. So before anyone changes a line, we ask Claude to write down what the file does <em>today</em>, quirks and all.</p>
+
+      <div class="slide"><span class="ref">Slide 7</span><h4>Objective: Build tests we can trust before we change pricing</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 7"><img src="slides/part2/7.png" alt="Original workshop slide 7: Objective: Build tests we can trust before we change pricing" width="929" height="474" loading="lazy"></button><figcaption>Original slide 7. Click to enlarge.</figcaption></figure><div class="explain"><p>This green card sets up our first demo. Think of it as the mission briefing. On the left, under "What's going on", the slide tells us the problem: one file in Encore, <code>pricing.py</code>, decides what every fan pays for a ticket, and it has no tests at all. So nobody on the team dares to change it.</p><p>On the right you can see a few lines from that file, and they're a bit of a mess on purpose. Short names like <code>p</code>, <code>ff</code>, <code>d</code> and <code>t</code>, a VIP ticket multiplied by 1.5, a minimum price of 10. You can't tell at a glance what each line is for, and that's exactly why people are scared of it.</p><p>The plan, under "What we'll do", has two steps. First, we ask Claude to write tests for this file. Second, we break the code on purpose and see whether those tests notice. Only once we trust the tests do we change any prices.</p></div></div>
+        <p><b>What's going on:</b> This file decides what every fan pays · It has no tests, so nobody wants to touch it.<br><b>What we'll do:</b> Ask Claude to write the tests · Break the code on purpose to see if they catch it.</p>
+        <pre><code>if x["tier"] == "vip": p = p * 1.5
+if p &lt; 10: p = 10
+ff = p * 0.12
+if d &gt; t * 0.25: d = t * 0.25
+b = t - d + (f if … else 0)</code></pre>
+      </div>
+
+      <dl class="define"><span class="term">Characterization test (a "lock-in" test)</span>
+        <dt>What it is</dt><dd>A test that records what existing code does right now, without judging whether that's correct.</dd>
+        <dt>What it does</dt><dd>Claude runs the old pricing code on many inputs (basic ticket, VIP, early-bird lawn seat) and writes each answer into a test. If a rewrite changes any answer, a test fails.</dd>
+        <dt>Why it exists</dt><dd>You can't rewrite safely what you can't describe. It's like photographing every shelf before you reorganise a shop, so you can prove nothing went missing.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 8</span><h4>The prompt, and how it's built</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 8"><img src="slides/part2/8.png" alt="Original workshop slide 8: The prompt, and how it&#x27;s built" width="929" height="474" loading="lazy"></button><figcaption>Original slide 8. Click to enlarge.</figcaption></figure><div class="explain"><p>Now we're in the Claude Code terminal, the text window where you type to Claude. Up top you can see it's running in the <code>encore</code> folder, and the line at the very bottom says auto mode is on. Auto mode means Claude can run commands and edit files without stopping to ask you each time.</p><p>The prompt at the bottom is colour-coded so you can see how it's built. <mark class="hl-cyan">The blue part is honest context: "I want to rewrite this, but it has zero tests and I'm scared to touch it." Telling Claude why you're asking helps it do the right thing. The red part is what we want: tests that lock in what the code does today. Lock in means record the current answers exactly, odd bits included, so any later change shows up. The purple part is the limit: don't change <code>pricing.py</code>.</mark></p><p>The callout on the right sums up the order. Build the safety net first; the rewrite comes later. Notice there's nothing technical here. It's three plain sentences.</p></div></div>
+        <pre><code>i want to rewrite pricing.py but it has zero tests and i'm scared to touch it. write tests that lock in what it does today. don't change pricing.py</code></pre>
+        <table>
+          <tr><th>Part</th><th>Text</th><th>Why</th></tr>
+          <tr><td>What's going on</td><td>i want to rewrite pricing.py but it has zero tests and i'm scared to touch it.</td><td>Honest context helps.</td></tr>
+          <tr><td>What I want</td><td>write tests that lock in what it does today.</td><td>Today's behavior, quirks included.</td></tr>
+          <tr><td>The limit</td><td>don't change pricing.py</td><td>Net first, rewrite later.</td></tr>
+        </table>
+        <p>Terminal header: Claude Code · Sonnet 5.5 · <code>~/encore</code> · status line "auto mode on (shift+tab to cycle)".</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 9</span><h4>Claude runs the old code and pins its answers</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 9"><img src="slides/part2/9.png" alt="Original workshop slide 9: Claude runs the old code and pins its answers" width="929" height="474" loading="lazy"></button><figcaption>Original slide 9. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's what Claude did with that prompt, one step at a time. Each green dot is one action. First, <code>Read</code>: Claude opened <code>pricing.py</code> and read all 36 lines. Second, <code>Bash</code>, which means it ran a command. It ran a small helper script called <code>probe.py</code> that fed sample tickets through the old code and printed the prices: basic 112.0, VIP 168.0, and so on. That's Claude asking the code <mark class="hl-cyan">"what do you answer today?"</mark></p><p>Third, <code>Write</code>: it saved those answers as a new test file, <code>tests/test_pricing.py</code>. Fourth, it ran the tests with <code>pytest</code>, a tool that runs Python tests, and got 43 passed in a fraction of a second.</p><p>Then it reports back in plain words: 41 new test cases, and it didn't touch <code>pricing.py</code>. It also flagged a quirk: the code charges 7.50 shipping on an empty mail order. Claude didn't fix it; it pinned it, because we asked for today's behaviour. The callout says it all: 41 cases in 23 seconds.</p></div></div>
+<pre><code>● Read(encore/pricing.py)
+  └ Read 36 lines
+● Bash(python3 probe.py)
+  └ basic 112.0
+    vip 168.0
+    lawn_early 89.6
+    …
+● Write(tests/test_pricing.py)
+  └ Wrote tests/test_pricing.py
+● Bash(python3 -m pytest -q)
+  └ 43 passed in 0.04s
+● I added tests/test_pricing.py with 41 cases. I didn't touch pricing.py.
+  - Quirk pinned: shipping is charged on an empty mail order (7.50).
+  Worked for 23s</code></pre>
+        <p>Callout: "Claude <b>runs the old code and pins its answers.</b> 41 new cases in 23 seconds, and it flags a quirk it found."</p>
+      </div>
+
+      <p>Notice what Claude did before writing a single test: it wrote a little <code>probe.py</code> that fed inputs to the old code and printed the answers (basic 112.0, VIP 168.0). Those printed numbers became the expected values. It also noticed something odd, a <span class="g" tabindex="0" data-tip="Strange behaviour the code has today that may or may not be intended.">quirk</span>: an empty mail order still gets charged 7.50 shipping. A lock-in test pins that too, because the goal is "same as today", not "correct". In practice, we now know exactly what to compare a rewrite against.</p>
+
+      <dl class="define"><span class="term">pytest</span>
+        <dt>What it is</dt><dd>The most common tool for running Python tests. <code>python3 -m pytest -q</code> runs every test quietly and prints a one-line score.</dd>
+        <dt>What it does</dt><dd>It finds test files such as <code>tests/test_pricing.py</code>, runs them and reports how many passed or failed.</dd>
+        <dt>Why it exists</dt><dd>So one short command can check everything. Like a single light switch that turns on every lamp in the house.</dd>
+      </dl>
+
+      <div class="show"><ol>
+        <li>Open a terminal in the Encore repo and start Claude Code: <code>claude</code>. Press <b>Shift+Tab</b> until the status line shows <b>auto mode on</b>.</li>
+        <li>Show the room <code>encore/pricing.py</code> for ten seconds. Point out the one-letter names.</li>
+        <li>Type the prompt exactly as on slide 8:
+<pre><code>i want to rewrite pricing.py but it has zero tests and i'm scared to touch it. write tests that lock in what it does today. don't change pricing.py</code></pre></li>
+        <li>While it runs, narrate each tool line: Read, then a probe script, then Write, then pytest.</li>
+        <li>When it finishes, open <code>tests/test_pricing.py</code> and find the quirk test (empty mail order, 7.50).</li>
+        <li>Run the tests yourself so the room sees it's real:
+<pre><code>python3 -m pytest -q</code></pre></li>
+      </ol></div>
+
+      <div class="try"><p>Pick one small file in your own project (or Encore's <code>encore/pricing.py</code>) and type: <code>write tests that lock in what &lt;file&gt; does today. don't change &lt;file&gt;</code>. Then read Claude's summary: did it flag any quirk? Would you call that quirk a bug?</p></div>
+
+      <div class="ask"><p>Claude pinned "an empty mail order is charged 7.50 shipping." That's probably a bug. Why did it lock it in anyway?</p><details><summary>Answer</summary><p>We asked for today's behaviour, quirks included. Lock-in tests protect a rewrite from changing anything by accident. Fixing the quirk is a separate, deliberate decision; slide 17 warns that "pinned tests also pin old bugs".</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>The slide shows "43 passed" but Claude says "41 cases". The slide doesn't explain the gap; the likeliest reason is two tests already in the repo. If someone spots it, say so honestly rather than guess with confidence. Your own run will give different numbers; that's normal.</p>
+        <p>Timing: Claude took 23 seconds on the slide. Live it may take longer. Have the slide 9 screenshot ready as a fallback.</p>
+        <p>The demos assume the Encore repo used in the workshop (<code>encore/pricing.py</code>, <code>tests/</code>, <code>data/past_orders.jsonl</code>, <code>PLAN.md</code>). Check these exist before the session.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S4 ===================== -->
+    <section class="seg" id="s4" data-min="9" data-title="Test the tests">
+      <div class="stub"><div class="num">4</div><h2>Test the tests: a perfect score hid nine holes</h2><div class="info"><b>9 min</b>slides 10–17</div></div>
+
+      <p>All 43 tests pass. But are they any good? A net with big holes still "catches" a fish if you only throw it big fish. To find out, we break the code on purpose and see whether the tests notice.</p>
+
+      <dl class="define"><span class="term">Mutation testing</span>
+        <dt>What it is</dt><dd>A way to grade your tests. You make many small deliberate bugs in a copy of the code, called <em>mutants</em>, and count how many the tests catch.</dd>
+        <dt>What it does</dt><dd>Each mutant changes one tiny thing, say <code>p * 1.5</code> becomes <code>p * 1.4</code>. If a test fails, the mutant is "caught". If every test still passes, the mutant "survived", and you've found a hole.</dd>
+        <dt>Why it exists</dt><dd>Passing tests only prove the code agrees with the tests. Mutation testing proves the tests would notice if the code went wrong. It's a fire drill: you light a small, safe fire to check the alarm works.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 10</span><h4>The prompt: are they any good?</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 10"><img src="slides/part2/10.png" alt="Original workshop slide 10: The prompt: are they any good?" width="929" height="474" loading="lazy"></button><figcaption>Original slide 10. Click to enlarge.</figcaption></figure><div class="explain"><p>The tests from the last slide all pass. But that's the moment to get suspicious, and this prompt shows how. Look at the colour-coded line at the bottom. The blue part asks the question you should always ask: "they all pass, but are they any good?"</p><p>The green part tells Claude how to find out. Make a copy of <code>pricing.py</code>, break it on purpose in 30 small ways, and count how many of those breaks the tests catch. Each broken copy is called a mutant, and this whole trick has a name: mutation testing. Picture a fire drill. You set off a fake alarm to see if everyone actually reacts. If the tests stay green while the code is broken, they weren't really checking anything.</p><p>The purple part is the limit: just give me the score for now. We want to measure first and fix later, so we can see how good the tests really are before Claude starts patching them.</p></div></div>
+        <pre><code>they all pass, but are they any good? make a copy of pricing.py, break it on purpose in 30 small ways, and tell me how many the tests catch. just give me the score for now</code></pre>
+        <table>
+          <tr><td>What's going on</td><td>they all pass, but are they any good?</td><td>The question to always ask.</td></tr>
+          <tr><td>How to do it</td><td>make a copy of pricing.py, break it on purpose in 30 small ways, and tell me how many the tests catch.</td><td>This is mutation testing.</td></tr>
+          <tr><td>The limit</td><td>just give me the score for now</td><td>Measure before fixing.</td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 11</span><h4>A perfect score, from the same mind</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 11"><img src="slides/part2/11.png" alt="Original workshop slide 11: A perfect score, from the same mind" width="929" height="474" loading="lazy"></button><figcaption>Original slide 11. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the answer, and at first glance it looks brilliant. Claude ran a script called <code>mutate.py</code>, which made the broken copies and ran the tests against each one. The result line says caught 32 out of 32. Every single mutant got caught. Claude also mentions it made 32 broken copies rather than the 30 we asked for.</p><p>But read Claude's caveat underneath. It says it hasn't tried harder mutants, like float-rounding edge cases, which are tiny errors in how decimal numbers round off. So it calls this a good sign, not proof.</p><p>The callout on the right names the real problem. The same mind wrote the tests and the bugs. Think of a student who writes their own exam and then marks it. Of course they score 100%. Claude invented bugs it already knew its tests would look for. So a perfect score here tells us less than it seems, and for Encore's prices we need something tougher.</p></div></div>
+<pre><code>● Bash(python3 mutate.py)
+  └ caught 32/32
+● The tests caught 32 of 32 mutants. I ended up with 32 mutations rather than the
+  30 you asked for.
+  - Caveat: I haven't tried harder mutants such as float-rounding edge cases, so
+  I'd treat this as a good sign, not proof.
+  Worked for 19s</code></pre>
+        <p>Callout: "A perfect score. But <b>the same mind wrote the tests and the bugs.</b> Even Claude says it's a good sign and not proof."</p>
+      </div>
+
+      <p>32 out of 32 looks perfect. The problem is who wrote the bugs. The same Claude that wrote the tests also invented the mutants, so it tended to invent bugs its own tests already covered. It's like setting your own exam: you'll ask the questions you know the answers to. So we bring in a <span class="g" tabindex="0" data-tip="A helper Claude with its own fresh memory. It hasn't seen your conversation or files unless you give them to it (from Part 1).">subagent</span> that has never seen the tests.</p>
+
+      <div class="slide"><span class="ref">Slide 12</span><h4>The prompt: fresh eyes</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 12"><img src="slides/part2/12.png" alt="Original workshop slide 12: The prompt: fresh eyes" width="929" height="474" loading="lazy"></button><figcaption>Original slide 12. Click to enlarge.</figcaption></figure><div class="explain"><p>So we push back, and this prompt is how. The blue part names the blind spot out loud: "that was too easy. You wrote the tests and the bugs." Being specific about what's wrong helps Claude see it too.</p><p>The green part is the fix. Get a subagent that hasn't seen the tests to write 30 sneakier bugs. A subagent is a second, separate copy of Claude that Claude can start for a side job. It gets its own fresh memory, so it has never seen the test file. That's the "fresh eyes" idea from Part 1. <mark class="hl-cyan">It's like asking a friend who hasn't read your essay to look for mistakes, rather than proofreading it yourself for the fifth time.</mark></p><p>The purple part keeps the same limit as before: just the score again. We still want to measure before we fix anything. Same question, but this time asked by someone with no inside knowledge.</p></div></div>
+        <pre><code>hmm, that was too easy. you wrote the tests and the bugs. get a subagent that hasn't seen the tests to write 30 sneakier bugs. just the score again</code></pre>
+        <table>
+          <tr><td>What's going on</td><td>hmm, that was too easy. you wrote the tests and the bugs.</td><td>Name the blind spot.</td></tr>
+          <tr><td>How to do it</td><td>get a subagent that hasn't seen the tests to write 30 sneakier bugs.</td><td>Fresh eyes, from part 1.</td></tr>
+          <tr><td>The limit</td><td>just the score again</td><td></td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 13</span><h4>An independent attacker finds the real holes</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 13"><img src="slides/part2/13.png" alt="Original workshop slide 13: An independent attacker finds the real holes" width="929" height="474" loading="lazy"></button><figcaption>Original slide 13. Click to enlarge.</figcaption></figure><div class="explain"><p>This is where the story turns. First, look at the line that starts with <code>Agent</code>. That's Claude handing the job to a subagent, a separate helper copy of Claude with its own fresh memory that has never seen our tests. It took 20 seconds and came back with 30 sneaky mutants, meaning 30 broken copies of the pricing code.</p><p>Then Claude ran a second script, <code>mutate2.py</code>, to throw those mutants at the tests. The result: caught 21 out of 30. Nine got through, and the red lines that say SURVIVED list them. One rounds odd prices the wrong way. One stops the FIVER discount from adding on top of others. One gives free shipping without counting the discount, and so on. Four more hide behind the "+4 lines".</p><p>The callout puts it plainly: each of those nine is a way a fan could get charged the wrong price, and our "perfect" tests would have waved it through. <mark class="hl-cyan">An outside attacker found what the inside one couldn't.</mark></p></div></div>
+<pre><code>● Agent(Write 30 sneaky mutants)
+  └ Done (2 tool uses · 31.3k tokens · 20s)
+● Bash(python3 mutate2.py)
+  └ caught 21/30
+    SURVIVED floor division halves odd prices
+    SURVIVED FIVER no longer stacks
+    SURVIVED free shipping ignores discount
+    SURVIVED tax base ignores discount
+    SURVIVED tax rounds nearest
+    … +4 lines
+  Worked for 41s</code></pre>
+        <p>Callout: "Nine bugs slip through. Each one would have charged a fan the wrong price."</p>
+      </div>
+
+      <p>Nine mutants survived. Each line names a bug the tests would have waved through. Here is our plain reading of the five we can see (the other four are hidden behind "+4 lines"):</p>
+      <table>
+        <tr><th>Survivor</th><th>What it probably means for a fan</th></tr>
+        <tr><td>floor division halves odd prices</td><td>A rounding-down division slipped in, so some prices come out wrong when the number is odd.</td></tr>
+        <tr><td>FIVER no longer stacks</td><td>The FIVER promo code stops combining with other discounts.</td></tr>
+        <tr><td>free shipping ignores discount</td><td>The free-shipping rule looks at the total before the discount instead of after.</td></tr>
+        <tr><td>tax base ignores discount</td><td>Tax gets charged on the full price, not the discounted price.</td></tr>
+        <tr><td>tax rounds nearest</td><td>Tax rounds a different way, shifting totals by a cent.</td></tr>
+      </table>
+
+      <div class="slide"><span class="ref">Slide 14</span><h4>The prompt: plug the holes</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 14"><img src="slides/part2/14.png" alt="Original workshop slide 14: The prompt: plug the holes" width="929" height="474" loading="lazy"></button><figcaption>Original slide 14. Click to enlarge.</figcaption></figure><div class="explain"><p>Now that we know where the holes are, the fix is a one-line prompt. Look at the bottom of the terminal. You can still see the nine red SURVIVED lines from the last run just above it.</p><p>The red part of the prompt is what we want: "add tests for the ones that slipped through." The callout calls this one test per hole. Each surviving mutant gets its own test written to catch exactly that kind of mistake. The green part is how to prove it worked: "and run it again." We don't take Claude's word that the holes are plugged. We ask it to rerun the same mutation check and show us the new score.</p><p><mark class="hl-cyan">Notice how casual this is. "There we go" is just us saying, "right, that's what I was looking for." You don't need special wording. You need a clear ask and a way to check the result.</mark></p></div></div>
+        <pre><code>there we go. add tests for the ones that slipped through and run it again</code></pre>
+        <table>
+          <tr><td>What I want</td><td>there we go. add tests for the ones that slipped through</td><td>One test per hole.</td></tr>
+          <tr><td>How to do it</td><td>and run it again</td><td>Prove it with the same check.</td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 15</span><h4>Now the net is strong enough to rewrite against</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 15"><img src="slides/part2/15.png" alt="Original workshop slide 15: Now the net is strong enough to rewrite against" width="929" height="474" loading="lazy"></button><figcaption>Original slide 15. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the result of plugging the holes. Step one is an <code>Update</code>: Claude edited the test file and added 9 new cases, one for each bug that slipped through. Step two is a single <code>Bash</code> command that runs three checks back to back. The normal tests now show 52 passed. The subagent's sneaky mutants now show caught 30 out of 30, up from 21. And Claude's original mutants still show 32 out of 32.</p><p>Now read Claude's note at the bottom, because it's honest in a useful way. It says it wrote these tests after seeing which mutants survived, so they're tuned to those nine. In other words, it studied the answers before the exam. A fresh batch from a new subagent would be a fairer test.</p><p>The callout says the net is now strong enough to rewrite against. For Encore, that means someone can finally clean up <code>pricing.py</code> knowing a mistake would turn at least one test red.</p></div></div>
+<pre><code>● Update(tests/test_pricing.py)
+  └ Added 9 cases
+● Bash(python3 -m pytest -q; python3 mutate2.py; python3 mutate.py)
+  └ 52 passed in 0.04s
+    caught 30/30
+    caught 32/32
+● I added 9 tests, one for each mutant that slipped through.
+  I wrote these tests after seeing which mutants survived, so they're tuned to
+  those 9. Another batch from a fresh subagent would be a fairer check.
+  Worked for 36s</code></pre>
+        <p>Callout: "From 21 to 30 out of 30. Claude suggests a new batch for a fairer check."</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 16</span><h4>The result: A perfect score <em>hid nine holes</em></h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 16"><img src="slides/part2/16.png" alt="Original workshop slide 16: The result: A perfect score hid nine holes" width="929" height="474" loading="lazy"></button><figcaption>Original slide 16. Click to enlarge.</figcaption></figure><div class="explain"><p>This chart sums up the whole tests demo in three bars. Read them left to right. The grey bar on the left is Claude grading its own homework: 32 out of 32, the tests caught every bug Claude made up itself. Looks perfect.</p><p>The red bar in the middle is shorter. That's the same tests facing bugs from a subagent that never saw them: only 21 out of 30. The difference between the grey bar and the red bar is the nine holes in the title. They were there all along; the perfect score just hid them.</p><p>The green bar on the right is after we added nine new tests: 30 out of 30. So the story is: a score that looked perfect, a fresh attacker that showed the truth, and then a fix. The lesson for Encore and for your own code is the same. <mark class="hl-cyan">If the same person writes the tests and also invents the bugs to try them on, a perfect score tells you very little, because they only think of the mistakes their tests already catch. To find out how good your tests really are, let someone who never saw them try to sneak bugs past them.</mark></p></div></div>
+        <div class="flow">
+          <div class="box">32 / 32<br><small>Claude's own bugs</small></div><span class="arrow">→</span>
+          <div class="box" style="border-color:#C0392B">21 / 30<br><small>Bugs from a subagent that never saw the tests</small></div><span class="arrow">→</span>
+          <div class="box">30 / 30<br><small>After nine new tests</small></div>
+        </div>
+        <p>Bar chart: grey bar 32/32, red bar 21/30, green bar 30/30.</p>
+      </div>
+
+      <p>Read Claude's last sentence on slide 15 carefully. The nine new tests were written <em>after</em> seeing the nine survivors, so they're tuned to exactly those bugs, a bit like studying only the questions you got wrong on a practice exam. A fresh batch of mutants from a new subagent would be the honest next check. In practice, the net is now good enough to rewrite against, and we know how to keep testing it.</p>
+
+      <div class="slide"><span class="ref">Slide 17</span><h4>Take it home: Before a long run, <em>test your tests</em></h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 17"><img src="slides/part2/17.png" alt="Original workshop slide 17: Take it home: Before a long run, test your tests" width="929" height="474" loading="lazy"></button><figcaption>Original slide 17. Click to enlarge.</figcaption></figure><div class="explain"><p>Every demo ends with a "take it home" slide like this one, with three columns. The green column says when to use the idea: when you're about to rewrite, migrate or refactor code you don't fully trust. Refactor just means reorganising code without changing what it does. That's exactly the Encore situation with <code>pricing.py</code>.</p><p>The red column is the honest limit. Pinned tests also pin old bugs. Remember the quirk where Encore charged shipping on an empty order? The tests now protect that quirk too, because they lock in today's behaviour, good and bad. And no score covers every possible mistake.</p><p>The blue column is homework you can do today. It's a prompt in the black box: pick one file that already has tests, have a subagent that hasn't seen them break a copy in 20 ways, and ask how many get caught. That's one prompt, a few minutes, and you'll know whether your own tests are as good as they look.</p></div></div>
+        <table>
+          <tr><th>Use it when</th><th>Know the limit</th><th>Try it in your repo now</th></tr>
+          <tr><td>You're about to rewrite, migrate or refactor code you don't fully trust.</td><td>Pinned tests also pin old bugs. And no score covers every mistake.</td><td><pre><code>pick one file with tests. have a subagent that hasn't seen them break a copy in 20 ways. how many get caught?</code></pre></td></tr>
+        </table>
+      </div>
+
+      <div class="show"><ol>
+        <li>In the same session as segment 3, type the slide 10 prompt:
+<pre><code>they all pass, but are they any good? make a copy of pricing.py, break it on purpose in 30 small ways, and tell me how many the tests catch. just give me the score for now</code></pre></li>
+        <li>Read the score aloud. Then read Claude's own caveat aloud.</li>
+        <li>Type the slide 12 prompt:
+<pre><code>hmm, that was too easy. you wrote the tests and the bugs. get a subagent that hasn't seen the tests to write 30 sneakier bugs. just the score again</code></pre></li>
+        <li>Point at the <code>Agent(...)</code> line: that's the subagent from Part 1. Read two SURVIVED lines and ask the room what each would cost a fan.</li>
+        <li>Type the slide 14 prompt:
+<pre><code>there we go. add tests for the ones that slipped through and run it again</code></pre></li>
+        <li>Finish on slide 16's three bars.</li>
+      </ol></div>
+
+      <div class="try"><p>Use slide 17's prompt on a file that already has tests: <code>pick one file with tests. have a subagent that hasn't seen them break a copy in 20 ways. how many get caught?</code> Write your score on a sticky note. Anyone under 15/20?</p></div>
+
+      <div class="ask"><p>Why did Claude's own mutants all get caught, while the subagent's mutants didn't?</p><details><summary>Answer</summary><p>The same mind wrote the tests and the bugs, so its bugs fell where its tests were already looking. The subagent had never seen the tests, so it attacked places nobody had covered. "The best checks come from something that didn't write the code."</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>The plain readings of the survivors in the table are our interpretation of the one-line labels; the slides don't explain them. Say "probably" when you walk through them.</p>
+        <p>Your live numbers will differ from 32/21/30. That's fine and even useful: ask the room what their score means.</p>
+        <p>Likely question: "Isn't there a tool for mutation testing?" Yes, dedicated tools exist for most languages. Here Claude writes a small script (<code>mutate.py</code>) on the spot. Don't name a specific tool unless you've used it.</p>
+        <p>Timing: this is the longest demo. If you're behind, skip running slide 14 live and show slides 15–16.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S5 ===================== -->
+    <section class="seg" id="s5" data-min="7" data-title="What a hook is">
+      <div class="stub"><div class="num">5</div><h2>A hook is your script, run at a fixed moment</h2><div class="info"><b>7 min</b>slide 18</div></div>
+
+      <p>Tests only help if Claude runs them. Usually it does. But on step 200 of a long run, after a <span class="g" tabindex="0" data-tip="When the conversation gets too long, Claude Code summarises older parts to make room. Details can get lost.">compaction</span> or a distracting error, will it still remember the rule you wrote in <code>CLAUDE.md</code> this morning? Maybe. "Maybe" is the problem.</p>
+
+      <dl class="define"><span class="term">Hook</span>
+        <dt>What it is</dt><dd>A script you write that Claude Code itself runs, automatically, at a fixed moment, such as just before Claude edits a file or just before it says "I'm done".</dd>
+        <dt>What it does</dt><dd>Claude Code hands the script a description of what's happening (as <span class="g" tabindex="0" data-tip="A plain-text format for structured data, like {&quot;tool_name&quot;: &quot;Edit&quot;}.">JSON</span>). The script checks it and answers with an <em>exit code</em>: 0 means "go ahead", 2 means "stop, and here's why".</dd>
+        <dt>Why it exists</dt><dd>Instructions in <code>CLAUDE.md</code> and skills are advice; Claude may forget or reinterpret them. A hook fires every time, whatever the prompt says. It's the difference between a sign saying "please close the gate" and a gate with a spring that shuts itself.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 18</span><h4>A hook is your script, run at a fixed moment</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 18"><img src="slides/part2/18.png" alt="Original workshop slide 18: A hook is your script, run at a fixed moment" width="929" height="474" loading="lazy"></button><figcaption>Original slide 18. Click to enlarge.</figcaption></figure><div class="explain"><p>This slide introduces the second tool, the hook. On the left, a hook is code that Claude Code runs by itself, tied to an event, like Claude making an edit or Claude getting ready to stop. Claude Code tells the hook what's about to happen, and the hook answers with a number called an exit code. Exit 0 means "fine, go ahead". Exit 2 means "blocked", plus a message telling Claude why.</p><p>The picture on the right shows two of these moments as race lanes. The top lane is <code>PreToolUse</code>, which fires before an action. The little green gate has lifted, it's exit 0, and a happy Claude has reached the edit flag. The bottom lane is <code>Stop</code>, which fires just before Claude finishes. A tall red barrier blocks the track, exit 2, with a tag saying "not yet: a check still fails", and the done flag sits out of reach.</p><p>Why bother? The green box says it: instructions in <code>CLAUDE.md</code> are only advice Claude might forget. A hook runs every time, on step 200 just like step 1.</p></div></div>
+        <table>
+          <tr><th>What it is</th><td>Code that Claude Code runs by itself · Tied to an event, like an edit or a stop</td></tr>
+          <tr><th>How it works</th><td>Gets the action as JSON · Exit 0 lets it through · Exit 2 blocks it and tells Claude why</td></tr>
+          <tr><th>Why it matters</th><td>CLAUDE.md and skills are only advice · Hooks fire whatever the prompt says · Same on step 200 as on step 1</td></tr>
+        </table>
+        <pre data-lang="text" data-label="Where hooks live"><code>.claude/settings.json → "hooks"</code></pre>
+        <p>Diagram, two lanes:</p>
+        <div class="flow"><div class="box">PreToolUse<br><small>before an action</small></div><span class="arrow">→</span><div class="box">exit 0</div><span class="arrow">→</span><div class="box">edit goes through</div></div>
+        <div class="flow"><div class="box">Stop<br><small>before Claude finishes</small></div><span class="arrow">→</span><div class="box" style="border-color:#C0392B">exit 2</div><span class="arrow">→</span><div class="box" style="border-color:#C0392B">"not yet: a check still fails"</div></div>
+      </div>
+
+      <dl class="define"><span class="term">Hook event</span>
+        <dt>What it is</dt><dd>The named moment a hook is tied to. The three to know today: <b>PreToolUse</b> (just before Claude uses a tool, such as editing a file or running a command), <b>PostToolUse</b> (just after a tool succeeds) and <b>Stop</b> (when Claude finishes responding and is about to hand control back to you).</dd>
+        <dt>What it does</dt><dd>It decides <em>when</em> your script runs. PreToolUse can block an action before it happens; Stop can refuse to let Claude finish.</dd>
+        <dt>Why it exists</dt><dd><mark class="hl-cyan">Different rules belong at different moments, like the checks at an airport: security before you board (PreToolUse), customs after you land (PostToolUse), and the gate agent who won't close the door until the passenger count is right (Stop).</mark></dd>
+      </dl>
+
+      <dl class="define"><span class="term">Exit code</span>
+        <dt>What it is</dt><dd>A number every program returns when it finishes. By convention 0 means "all fine"; anything else signals a problem.</dd>
+        <dt>What it does</dt><dd>For hooks: <b>0</b> lets the action through; <b>2</b> blocks it, and whatever the script printed to its error output goes to Claude as the reason. Other non-zero codes count as a hook error that doesn't block (on most events).</dd>
+        <dt>Why it exists</dt><dd>It's the simplest possible yes/no signal between programs, like a thumbs up or a raised hand.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">settings.json</span>
+        <dt>What it is</dt><dd>Claude Code's settings file. <code>.claude/settings.json</code> inside a project applies to that project and can be committed so the whole team shares it. <code>~/.claude/settings.json</code> applies to all your projects. <code>.claude/settings.local.json</code> is project-only and kept out of git.</dd>
+        <dt>What it does</dt><dd>Its <code>"hooks"</code> section lists which script runs on which event.</dd>
+        <dt>Why it exists</dt><dd>So rules live in a file, not in someone's memory. It's the house rules pinned to the fridge rather than told to the babysitter once.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">Matcher</span>
+        <dt>What it is</dt><dd>A filter on a hook entry saying which tools it applies to, for example <code>"Edit|Write"</code> means "only when Claude edits or writes a file".</dd>
+        <dt>What it does</dt><dd>It stops a hook from running on every single tool call. Leaving it out (or <code>"*"</code>) means "all".</dd>
+        <dt>Why it exists</dt><dd>A smoke alarm belongs in the kitchen, not the shower. Note: the Stop event has no matcher; it fires every time.</dd>
+      </dl>
+
+      <p>Put those pieces together and you get the key idea of this segment. <mark class="hl-cyan">Advice is <em>probabilistic</em>: Claude will probably follow your <code>CLAUDE.md</code>, most of the time. A hook is <em>deterministic</em>: the same script runs the same way at the same moment, on step 200 as on step 1.</mark> In practice, anything that must never happen to Encore, such as an old order changing price, belongs in a hook rather than in a polite sentence.</p>
+
+      <dl class="define"><span class="term">Deterministic vs. probabilistic</span>
+        <dt>What it is</dt><dd>Deterministic: the same input always gives the same result. Probabilistic: the result is likely but not guaranteed.</dd>
+        <dt>What it does</dt><dd>A hook script is deterministic. Claude following an instruction is probabilistic.</dd>
+        <dt>Why it exists</dt><dd>The distinction tells you where to put a rule. A vending machine is deterministic: press B4, get crisps. Asking a friend to grab crisps is probabilistic: usually crisps, occasionally a chocolate bar.</dd>
+      </dl>
+
+      <div class="docs">
+        <p>The official guide puts it this way: hooks "<mark class="hl-cyan">give you deterministic control: certain actions always happen rather than relying on the LLM to choose to run them</mark>." The full config nests three levels: event → matcher group → handler. The guide's own example runs Prettier after every edit:</p>
+<pre><code>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path') &amp;&amp; npx prettier --write --ignore-unknown \"$f\""
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+        <p>Type <code>/hooks</code> in Claude Code to open a read-only list of the hooks configured for your session and where each one comes from. Sources: <a href="https://code.claude.com/docs/en/hooks-guide">hooks guide</a>, <a href="https://code.claude.com/docs/en/hooks">hooks reference</a>.</p>
+      </div>
+
+      <div class="say"><p>"Everything we've written into CLAUDE.md so far is a polite request. A hook is a locked door. It's a script, it runs at a moment you pick, and it answers with a number: zero for 'go on', two for 'stop, here's why'. Two moments matter most for long runs: just before Claude acts, and just before Claude says it's done. Next, we'll put a hook on that second moment to protect what fans already paid."</p></div>
+
+      <div class="ask"><p>You want "never edit files in <code>data/</code>" to hold during a four-hour run. CLAUDE.md line or hook? Which event?</p><details><summary>Answer</summary><p>A hook, because it must hold every time. Use <b>PreToolUse</b> with a matcher like <code>Edit|Write</code>, so the script can see the file path and exit 2 before the edit happens.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Don't list all hook events; the docs list well over twenty. Three is plenty for beginners.</p>
+        <p>Likely question: "Can a hook use a model instead of a script?" Yes; the docs describe prompt-based and agent-based hooks. <code>/goal</code> in segment 7 is built on exactly that. Keep it brief here.</p>
+        <p>Pitfall: people write hooks that print to normal output and exit 2. For exit 2, Claude reads the <em>error</em> output (stderr) as the reason.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S6 ===================== -->
+    <section class="seg" id="s6" data-min="8" data-title="Demo: protect old orders">
+      <div class="stub"><div class="num">6</div><h2>Demo: old orders keep their price</h2><div class="info"><b>8 min</b>slides 19–25</div></div>
+
+      <p>In June a fan paid $224.81 for an Encore order. Mail shipping is now going up by $1. New orders should pay the new rate. But if the code simply swaps 7.50 for 8.50, then asking the pricing code "what did order 10005 cost?" gives $225.81, and every receipt, refund and report built on that number is now wrong. That's a rule that must hold every time, so it's a job for a hook.</p>
+
+      <div class="slide"><span class="ref">Slide 19</span><h4>Objective: Raise prices without changing what fans already paid</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 19"><img src="slides/part2/19.png" alt="Original workshop slide 19: Objective: Raise prices without changing what fans already paid" width="929" height="474" loading="lazy"></button><figcaption>Original slide 19. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the briefing for the hooks demo, and it's a very ordinary business change. On the left: shipping is going up by one dollar. New orders should pay the new price, but orders fans already bought should stay exactly as they were.</p><p>The two boxes on the right show what can go wrong. The top box is a real order: a fan paid $224.81 back in June. The box underneath shows that same order after the shipping change, if the code simply recalculates it: $225.81, highlighted in red and marked "wrong". That's one extra dollar on a ticket someone already paid for. Multiply that across every past order and you've got refunds, angry emails and a confused finance team.</p><p>So the plan has two steps. First we add a hook, the small script Claude Code runs automatically at a set moment, whose only job is to protect old orders. Then we make the shipping change and watch whether the hook steps in.</p></div></div>
+        <p><b>What's going on:</b> Shipping is going up by $1 · New orders should pay the new price · Old orders should stay the same.<br><b>What we'll do:</b> Add a hook that protects old orders · Raise shipping and watch the hook step in.</p>
+        <div class="compare"><div class="good"><b>A fan paid this in June</b><br>$224.81</div><div class="bad"><b>The same order after shipping goes up</b><br>$225.81 — wrong</div></div>
+      </div>
+
+      <dl class="define"><span class="term">JSONL (data/past_orders.jsonl)</span>
+        <dt>What it is</dt><dd>"JSON Lines": a text file with one JSON record per line. Here, one line per order Encore has already sold, with what the fan was charged.</dd>
+        <dt>What it does</dt><dd>It's the ledger the hook replays: for every old order, recompute the price and compare.</dd>
+        <dt>Why it exists</dt><dd>It's easy to read one line at a time, like a receipt roll.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 20</span><h4>The prompt: describe the rule, not the mechanism</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 20"><img src="slides/part2/20.png" alt="Original workshop slide 20: The prompt: describe the rule, not the mechanism" width="929" height="474" loading="lazy"></button><figcaption>Original slide 20. Click to enlarge.</figcaption></figure><div class="explain"><p>We're back in a fresh Claude Code terminal, and this prompt sets up the hook. Read it by colour. The blue part is the rule, in plain words: orders we already sold should never change price. No code, no jargon, just the business rule.</p><p>The red part is the behaviour we want: “add a hook that won't let you finish if one does.” Here “you” means Claude, and “one” means one of those old orders. So in plain words: if any order a fan already paid for would now cost a different amount, the hook stops Claude from finishing its work and saying it's done. Notice what we didn't say. We didn't say which kind of hook, or when it should run. Claude Code can run hooks at different moments, like before an edit or just before Claude stops, and we leave that choice to Claude. The callout says it: Claude picks the hook type.</p><p>The green part tells Claude where to look: the past orders live in a file called <code>data/past_orders.jsonl</code>, which holds one saved order per line. That's all the hook needs. It can recalculate each old order and compare it to what the fan actually paid.</p></div></div>
+        <pre><code>orders we already sold should never change price. add a hook that won't let you finish if one does. they're in data/past_orders.jsonl</code></pre>
+        <table>
+          <tr><td>What's going on</td><td>orders we already sold should never change price.</td><td>The rule, in plain words.</td></tr>
+          <tr><td>What I want</td><td>add a hook that won't let you finish if one does.</td><td>The behavior. Claude picks the hook type.</td></tr>
+          <tr><td>How to do it</td><td>they're in data/past_orders.jsonl</td><td>Where to look.</td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 21</span><h4>Claude picked the right moment</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 21"><img src="slides/part2/21.png" alt="Original workshop slide 21: Claude picked the right moment" width="929" height="474" loading="lazy"></button><figcaption>Original slide 21. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's what Claude built. First <code>Write</code>: it created a 25-line script at <code>.claude/hooks/check_past_orders.py</code>. That's the checker. Second <code>Write</code>: it added the hook to <code>.claude/settings.json</code>, the settings file Claude Code reads. The green lines show the key part: under <code>"Stop"</code>, run that Python script.</p><p><code>Stop</code> is the moment just before Claude says "I'm done". So every time Claude tries to finish, Claude Code runs the checker first. That's the right moment: Claude can make whatever edits it likes along the way, but it can't hand back broken prices.</p><p>Then look at what Claude says. It didn't just claim the hook works; it tested it. The hook passes on the current code. Then Claude temporarily raised the VIP price, and the hook blocked it with 193 mismatches. Then it undid that change. In other words, it set off the alarm on purpose to prove it rings, the same idea as the mutation testing earlier.</p></div></div>
+<pre><code>● Write(.claude/hooks/check_past_orders.py)
+  └ Wrote 25 lines
+● Write(.claude/settings.json)
+  └ Wrote 11 lines
+    + "Stop": [{
+    +   "command": "python3 .claude/hooks/check_past_orders.py"
+● The hook is in and working.
+  - Tested: it passes on the current code. When I temporarily bumped the VIP
+  multiplier, it blocked with 193 mismatches. I then reverted that change.
+  Worked for 16s</code></pre>
+        <p>Callout: "We only described the behavior. <b>Claude picked the right moment</b> to run the check. It chose <code>Stop</code>, which runs every time Claude is about to finish."</p>
+      </div>
+
+      <p>Two things deserve a pause. First, we never said "Stop hook"; we said "won't let you finish", and Claude mapped that to the Stop event. Second, Claude tested its own hook both ways: it passed on today's code, and when Claude deliberately broke the VIP multiplier it blocked with 193 mismatches. That's the "test the tests" habit again, applied to a hook.</p>
+
+      <div class="docs">
+        <p>The slide shows only two of the 11 lines in <code>settings.json</code>. In the documented format, the full Stop entry nests the command inside a <code>hooks</code> list with <code>"type": "command"</code>. The Stop event has no matcher, so it fires on every stop:</p>
+<pre><code>{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/check_past_orders.py"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+        <p>For Stop, exit code 2 "prevents Claude from stopping, continues the conversation", and Claude receives the error output as the reason to keep working. Source: <a href="https://code.claude.com/docs/en/hooks">hooks reference</a>.</p>
+      </div>
+
+      <p>What might the 25-line script look like? The slides don't show it, so here's an illustrative sketch of the same idea. The field names <code>order</code> and <code>charged</code>, and how <code>price()</code> is called, are guesses; adapt them to Encore's real files.</p>
+<pre><code># .claude/hooks/check_past_orders.py  (illustrative sketch, not the slide's file)
+import json, sys
+sys.path.insert(0, ".")
+from encore.pricing import price
+
+bad = []
+with open("data/past_orders.jsonl") as f:
+    for line in f:
+        o = json.loads(line)
+        now = round(price(o["order"]), 2)
+        if now != o["charged"]:
+            bad.append(f'order {o["id"]}: charged {o["charged"]}, price() now gives {now}')
+
+if bad:
+    print(f"Past orders changed price ({len(bad)}). Sold orders must never change:", file=sys.stderr)
+    print("\n".join(bad[:10]), file=sys.stderr)
+    sys.exit(2)   # block: Claude may not finish yet
+sys.exit(0)       # all old orders match: let Claude finish</code></pre>
+
+      <div class="slide"><span class="ref">Slide 22</span><h4>A new session, a tiny normal request</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 22"><img src="slides/part2/22.png" alt="Original workshop slide 22: A new session, a tiny normal request" width="929" height="474" loading="lazy"></button><figcaption>Original slide 22. Click to enlarge.</figcaption></figure><div class="explain"><p>Now we close that session and open a brand new one. The top of the terminal is empty, so this Claude has no memory of setting up the hook. That's deliberate. We want to see what happens on an ordinary day, when nobody's thinking about the rule.</p><p>The prompt is tiny. The blue part is context: shipping got more expensive. The red part is the request: make mail delivery 8.50. That's it. We don't mention past orders, we don't mention the hook, we don't warn Claude about anything.</p><p>This is the situation hooks are built for. Months from now, someone on the Encore team asks for a quick price tweak and forgets the rule about old orders. A note in a file might get missed. So the question for the next slide is: will the hook catch the problem on its own?</p></div></div>
+        <pre><code>shipping got more expensive. make mail delivery 8.50</code></pre>
+        <table>
+          <tr><td>What's going on</td><td>shipping got more expensive.</td><td>A new session. No mention of the rule.</td></tr>
+          <tr><td>What I want</td><td>make mail delivery 8.50</td><td>A tiny, normal request.</td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 23</span><h4>The tests pass. The hook stops it.</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 23"><img src="slides/part2/23.png" alt="Original workshop slide 23: The tests pass. The hook stops it." width="929" height="474" loading="lazy"></button><figcaption>Original slide 23. Click to enlarge.</figcaption></figure><div class="explain"><p>Watch this one closely. First, Claude makes the change. The <code>Update</code> on <code>pricing.py</code> shows a red line, <code>else 7.5</code>, swapped for a green line, <code>else 8.5</code>. Then it updates the tests so five expected prices match the new rate. Then it reports: mail delivery now costs 8.50, all 52 tests pass. By every normal measure, the job looks done.</p><p>But then there's the red block: Ran 1 stop hook. As Claude tried to finish, Claude Code ran our checker, and the checker said no. Past orders changed price, 335 of them. It even lists examples. Order 10005: the fan was charged 224.81, and the code now gives 225.81. That's exactly the June order from the briefing slide.</p><p>Here's why this matters. The tests passed, because Claude updated the tests along with the code. Only the hook, which checks real past orders, saw that the extra dollar had also landed on 335 tickets people had already paid for.</p></div></div>
+<pre><code>● Update(encore/pricing.py)
+  └ Updated encore/pricing.py
+    - else 7.5
+    + else 8.5
+● Update(tests/test_pricing.py)
+  └ Updated 5 expected prices
+● Mail delivery now costs 8.50 instead of 7.50. All 52 tests pass.
+● Ran 1 stop hook
+  └ Past orders changed price (335). Sold orders must never change:
+    order 10005: charged 224.81, price() now gives 225.81
+    order 10016: charged 159.17, price() now gives 160.17
+    … +8 lines</code></pre>
+        <p>Callout: "Claude makes the change, the tests pass, and it tries to finish. <b>The hook stops it.</b> The extra dollar also landed on 335 old orders."</p>
+      </div>
+
+      <p><mark class="hl-cyan">Look at what happened before the hook fired. Claude changed the price and then <em>updated five expected prices in the tests</em> to match, so all 52 tests passed. That's reasonable for a price change, and it's exactly why tests alone weren't enough here: the tests moved with the code. The hook checks against something that doesn't move, the record of what fans actually paid.</mark></p>
+
+      <div class="slide"><span class="ref">Slide 24</span><h4>Claude reads the hook's message and fixes the problem</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 24"><img src="slides/part2/24.png" alt="Original workshop slide 24: Claude reads the hook&#x27;s message and fixes the problem" width="929" height="474" loading="lazy"></button><figcaption>Original slide 24. Click to enlarge.</figcaption></figure><div class="explain"><p>So what does Claude do when the hook blocks it? It reads the hook's message. Look at the line in the middle: "The hook is right: repricing old orders with the new rate shifts their totals." Claude doesn't argue or try to get around the hook. It treats the message as a bug report.</p><p>Then it makes a smarter change. The green lines add a cutover date, <code>MAIL_RATE_SINCE = "2026-12-08"</code>, and a rule: if the order is from before that date, charge 7.5, otherwise charge 8.5. A cutover date is simply the day the new price kicks in. Now the 335 past orders keep their original totals.</p><p>Notice the last bit, too. We never gave a date, so Claude used today's and told us so, asking us to change it if needed. It made a sensible choice and was open about it. The callout sums up the result for Encore: new orders pay 8.50, old orders keep 7.50.</p></div></div>
+<pre><code>● The hook is right: repricing old orders with the new rate shifts their totals.
+● Update(encore/pricing.py)
+  └ Updated encore/pricing.py
+    + MAIL_RATE_SINCE = "2026-12-08"
+    + rate = 7.5 if date &lt; MAIL_RATE_SINCE else 8.5
+● Mail delivery is now 8.50, and the 335 past orders the hook flagged keep their
+  original totals.
+  - Cutover date: I used today, 2026-12-08, because you didn't give one. Tell me
+  if it should be another day.
+  Worked for 36s</code></pre>
+        <p>Callout: "New orders pay 8.50. Old orders keep 7.50."</p>
+      </div>
+
+      <dl class="define"><span class="term">Cutover date</span>
+        <dt>What it is</dt><dd>The day a new rule starts applying. Orders before it use the old rate; orders on or after it use the new one.</dd>
+        <dt>What it does</dt><dd>Claude's fix, <code>rate = 7.5 if date &lt; MAIL_RATE_SINCE else 8.5</code>, prices each order by its own date.</dd>
+        <dt>Why it exists</dt><dd>Prices change; history shouldn't. It's why a shop's old receipts still show last year's price.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 25</span><h4>Take it home: Use a hook <em>when a rule must run every time</em></h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 25"><img src="slides/part2/25.png" alt="Original workshop slide 25: Take it home: Use a hook when a rule must run every time" width="929" height="474" loading="lazy"></button><figcaption>Original slide 25. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the take-home slide for hooks, laid out the same way as before. The green column says when a hook is the right tool: when the rule is clear enough for a script to check. "Sold orders must never change price" is like that. A script can compare old totals and give a clear yes or no. "Write nice code" isn't, so it doesn't belong in a hook.</p><p>The red column is the honest limit. A hook only catches what its script checks, nothing more. It's a guardrail, not a whole safety system. So keep your other protections too: permissions, which are the settings that control what Claude is allowed to do, and CI, short for continuous integration, the automatic checks that run on your code before it gets merged.</p><p>The blue column gives you one prompt to try today. The slide says it briefly: "add a hook that won't let you finish until the tests pass." Here it is in plainer words: "add a hook that runs all the tests each time you say you're done, and doesn't let you stop until every test passes." In other words, Claude can't call the job finished while any test is failing. It has to fix the problem first. That's the same move as our Encore demo, just with your own tests as the rule.</p></div></div>
+        <table>
+          <tr><th>Use it when</th><th>Know the limit</th><th>Try it in your repo now</th></tr>
+          <tr><td>The rule is clear enough for a script to check.</td><td>It only catches what the script checks. It's a guardrail, so keep permissions and CI too.</td><td><pre><code>add a hook that runs all the tests each time you say you're done, and doesn't let you stop until every test passes</code></pre></td></tr>
+        </table>
+      </div>
+
+      <dl class="define"><span class="term">Guardrail, permissions and CI</span>
+        <dt>What it is</dt><dd>A guardrail is a safety barrier that catches some mistakes, not all. <b>Permissions</b> are Claude Code's rules about which tools and commands it may use without asking. <b>CI</b> (continuous integration) is a server that re-runs your tests on every change pushed to the shared repo.</dd>
+        <dt>What it does</dt><dd>Each catches different failures: the hook catches what its script checks, permissions stop risky actions, CI checks again on a machine nobody's laptop can skip.</dd>
+        <dt>Why it exists</dt><dd>Layers. A seatbelt doesn't replace brakes.</dd>
+      </dl>
+
+      <div class="show"><ol>
+        <li>Start a fresh session in the Encore repo (<code>claude</code>, auto mode on). Type:
+<pre><code>orders we already sold should never change price. add a hook that won't let you finish if one does. they're in data/past_orders.jsonl</code></pre></li>
+        <li>When it finishes, open <code>.claude/settings.json</code> and <code>.claude/hooks/check_past_orders.py</code> on screen. Point at the event name <code>Stop</code>. Type <code>/hooks</code> to show it registered.</li>
+        <li>Exit and start a <b>new</b> session, so nothing in the conversation mentions the rule. Type:
+<pre><code>shipping got more expensive. make mail delivery 8.50</code></pre></li>
+        <li>Pause on "All 52 tests pass." Ask the room: "Done?" Then let the "Ran 1 stop hook" block appear.</li>
+        <li>Let Claude fix it. Read the cutover-date line aloud: Claude made an assumption and said so.</li>
+      </ol></div>
+
+      <div class="try"><p>In your own repo, type slide 25's prompt: <code>add a hook that runs all the tests each time you say you're done, and doesn't let you stop until every test passes</code>. Open <code>.claude/settings.json</code> and find which event Claude chose. Then break a test on purpose and ask Claude to "wrap up": does the hook stop it?</p></div>
+
+      <div class="ask"><p>All 52 tests passed after the shipping change. Why didn't the tests catch the problem with old orders?</p><details><summary>Answer</summary><p>Claude updated five expected prices in the tests to match the new rate, so the tests moved with the code. The hook compares against recorded past charges, which don't move. Checks work best when they come "from something that didn't write the code".</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>The new session in step 3 is the whole point: the rule lives in settings, not in the chat. Don't skip the restart.</p>
+        <p>Pitfall from the docs: a Stop hook that blocks forever. Claude Code overrides a Stop hook after it blocks eight times in a row with no tool call in between. The hook input includes <code>stop_hook_active</code> (true when Claude is already continuing because of a stop hook) so scripts can avoid looping. Source: <a href="https://code.claude.com/docs/en/hooks-guide">hooks guide, "Stop hook hits the block cap"</a>.</p>
+        <p>Project hooks run only in a folder you've trusted. If the hook seems silent, check <code>/hooks</code>.</p>
+        <p>The cutover date on the slide is 2026-12-08, the day the demo was recorded. Your run will pick your own date.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S7 ===================== -->
+    <section class="seg" id="s7" data-min="5" data-title="What /goal is">
+      <div class="stub"><div class="num">7</div><h2>/goal keeps Claude working until the finish line</h2><div class="info"><b>5 min</b>slide 26</div></div>
+
+      <p>We now have a net (tests) and a locked gate (the hook). The last annoyance is us. Ask Claude to build five things and it often builds one, reports back politely, and waits. We type "continue". It builds another. We type "continue" again. That's not a long run; it's a lot of short ones with a human as the motor.</p>
+
+      <dl class="define"><span class="term">/goal</span>
+        <dt>What it is</dt><dd>A command that sets a finish line for the current session: <code>/goal</code> followed by a sentence describing what "done" looks like.</dd>
+        <dt>What it does</dt><dd>After each turn, a second, small model reads the conversation and judges: met or not yet? If not yet, Claude starts another turn on its own. If met, the goal clears and Claude stops.</dd>
+        <dt>Why it exists</dt><dd>So you stop typing "continue", and so the worker doesn't grade its own homework. It's like a referee who checks the scoreboard after every play and says "keep going" until the target is reached.</dd>
+      </dl>
+
+      <dl class="define"><span class="term">Turn</span>
+        <dt>What it is</dt><dd>One round of Claude working: it takes your message, does some tool calls, writes a reply and stops.</dd>
+        <dt>What it does</dt><dd>It's the unit <code>/goal</code> counts and checks after.</dd>
+        <dt>Why it exists</dt><dd>It's the natural pause point, like the end of a lap in a race.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 26</span><h4><code>/goal</code> keeps Claude working until the finish line</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 26"><img src="slides/part2/26.png" alt="Original workshop slide 26: /goal keeps Claude working until the finish line" width="929" height="474" loading="lazy"></button><figcaption>Original slide 26. Click to enlarge.</figcaption></figure><div class="explain"><p>Now the third tool, <code>/goal</code>. On the left, the slide says a goal is a finish line you set, and it lasts for the current session. Here's how it works. Claude does a turn of work, meaning one stretch of activity before it stops and hands back to you. Then a second model, a separate AI checker, looks at whether the finish line has been reached. If not, Claude starts another turn by itself. If yes, the goal clears and Claude stops.</p><p>The picture on the right shows that loop. In the dashed circle, Claude is busy in one turn of work. Above it, a second Claude in a purple cap is the checker, holding up a green tag that says "met". Next to them is a file called <code>PLAN.md</code>, a to-do list, with every row ticked, and confetti flying because the job's done.</p><p>The green box says why it matters. You stop typing "continue", and the worker doesn't grade its own work.</p></div></div>
+        <table>
+          <tr><th>What it is</th><td>A finish line you set · Lasts for this session</td></tr>
+          <tr><th>How it works</th><td>A second model checks each turn · Not met: Claude starts another turn · Met: the goal clears</td></tr>
+          <tr><th>Why it matters</th><td>You stop typing "continue" · The worker doesn't grade itself · Runs unattended with auto mode</td></tr>
+        </table>
+        <pre><code>/goal &lt;end state&gt; + &lt;proof&gt; + &lt;cap&gt;</code></pre>
+        <div class="flow"><div class="box">work<br><small>one turn</small></div><span class="arrow">→</span><div class="box">a second model checks</div><span class="arrow">→</span><div class="box">not met: another turn ↺</div><span class="arrow">/</span><div class="box">met: PLAN.md all checked ✓</div></div>
+      </div>
+
+      <p>The recipe in the slide's footer has three parts. The <b>end state</b> is what the finished world looks like ("every box in PLAN.md is checked"). The <b>proof</b> is how we'll know ("the tests pass"). The <b>cap</b> is a limit so it can't run forever ("or stop after 20 turns"). In practice, a goal missing any of the three either never ends or ends on Claude's word alone.</p>
+
+      <dl class="define"><span class="term">Auto mode</span>
+        <dt>What it is</dt><dd>A permission mode where Claude Code approves tool calls for you within a turn, instead of asking "may I run this?" each time. The status line shows "auto mode on (shift+tab to cycle)".</dd>
+        <dt>What it does</dt><dd>It removes the per-tool prompts; <code>/goal</code> removes the per-turn prompts. Together they let a run go unattended.</dd>
+        <dt>Why it exists</dt><dd>A long run that stops every minute to ask permission isn't unattended. Like giving a house-sitter the key instead of having them ring you at every door.</dd>
+      </dl>
+
+      <div class="docs">
+        <p>From the official <code>/goal</code> page: "<code>/goal</code> is a wrapper around a session-scoped prompt-based Stop hook." The evaluator is your configured small fast model and returns one of three verdicts: <b>not yet met</b>, <b>met</b> or <b>impossible</b>. Useful commands: <code>/goal</code> with no argument shows status (condition, time running, turns evaluated, tokens spent, latest reason); <code>/goal clear</code> removes it early. One goal can be active per session, the condition can be up to 4,000 characters, and evaluation tokens are billed on top of normal usage. Setting a goal doesn't change your permission mode; the docs recommend auto mode for unattended runs. Source: <a href="https://code.claude.com/docs/en/goal">code.claude.com/docs/en/goal</a></p>
+<pre><code>/goal
+/goal clear</code></pre>
+      </div>
+
+      <div class="say"><p>"Remember the Stop hook that refused to let Claude finish while old orders were wrong? /goal is the same trick with a model instead of a script. Every time Claude stops, a second model reads the conversation and asks 'is the finish line met?' If not, Claude goes again. You write the finish line in one sentence: what done looks like, how to prove it, and when to give up."</p></div>
+
+      <div class="ask"><p>Which part of this goal is missing: <code>/goal build all the discounts in PLAN.md, or stop after 20 turns</code>?</p><details><summary>Answer</summary><p>The proof. Nothing says how we'd know it's done, so the checker has only Claude's word. Add "done when every box is checked and the tests pass".</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>Connect back to segment 5: the docs describe <code>/goal</code> as a built-in, session-scoped version of a Stop hook. A Stop hook in settings applies to every session; a goal lasts for this session only.</p>
+        <p>Version: <code>/goal</code> is a recent command. If a participant's Claude Code doesn't recognise it, ask them to update.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S8 ===================== -->
+    <section class="seg" id="s8" data-min="8" data-title="Demo: five items, one prompt">
+      <div class="stub"><div class="num">8</div><h2>Demo: one prompt, five discounts built</h2><div class="info"><b>8 min</b>slides 27–33</div></div>
+
+      <p>Encore's marketing team wants four new discounts and a README update. That's a to-do list, and Claude is good at to-do lists; it just keeps stopping after each item. So we write the list into a file and hand Claude the whole thing with a goal.</p>
+
+      <div class="slide"><span class="ref">Slide 27</span><h4>Objective: Let Claude finish a whole to-do list on its own</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 27"><img src="slides/part2/27.png" alt="Original workshop slide 27: Objective: Let Claude finish a whole to-do list on its own" width="929" height="474" loading="lazy"></button><figcaption>Original slide 27. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the briefing for the last demo. On the right is the to-do list, a plain text file called <code>PLAN.md</code> with five empty boxes. Four are new discounts for Encore: students get 20% off, a BIRTHDAY code takes $10 off, a BRINGAFRIEND code gives one free ticket, and a FREESHIP code gives free shipping. The fifth is to add them all to the README, the file that explains the project to anyone opening it.</p><p>On the left, the slide states the problem. There are five things to build, and normally Claude would finish one, report back and wait. You'd sit there typing "continue" five times.</p><p>So the plan is to hand Claude the whole list with <code>/goal</code>, say clearly what "done" means, and walk away. If the earlier demos built the safety net, this is where we actually trust Claude to work on its own.</p></div></div>
+        <p><b>What's going on:</b> We have five things to build · We don't want to keep typing "continue".<br><b>What we'll do:</b> Give Claude the list with /goal · Say what "done" means and walk away.</p>
+<pre data-lang="markdown" data-label="PLAN.md"><code># New discounts
+[ ] Students get 20% off
+[ ] BIRTHDAY takes $10 off
+[ ] BRINGAFRIEND: one free ticket
+[ ] FREESHIP: free shipping
+[ ] Add them to the README</code></pre>
+      </div>
+
+      <dl class="define"><span class="term">PLAN.md</span>
+        <dt>What it is</dt><dd>A plain checklist file kept in the repo, with a box per task.</dd>
+        <dt>What it does</dt><dd>Claude ticks boxes as it goes, and the goal checker can see at a glance what's left.</dd>
+        <dt>Why it exists</dt><dd>Claude's memory of a long conversation can get squeezed (see <em>context window</em> in segment 9); a file can't. It's the shopping list on the fridge rather than in your head.</dd>
+      </dl>
+
+      <div class="slide"><span class="ref">Slide 28</span><h4>The prompt: what, how, finish line, limit</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 28"><img src="slides/part2/28.png" alt="Original workshop slide 28: The prompt: what, how, finish line, limit" width="929" height="474" loading="lazy"></button><figcaption>Original slide 28. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the <code>/goal</code> prompt, and it's colour-coded into four parts this time. The red part says what we want: <code>/goal</code> build everything in <code>PLAN.md</code>. Starting a prompt with <code>/goal</code> tells Claude Code to keep checking this until it's true.</p><p>The green part says how: do one item at a time and check in after each one. Small steps are easier to follow and easier to undo if one goes wrong. The orange part is the finish line, and it's the most important bit: done when every box is checked and the tests pass. That's something the checker can actually verify, not a feeling.</p><p>The purple part is the limit: or stop after 20 turns. A turn is one round of Claude working before it pauses. The cap means that if something goes wrong and Claude can never reach the finish line, it won't keep going forever. Always add one.</p></div></div>
+        <pre><code>/goal build everything in PLAN.md. do one item at a time and check in after each one. done when every box is checked and the tests pass, or stop after 20 turns</code></pre>
+        <table>
+          <tr><td>What I want</td><td>/goal build everything in PLAN.md.</td><td>Our to-do list.</td></tr>
+          <tr><td>How to do it</td><td>do one item at a time and check in after each one.</td><td>Small steps we can follow.</td></tr>
+          <tr><td>The finish line</td><td>done when every box is checked and the tests pass,</td><td>What "done" means.</td></tr>
+          <tr><td>The limit</td><td>or stop after 20 turns</td><td>So it can't run forever.</td></tr>
+        </table>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 29</span><h4>Claude builds the first item, checks in and stops</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 29"><img src="slides/part2/29.png" alt="Original workshop slide 29: Claude builds the first item, checks in and stops" width="929" height="474" loading="lazy"></button><figcaption>Original slide 29. Click to enlarge.</figcaption></figure><div class="explain"><p>Here's the run starting. Right under the prompt, Claude Code confirms "Goal set". Then Claude gets to work. <code>Read</code>: it opens <code>PLAN.md</code> to see the list. <code>Update</code>: it edits <code>pricing.py</code> to add the student discount. <code>Bash</code>: it runs the tests, and 55 pass.</p><p>Then it reports: item 1 is done, a ticket marked as a student ticket now gets 20% off, and next up is the BIRTHDAY promo. And then it stops. That's because we asked it to check in after each item, and that's how Claude normally works. It finishes a chunk and hands back to you.</p><p>The callout points out what would normally happen here. Without a goal, Claude would just sit and wait until somebody typed "continue". With four items still to go, that's four more times you'd have to come back to your keyboard. Keep an eye on what happens next.</p></div></div>
+<pre><code>❯ /goal build everything in PLAN.md. do one item at a time and check in after
+  each one. done when every box is checked and the tests pass, or stop after 20
+  turns
+  └ Goal set
+● Read(PLAN.md)
+  └ Read 7 lines
+● Update(encore/pricing.py)
+  └ Updated encore/pricing.py
+● Bash(python3 -m pytest -q)
+  └ 55 passed in 0.04s
+● Item 1 is done: a ticket with "student": true now gets 20% off. Next is the
+  BIRTHDAY promo.</code></pre>
+        <p>Callout: "Without a goal, it would wait here until we typed 'continue'."</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 30</span><h4>A second model says "not yet", and Claude starts again</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 30"><img src="slides/part2/30.png" alt="Original workshop slide 30: A second model says &quot;not yet&quot;, and Claude starts again" width="929" height="474" loading="lazy"></button><figcaption>Original slide 30. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the slide where <code>/goal</code> earns its keep. The top half is the same as before: Claude built item 1, the tests passed, and it stopped to check in. Normally, that's where the session would sit and wait for you.</p><p>But look at the red block that follows: "Goal not yet met." That's the second model, the separate checker, reading the conversation and comparing it to our finish line. It says, in effect, only the student discount is done, and <code>PLAN.md</code> still has unchecked boxes for the BIRTHDAY promo, BRINGAFRIEND, FREESHIP and the README.</p><p>And straight after that, without anyone touching the keyboard, Claude says "Continuing with item 2, the BIRTHDAY promo" and gets back to work. The callout puts it simply: four boxes are still empty, and we typed nothing. The checker's "not yet" plays the part of you typing "continue", except it also explains what's left.</p></div></div>
+<pre><code>● Goal not yet met
+  └ Only item 1 (student 20% off) is done. PLAN.md still has unchecked boxes for
+    the BIRTHDAY promo, BRINGAFRIEND, FREESHIP, and the README item.
+● Continuing with item 2, the BIRTHDAY promo.</code></pre>
+        <p>Callout: "Four boxes are still empty. We typed nothing."</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 31</span><h4>The same loop repeats: build, check, keep going</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 31"><img src="slides/part2/31.png" alt="Original workshop slide 31: The same loop repeats: build, check, keep going" width="929" height="474" loading="lazy"></button><figcaption>Original slide 31. Click to enlarge.</figcaption></figure><div class="explain"><p>Here the same pattern repeats, and you can read it like a rhythm going down the screen. White line: item 2 is done, all 57 tests pass. Red block: goal not yet met, only 2 of 5 items are done. White line: item 3 is done, 59 tests pass. Red block: still unchecked, FREESHIP and the README. White line: item 4 is done, 61 tests pass. Red block: still unchecked, add every discount to the README.</p><p>Notice the test count climbing each time, 55, then 57, 59, 61. <mark class="hl-cyan">Claude is adding tests for each new discount as it goes, so the safety net grows with the code.</mark></p><p>The callout explains the engine behind it: the goal gets checked every time Claude stops. Build, check, keep going. Each red "not yet" also tells Claude exactly what's left, so it never loses track of where it is in the list. Nobody in the room typed a thing between these lines.</p></div></div>
+<pre><code>● Item 2 is done. All 57 tests pass.
+● Goal not yet met
+  └ Only 2 of 5 PLAN.md items are done.
+● Item 3 is done. All 59 tests pass.
+● Goal not yet met
+  └ Still unchecked: FREESHIP and the README.
+● Item 4 is done. All 61 tests pass.
+● Goal not yet met
+  └ Still unchecked: add every discount to the README.</code></pre>
+        <p>Callout: "The goal gets checked every time Claude stops."</p>
+      </div>
+
+      <div class="slide"><span class="ref">Slide 32</span><h4>The goal is met and Claude stops</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 32"><img src="slides/part2/32.png" alt="Original workshop slide 32: The goal is met and Claude stops" width="929" height="474" loading="lazy"></button><figcaption>Original slide 32. Click to enlarge.</figcaption></figure><div class="explain"><p>And here's the finish. After the last "not yet", which said only the README was left, Claude does a <code>Write</code> to <code>README.md</code> and lists every discount. Then it runs the tests one more time: 61 passed.</p><p>Then comes the final white line: item 5 is done, and that completes the goal. Every box in <code>PLAN.md</code> is checked and all 61 tests pass. That's word for word the finish line we wrote in the prompt, so this time the checker agrees and the goal clears. There's no red block after it. Claude simply stops, and the last line reads "Worked for 58s".</p><p>The callout gives the score for Encore: one prompt from us, five items built. Four new discounts and the documentation, each with its own tests, and all we did was describe the list, the finish line and a turn limit.</p></div></div>
+<pre><code>● Write(README.md)
+  └ Listed every discount
+● Bash(python3 -m pytest -q)
+  └ 61 passed in 0.04s
+● Item 5 is done, and that completes the goal. Every box in PLAN.md is checked and
+  all 61 tests pass.
+  Worked for 58s</code></pre>
+        <p>Callout: "One prompt from us. Five items built."</p>
+      </div>
+
+      <div class="flow">
+        <div class="box">Item 1 · 55 tests</div><span class="arrow">→</span>
+        <div class="box">Item 2 · 57</div><span class="arrow">→</span>
+        <div class="box">Item 3 · 59</div><span class="arrow">→</span>
+        <div class="box">Item 4 · 61</div><span class="arrow">→</span>
+        <div class="box">README · 61 ✓ goal met</div>
+      </div>
+
+      <p>Follow the test count: 52 before we started, then 55, 57, 59, 61. Each discount arrived with its own tests, and the tests ran after every item, so the evaluator had fresh proof in the conversation each time. That detail matters more than it looks.</p>
+
+      <div class="slide"><span class="ref">Slide 33</span><h4>Take it home: Set the finish line, <em>then let it run</em></h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 33"><img src="slides/part2/33.png" alt="Original workshop slide 33: Take it home: Set the finish line, then let it run" width="929" height="474" loading="lazy"></button><figcaption>Original slide 33. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the take-home slide for <code>/goal</code>. The green column says when to use it: when the end state can be proven by a command, a count or an empty list. "Every box is checked and the tests pass" is like that. "Make it better" isn't, because nobody can say when it's true.</p><p>The red column is the important limit. The goal checker only reads the conversation; it doesn't run anything itself. So if Claude says the tests pass, the checker goes by what's written in the chat. That's why you always add a cap, a maximum number of turns, so a run can't go on forever.</p><p>The blue column is a prompt to try: <code>/goal</code> fix the lint errors in one folder, done when the linter is clean and tests pass, or stop after 15 turns. A linter is a tool that flags messy or risky code style. Notice it has all three parts again: the job, the proof, and the cap.</p></div></div>
+        <table>
+          <tr><th>Use it when</th><th>Know the limit</th><th>Try it in your repo now</th></tr>
+          <tr><td>The end state can be proven by a command, a count or an empty list.</td><td>The goal checker only reads the conversation. It doesn't run anything. Always add a cap.</td><td><pre><code>/goal fix the lint errors in one folder. done when the linter is clean and tests pass, or stop after 15 turns</code></pre></td></tr>
+        </table>
+      </div>
+
+      <p>Slide 33's limit is the one to underline. The checker never runs the tests or opens <code>PLAN.md</code> itself; it only reads what Claude printed. If Claude never runs the tests, the checker can't know they pass. So write goals whose proof shows up on screen: a test score, a count, an empty list.</p>
+
+      <dl class="define"><span class="term">Linter</span>
+        <dt>What it is</dt><dd>A tool that scans code for style problems and likely mistakes, and lists each one as an "error".</dd>
+        <dt>What it does</dt><dd>"The linter is clean" means its list is empty: a perfect, provable finish line.</dd>
+        <dt>Why it exists</dt><dd>It's a spell-checker for code.</dd>
+      </dl>
+
+      <div class="show"><ol>
+        <li>Show <code>PLAN.md</code> in the Encore repo with five empty boxes.</li>
+        <li>Start Claude Code with auto mode on (Shift+Tab). Type:
+<pre><code>/goal build everything in PLAN.md. do one item at a time and check in after each one. done when every box is checked and the tests pass, or stop after 20 turns</code></pre></li>
+        <li>When item 1 finishes, take your hands off the keyboard visibly. Wait for "Goal not yet met".</li>
+        <li>While it loops, type <code>/goal</code> on its own if you want to show the status (condition, turns, latest reason).</li>
+        <li>At the end, open <code>PLAN.md</code>: every box ticked. Run <code>python3 -m pytest -q</code> yourself.</li>
+      </ol></div>
+
+      <div class="try"><p>Pick a folder in your project with a few lint warnings and type slide 33's prompt: <code>/goal fix the lint errors in one folder. done when the linter is clean and tests pass, or stop after 15 turns</code>. Count how many times you see "Goal not yet met". If you need to stop early, type <code>/goal clear</code>.</p></div>
+
+      <div class="ask"><p>The goal checker said "met", but you later find the tests were never run in the last turn. How could that happen, and how would you rewrite the goal?</p><details><summary>Answer</summary><p>The checker only reads the conversation. If Claude <em>said</em> the tests pass without running them, the checker had nothing else to go on. Make the proof explicit: "done when <code>python3 -m pytest -q</code> shows all passing in the final turn". A Stop hook that actually runs the tests is the deterministic backup.</p></details></div>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>The slide run took 58 seconds. Live, budget two to four minutes; have slides 29–32 ready to step through if it's slow.</p>
+        <p>The prompt says "check in after each one", which is why Claude stops after every item. Point out that the stopping is what lets the goal checker see progress, so it's a feature here.</p>
+        <p>Likely question: "What's a turn cap actually enforced by?" Per the docs, the cap is part of the condition: Claude reports progress against it and the evaluator judges it from the conversation. It's not a hard counter. Separately, the docs say Claude Code stops the loop if Claude goes several turns without using any tool.</p>
+      </details>
+    </section>
+
+    <!-- ===================== S9 ===================== -->
+    <section class="seg" id="s9" data-min="4" data-title="Recipe & glossary">
+      <div class="stub"><div class="num">9</div><h2>A recipe for any long run</h2><div class="info"><b>4 min</b>slide 34 · recap of 2–33</div></div>
+
+      <p>We started with a file nobody would touch and ended with five new discounts built while we watched without typing. Slide 34 boils that into four steps you can reuse on any long job.</p>
+
+      <div class="slide"><span class="ref">Slide 34</span><h4>A recipe for any long run</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 34"><img src="slides/part2/34.png" alt="Original workshop slide 34: A recipe for any long run" width="929" height="474" loading="lazy"></button><figcaption>Original slide 34. Click to enlarge.</figcaption></figure><div class="explain"><p>This last slide pulls the whole part together into a four-step recipe you can use on any long job. The pink "Today" boxes show where we did each step on Encore.</p><p>Step 1, write the plan. A checklist saved in the project survives a full context window. The context window is Claude's working memory for a session, and when it fills up, older details fall out. A file like <code>PLAN.md</code> doesn't. Step 2, build the net: write tests, then attack them with fresh eyes. Today that's 32, then 21, then 30, the three bars from the mutation-testing chart. Step 3, guard the exit: a hook checks the work before Claude can finish. Today it saved 335 old orders from a price change. Step 4, set a goal and a cap: small steps, a finish line and a turn limit, which is <code>/goal</code>.</p><p>The bottom line sets up Part 3. We can now trust a run we didn't watch. So why should it wait for us to start it?</p></div></div>
+        <table>
+          <tr><th>Step</th><th>What it means</th><th>Today</th></tr>
+          <tr><td>1 · Write the plan</td><td>A checklist in the repo survives a full context window.</td><td>PLAN.md</td></tr>
+          <tr><td>2 · Build the net</td><td>Tests first, then attack them with fresh eyes.</td><td>32 → 21 → 30</td></tr>
+          <tr><td>3 · Guard the exit</td><td>A hook checks the work before Claude can finish.</td><td>335 old orders saved</td></tr>
+          <tr><td>4 · Set a goal and a cap</td><td>Small steps, a finish line, a turn limit.</td><td>/goal</td></tr>
+        </table>
+        <p>"We can now trust a run we didn't watch. <em>So why should it wait for us to start it?</em>"</p>
+      </div>
+
+      <div class="flow"><div class="box">1 · PLAN.md</div><span class="arrow">→</span><div class="box">2 · tests + mutants</div><span class="arrow">→</span><div class="box">3 · Stop hook</div><span class="arrow">→</span><div class="box">4 · /goal + cap</div><span class="arrow">→</span><div class="box">walk away</div></div>
+
+      <dl class="define"><span class="term">Context window</span>
+        <dt>What it is</dt><dd>The amount of text Claude can hold in mind at once: the conversation, the files it read, the tool output.</dd>
+        <dt>What it does</dt><dd>When it fills up, older material gets summarised or dropped.</dd>
+        <dt>Why it exists</dt><dd>Every model has a limit, like a desk that only fits so many papers. That's why step 1 puts the plan in a file: the file is still there after the desk has been cleared.</dd>
+      </dl>
+
+      <div class="say"><p>"Four steps. Write the plan down, because Claude's memory can be squeezed but a file can't. Build the net and attack it with fresh eyes, because 32 out of 32 hid nine holes. Guard the exit with a hook, because tests moved with the code and only the hook saved 335 old orders. Then set a goal with a cap and walk away. Which leaves one question for Part 3: if we trust a run we didn't watch, why are we still the ones pressing start?"</p></div>
+
+      <div class="ask"><p>Match each Encore moment to its primitive: (a) 335 old orders flagged; (b) 21/30 mutants caught; (c) "Goal not yet met".</p><details><summary>Answer</summary><p>(a) Hook (Stop event). (b) Tests, tested by mutation testing with a fresh subagent. (c) <code>/goal</code>'s second-model checker.</p></details></div>
+
+      <h3>Part 2 glossary</h3>
+      <table>
+        <tr><th>Term</th><th>Plain meaning</th></tr>
+        <tr><td>Long-horizon task</td><td>A job where Claude takes many steps without you checking each one.</td></tr>
+        <tr><td>Compounding errors</td><td>Small per-step slips that multiply; 1% per step leaves about 37% after 100 steps.</td></tr>
+        <tr><td>Primitive</td><td>A basic building block: here tests, hooks and <code>/goal</code>.</td></tr>
+        <tr><td>Test</td><td>Any command that says pass or fail and runs without you.</td></tr>
+        <tr><td>pytest</td><td>Python's common test runner; <code>python3 -m pytest -q</code> prints a one-line score.</td></tr>
+        <tr><td>Characterization (lock-in) test</td><td>A test that records what old code does today, quirks included.</td></tr>
+        <tr><td>Quirk</td><td>Odd current behaviour, such as shipping charged on an empty mail order.</td></tr>
+        <tr><td>Test first</td><td>Write a failing test that reproduces a bug, then fix the code.</td></tr>
+        <tr><td>Replay real data</td><td>Run real past inputs through new code and compare results.</td></tr>
+        <tr><td><code>/verify</code></td><td>A bundled skill that builds, runs and observes your app to confirm a change works.</td></tr>
+        <tr><td>Mutation testing</td><td>Grading tests by planting small bugs and counting how many get caught.</td></tr>
+        <tr><td>Mutant / survived</td><td>A deliberately broken copy of the code; "survived" means no test noticed.</td></tr>
+        <tr><td>Subagent</td><td>A helper Claude with fresh memory; here, an attacker that never saw the tests.</td></tr>
+        <tr><td>Hook</td><td>Your script that Claude Code runs automatically at a fixed moment.</td></tr>
+        <tr><td>Hook event</td><td>The moment a hook runs on, such as PreToolUse, PostToolUse or Stop.</td></tr>
+        <tr><td>PreToolUse</td><td>Fires just before Claude uses a tool; can block it.</td></tr>
+        <tr><td>PostToolUse</td><td>Fires just after a tool call succeeds.</td></tr>
+        <tr><td>Stop</td><td>Fires when Claude is about to finish; exit 2 sends it back to work.</td></tr>
+        <tr><td>JSON / JSONL</td><td>Text formats for structured data; JSONL has one record per line.</td></tr>
+        <tr><td>Exit code</td><td>The number a program returns: 0 = go ahead, 2 = block (for hooks).</td></tr>
+        <tr><td>Matcher</td><td>A filter that limits a hook to certain tools, such as <code>Edit|Write</code>.</td></tr>
+        <tr><td><code>settings.json</code></td><td>Claude Code's settings file; its <code>"hooks"</code> section wires scripts to events.</td></tr>
+        <tr><td><code>/hooks</code></td><td>Opens a read-only list of your configured hooks.</td></tr>
+        <tr><td>Deterministic vs. probabilistic</td><td>Always the same result (a hook script) vs. likely but not guaranteed (Claude following advice).</td></tr>
+        <tr><td>CLAUDE.md</td><td>A file of instructions Claude reads; advice, not enforcement.</td></tr>
+        <tr><td>Guardrail</td><td>A safety barrier that catches some mistakes, not all.</td></tr>
+        <tr><td>Permissions</td><td>Rules about which tools Claude may use without asking.</td></tr>
+        <tr><td>CI</td><td>Continuous integration: a server that re-runs tests on every shared change.</td></tr>
+        <tr><td>Cutover date</td><td>The day a new rule starts; older orders keep the old rule.</td></tr>
+        <tr><td><code>/goal</code></td><td>A session finish line; a second model checks after each turn and keeps Claude going until it's met.</td></tr>
+        <tr><td>Evaluator (second model)</td><td>The small model that judges the goal: not yet met, met or impossible. It only reads the conversation.</td></tr>
+        <tr><td>Turn</td><td>One round of Claude working and replying.</td></tr>
+        <tr><td>Cap</td><td>A limit in the goal, such as "or stop after 20 turns".</td></tr>
+        <tr><td>Auto mode</td><td>Permission mode that approves tool calls for you; Shift+Tab cycles to it.</td></tr>
+        <tr><td>PLAN.md</td><td>A checklist file in the repo that survives a full context window.</td></tr>
+        <tr><td>Context window</td><td>How much text Claude can hold in mind at once.</td></tr>
+        <tr><td>Linter</td><td>A spell-checker for code; "clean" means no errors listed.</td></tr>
+      </table>
+
+      <details class="note"><summary>Facilitator notes</summary>
+        <p>End on the bridge question from slide 34; it sets up Part 3 ("Starts without you"). Don't answer it here.</p>
+        <p>If you're running over, skip the glossary on screen and point people to this page afterwards.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script>
+(()=>{
+  const segs=[...document.querySelectorAll('section.seg')];
+  const list=document.getElementById('setlist');let total=0;
+  segs.forEach(s=>{const m=+s.dataset.min||0;total+=m;const li=document.createElement('li');
+    li.innerHTML=`<a href="#${s.id}"><span>${s.dataset.title||s.querySelector('h2').textContent}</span></a>`;list.appendChild(li);});
+  document.getElementById('total').textContent=`Total ${Math.floor(total/60)}h ${String(total%60).padStart(2,'0')}m · ${segs.length} segments`;
+  const links=[...list.querySelectorAll('a')];
+  const mark=i=>{links.forEach((a,j)=>a.classList.toggle('on',i===j));segs.forEach((s,j)=>s.classList.toggle('current',i===j));};
+  let cur=0;const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!document.body.classList.contains('present')){cur=segs.indexOf(e.target);mark(cur);}})},{rootMargin:'-30% 0px -60% 0px'});
+  segs.forEach(s=>io.observe(s));
+  links.forEach((a,i)=>a.addEventListener('click',()=>{cur=i;mark(i);}));
+  const toggle=(btn,cls,el=document.body)=>{const on=el.classList.toggle(cls);btn.setAttribute('aria-pressed',on);return on;};
+  const bP=document.getElementById('btnPresent'),bN=document.getElementById('btnNotes'),bD=document.getElementById('btnTheme'),bT=document.getElementById('btnTimer');
+  bP.onclick=()=>{toggle(bP,'present');mark(cur);scrollTo(0,0);};
+  bN.onclick=()=>toggle(bN,'notes');
+  const setTheme=t=>{document.documentElement.dataset.theme=t;bD.setAttribute('aria-pressed',t==='dark');localStorage.setItem('encore-theme',t);};
+  setTheme(localStorage.getItem('encore-theme')||'light');bD.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  let t0=null,tick=null;const tEl=document.getElementById('timer');
+  bT.onclick=()=>{if(tick){clearInterval(tick);tick=null;bT.textContent='Start timer';bT.setAttribute('aria-pressed',false);return;}
+    t0=Date.now()-(t0?0:0);tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tEl.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;},1000);bT.textContent='Stop timer';bT.setAttribute('aria-pressed',true);};
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+    if(e.key==='p'||e.key==='P')bP.click(); if(e.key==='n'||e.key==='N')bN.click(); if(e.key==='d'||e.key==='D')bD.click(); if(e.key==='t'||e.key==='T')bT.click();
+    if(document.body.classList.contains('present')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){cur=Math.max(0,Math.min(segs.length-1,cur+(e.key==='ArrowRight'?1:-1)));mark(cur);scrollTo(0,0);}});
+  /* collapsible sidebar: button or S key, remembered per browser */
+  const bS=document.getElementById('btnSide');
+  const setSide=min=>{document.body.classList.toggle('sb-min',min);bS.setAttribute('aria-expanded',!min);
+    const l=min?'Expand sidebar':'Collapse sidebar';bS.setAttribute('aria-label',l);bS.title=l+' (S)';try{localStorage.setItem('encore-sidebar',min?'min':'open');}catch(e){}};
+  try{setSide(localStorage.getItem('encore-sidebar')==='min');}catch(e){}
+  bS.onclick=()=>setSide(!document.body.classList.contains('sb-min'));
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='s'||e.key==='S')bS.click();});
+  /* slide images: click to enlarge, Esc or click to close */
+  const lb=document.createElement('div');lb.className='lightbox';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Enlarged slide');
+  lb.innerHTML='<div><img alt=""><p></p></div>';document.body.appendChild(lb);
+  let lbFrom=null;const lbClose=()=>{lb.classList.remove('open');if(lbFrom)lbFrom.focus();};
+  document.querySelectorAll('.shot .zoom').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');
+    lb.querySelector('img').src=i.src;lb.querySelector('img').alt=i.alt;lb.querySelector('p').textContent=i.alt+'  ·  Esc or click to close';lbFrom=b;lb.classList.add('open');lb.tabIndex=-1;lb.focus();}));
+  lb.addEventListener('click',lbClose);
+  document.addEventListener('keydown',e=>{if(lb.classList.contains('open')&&e.key==='Escape'){e.preventDefault();lbClose();}},true);
+  /* page title: keep on one line, shrink to fit (max 48px, min 18px) */
+  const h1=document.querySelector('.hero h1');
+  const fitTitle=()=>{if(!h1)return;h1.style.fontSize='48px';const w=h1.clientWidth,sw=h1.scrollWidth;
+    if(sw>w)h1.style.fontSize=Math.max(18,Math.floor(48*w/sw*10)/10-0.5)+'px';};
+  if(h1){const titleRO=new ResizeObserver(fitTitle);titleRO.observe(h1);if(document.fonts)document.fonts.ready.then(fitTitle);}
+  /* code windows: detect language, highlight, add dots + tab + copy button */
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const R={
+    shell:[[/#(?!!).*$/,'c'],[/"(?:\\.|[^"\\])*"|'[^']*'/,'s'],[/(?:^|\$ |\| *|\$\()(?:claude|cat|cd|ls|git|python3|pytest|mkdir|jq|echo|curl|npm|grep|exit)\b/,'k'],[/(?:^| )--?[A-Za-z][\w-]*/,'v'],[/\$\w+|\$\{[^}]+\}/,'v']],
+    python:[[/#.*$/,'c'],[/"(?:\\.|[^"\\])*"|'[^']*'/,'s'],[/@[\w.]+/,'v'],[/\b(?:def|return|if|elif|else|for|in|import|from|as|and|or|not|None|True|False|class|with|try|except|raise|lambda|while|pass)\b/,'k'],[/\b\d+(?:\.\d+)?\b/,'v']],
+    json:[[/"(?:\\.|[^"\\])*"(?=\s*:)/,'v'],[/"(?:\\.|[^"\\])*"/,'s'],[/\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?\b/,'k']],
+    claude:[[/^\s*[❯>].*$/,'v'],[/^\s*[⎿└].*$/,'c'],[/^\s*\+.*$/,'a'],[/^\s*✓.*$/,'a'],[/(?:●|✗)\s*[\w-]+(?=\()/,'k'],[/^\s*●/,'k'],[/\*\s*Worked for.*$/,'c']],
+    markdown:[[/^---\s*$/,'c'],[/^[\w-]+:(?=\s)/,'v'],[/^#{1,6} .*$/,'k'],[/`[^`]+`/,'s']],
+    prompt:[[/^\s*\/[\w:-]+/,'k'],[/@[\w-]+/,'v'],[/<[^>\n]+>/,'s']],
+    files:[[/←.*$/,'c'],[/[\w.-]+\/(?=\s|$)/,'v'],[/[├└│─]+/,'c']],
+    log:[[/\b(?:ERROR|FATAL)\b/,'k'],[/\b(?:WARN|INFO)\b/,'v'],[/'[^']*'|"[^"]*"/,'s']],
+    text:[]
+  };
+  const LABEL={shell:'Shell',python:'Python',json:'JSON',claude:'Claude Code',markdown:'Markdown',prompt:'Prompt',files:'Files',log:'Log',text:'Text'};
+  const detect=t=>{const f=t.replace(/^\s+/,'');
+    if(/^[{\[]/.test(f))return'json';
+    if(/^\s*[●❯⎿✓✗]/m.test(f))return'claude';
+    if(/^(?:\$ |(?:cd|cat|ls|git|python3|mkdir|jq|npm|curl|claude|grep)\b|\w+=\$\()/.test(f))return'shell';
+    if(/^(?:\s*(?:def|import|from|class|if|for|return)\b|@\w+|\w+\s*=\s*\w|#\s.*\.py)/m.test(f))return'python';
+    if(/^---\s*$/m.test(f)||/^#{1,3} /m.test(f))return'markdown';
+    if(/[├└]──/.test(f))return'files';
+    if(/^(?:ERROR|WARN|INFO)\b/.test(f))return'log';
+    return'prompt';};
+  const hl=(t,lang)=>{const rules=R[lang]||[];if(!rules.length)return esc(t);
+    const big=new RegExp(rules.map(r=>'('+r[0].source+')').join('|'),'gm');let out='',last=0,m;
+    while((m=big.exec(t))){if(m[0]===''){big.lastIndex++;continue;}const i=m.slice(1).findIndex(x=>x!==undefined);
+      out+=esc(t.slice(last,m.index))+'<span class="t-'+rules[i][1]+'">'+esc(m[0])+'</span>';last=m.index+m[0].length;}
+    return out+esc(t.slice(last));};
+  const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+  const ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  document.querySelectorAll('pre').forEach(p=>{
+    const code=p.querySelector('code')||p;const raw=code.textContent.replace(/\n$/,'');
+    const lang=p.dataset.lang||detect(raw);
+    code.innerHTML=hl(raw,lang);
+    const win=document.createElement('div');win.className='codewin'+(/^(?:prompt|claude|text|log)$/.test(lang)?' wrap':'');
+    win.innerHTML='<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab">'+esc(p.dataset.label||LABEL[lang]||lang)+'</span><button class="copy" type="button" aria-label="Copy code" title="Copy">'+ICON_COPY+'</button></div>';
+    p.replaceWith(win);win.appendChild(p);
+    const b=win.querySelector('.copy');
+    b.onclick=()=>{navigator.clipboard.writeText(raw).then(()=>{b.innerHTML=ICON_OK;b.classList.add('ok');b.setAttribute('aria-label','Copied');setTimeout(()=>{b.innerHTML=ICON_COPY;b.classList.remove('ok');b.setAttribute('aria-label','Copy code');},1400);}).catch(()=>{});};
+  });
+})();
+</script>
+</body>
+</html>

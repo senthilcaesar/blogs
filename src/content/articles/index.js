@@ -54,8 +54,10 @@ import { FirstAiAgentTeamArticle } from './FirstAiAgentTeamArticle';
 import { TerminologiesArticle } from './TerminologiesArticle';
 import { BuildingSharedMeaningArticle } from './BuildingSharedMeaningArticle';
 import { AgentEvalQuestionsArticle } from './AgentEvalQuestionsArticle';
+import { ClaudeCodeWorkshopArticle } from './ClaudeCodeWorkshopArticle';
 
 export const articleRegistry = {
+  'claude-code-workshop': ClaudeCodeWorkshopArticle,
   '8-agent-eval-questions': AgentEvalQuestionsArticle,
   'factory-electrification-agentic-ai': FactoryElectrificationAgenticAiArticle,
   'building-shared-meaning': BuildingSharedMeaningArticle,

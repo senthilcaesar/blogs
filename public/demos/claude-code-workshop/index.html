@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encore · Advanced Claude Code workshop</title>
+<meta name="claude:search" content="A facilitator's hub page for a half-day Claude Code workshop for beginners. It holds the agenda of four parts and ten primitives, a timetable, a setup checklist, a short section on plugins, a recap quiz and a shared glossary. It has a dark sidebar setlist with segment minutes, presenter mode and a timer, like a run sheet or course handbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Big+Shoulders+Display:wght@700;900&family=Faculty+Glyphic&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Encore workshop design system (shared by all pages) =====
+   Idea: the workshop is a gig. The sidebar is the SETLIST (sections with minutes);
+   each section opens with a TICKET STUB header (part colour, minutes, slide refs).
+   Body type is Atkinson Hyperlegible: built for low-vision legibility, reads well on a projector. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --ink:#141826; --muted:#5A6275; --line:#D9DEE8;
+  --p1:#2C64B0; --p2:#2E7D4F; --p3:#6A4CB8; --p4:#141826;
+  --spot:#F2B705;           /* stage-light amber: used ONLY for the current section + glossary terms */
+  --part:var(--p1);         /* each page overrides this */
+  --say:#EAF1FB; --show:#141826; --ask:#FFF6D6; --note:#F1EEF9;
+  --radius-lg:14px; --radius-sm:6px;
+  --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+[data-theme="dark"]{
+  /* dark theme from knowledgelab: charcoal graphite, white text, cyan-teal accent, silver lines */
+  --bg:#474747; --surface:#3d3d3d; --ink:#ffffff; --muted:#bcc0c3; --line:rgba(188,192,195,.35);
+  --say:rgba(14,161,197,.14); --show:#303030; --ask:rgba(248,148,6,.14); --note:rgba(255,255,255,.07);
+  --spot:#0ea1c5;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--font)}
+a{color:var(--part)} a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+
+/* ---------- layout ---------- */
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+:root{--sb-bg:#34405A;--sb-ink:#EEF1F6;--sb-muted:#B7C0D2;--sb-line:#4C5874;--sb-hover:#3F4C69;--sb-head:#1F2840}
+[data-theme="dark"]{--sb-bg:#3d3d3d;--sb-ink:#ffffff;--sb-muted:#bcc0c3;--sb-line:rgba(188,192,195,.28);--sb-hover:rgba(255,255,255,.08);--sb-head:#303030}
+.setlist{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sb-bg);color:var(--sb-ink);border-right:1px solid var(--sb-line);padding:22px 18px 30px}
+.setlist .brand{font:900 30px/1 var(--display);letter-spacing:.5px;color:var(--sb-ink);text-decoration:none;display:block}
+.setlist .brand small{display:block;font:400 13px/1.4 var(--font);color:var(--sb-muted);margin-top:6px;letter-spacing:0}
+.setlist .partpill{display:inline-block;margin:14px 0 6px;padding:3px 10px;border-radius:99px;background:var(--part);color:#fff;font-size:13px;font-weight:700}
+.setlist ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.setlist li a{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 10px;border-radius:var(--radius-sm);color:var(--sb-ink);text-decoration:none;font-size:15px;line-height:1.35}
+.setlist li a:hover{background:var(--sb-hover)}
+.setlist li a.on{background:var(--spot);color:#141826;font-weight:700}
+.setlist li a .min{font:600 12px var(--mono);opacity:.8;align-self:center}
+.setlist .total{margin-top:14px;padding-top:12px;border-top:1px solid var(--sb-line);font:600 13px var(--mono);color:var(--sb-muted)}
+.setlist .pages{margin-top:18px;font-size:14px}
+.setlist .pages a{display:block;color:var(--sb-ink);padding:3px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tools button{font:700 13px var(--font);padding:7px 11px;border-radius:var(--radius-sm);border:1px solid var(--sb-line);background:var(--sb-hover);color:var(--sb-ink);cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--spot);color:#141826;border-color:var(--spot)}
+.timer{font:600 22px var(--mono);color:var(--sb-ink);margin-top:12px}
+
+main{padding:40px clamp(18px,3vw,48px) 120px;max-width:1640px}
+
+/* ---------- hero ---------- */
+.hero{padding:10px 0 34px;border-bottom:4px solid var(--part);margin-bottom:34px}
+.hero h1{font:400 48px/1.15 "Faculty Glyphic",Georgia,serif;margin:0 0 14px;letter-spacing:0;white-space:nowrap;overflow:hidden;padding-bottom:.18em;margin-bottom:8px}
+.hero .lede{font-size:21px;max-width:64ch;color:var(--ink)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero .meta span{font:600 13px var(--mono);padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+
+/* ---------- section = one "song" on the setlist ---------- */
+section.seg{scroll-margin-top:20px;margin:0 0 56px}
+.stub{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:22px}
+.stub .num{background:var(--part);color:#fff;font:900 40px/1 var(--display);padding:16px 20px;display:flex;align-items:center;
+  border-right:3px dashed var(--bg)}            /* the perforation */
+.stub h2{font:400 clamp(22px,2.4vw,30px)/1.2 "Faculty Glyphic",Georgia,serif;margin:0;padding:14px 18px;align-self:center;letter-spacing:0;text-wrap:balance}
+.stub .info{padding:12px 16px;font:600 13px/1.5 var(--mono);color:var(--muted);text-align:right;align-self:center;border-left:1px solid var(--line)}
+.stub .info b{display:block;color:var(--ink);font-size:18px}
+section.seg h3{font:700 22px/1.3 var(--font);margin:30px 0 8px}
+section.seg p,section.seg li{max-width:72ch}
+
+/* facilitator blocks */
+.say,.ask,.note,.show,.try,.docs{border-radius:var(--radius-sm);padding:14px 18px;margin:18px 0}
+.say{background:var(--say)}
+.say::before,.ask::before,.show::before,.try::before,.docs::before{display:block;font:700 13px var(--mono);margin-bottom:6px;color:var(--muted)}
+.say::before{content:"Say this"}
+.ask{background:var(--ask)} .ask::before{content:"Ask the room"}
+.try{background:var(--surface);border:2px solid var(--part)} .try::before{content:"Hands-on (participants)"}
+.docs{background:var(--surface);border:1px dashed var(--muted);font-size:16px} .docs::before{content:"From the official docs (not on the slides)"}
+.show{background:var(--show);color:#E9ECF3} .show::before{content:"Show this (live demo)";color:#A3ABBE}
+.show ol{margin:6px 0 0;padding-left:22px}
+.show :not(pre) > code{background:#ffffff14;border:1px solid #ffffff38;color:#F4D27A}
+details.note{background:var(--note)}
+details.note summary{cursor:pointer;font:700 14px var(--mono);color:var(--muted)}
+.ask details summary{cursor:pointer;font-weight:700}
+
+/* slide recap card: what was ON the original slide */
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 20px;margin:18px 0}
+.slide .ref{font:600 12px var(--mono);color:var(--part)}
+.slide h4{margin:4px 0 8px;font:700 19px/1.3 var(--font)}
+
+/* plain-language definition: what / does / why */
+.define{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px;margin:18px 0}
+.define .term{grid-column:1/-1;font:900 26px/1.1 var(--display)}
+.define dt{font:700 14px var(--mono);color:var(--muted);padding-top:3px}
+.define dd{margin:0}
+
+/* glossary term inline + tooltip */
+abbr.g,span.g{text-decoration:none;border-bottom:2px dotted var(--spot);cursor:help;position:relative}
+span.g:hover::after,span.g:focus::after{content:attr(data-tip);position:absolute;left:0;top:1.6em;z-index:5;width:min(340px,80vw);
+  background:var(--ink);color:var(--bg);font:400 15px/1.45 var(--font);padding:10px 12px;border-radius:var(--radius-sm);box-shadow:0 6px 20px #0004}
+
+/* code */
+code{font-family:var(--mono);font-size:.9em} p code,li code,td code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+
+/* tables & diagrams */
+table{border-collapse:collapse;width:100%;margin:18px 0;background:var(--surface);font-size:16px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+.flow .box{background:var(--surface);border:2px solid var(--part);border-radius:var(--radius-sm);padding:10px 14px;font-weight:700}
+.flow .arrow{font:700 22px var(--mono);color:var(--muted)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.compare > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 18px}
+
+/* ---------- code window: dots, language tab, yellow copy button ---------- */
+:root{--cw-bg:#FCFBF7;--cw-ink:#2A2420;--cw-line:#2A2420;--cw-c:#8A8F98;--cw-k:#C0352B;--cw-v:#8B3A12;--cw-s:#1F2F6B;--cw-a:#2E7D4F;--cw-btn:#F0D272}
+[data-theme="dark"]{--cw-bg:#383838;--cw-ink:#f3f3f3;--cw-line:#bcc0c3;--cw-c:#93a1a1;--cw-k:#859900;--cw-v:#4ab9d4;--cw-s:#2aa198;--cw-a:#62c462;--cw-btn:#b58900}
+pre{margin:0;background:transparent;color:inherit;padding:22px 28px 24px;overflow:auto;font:15px/1.75 var(--mono);tab-size:2}
+pre code,p pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit}
+.codewin{margin:20px 0;background:var(--cw-bg);color:var(--cw-ink);border:2.5px solid var(--cw-line);border-radius:22px;overflow:hidden}
+.codewin .bar{display:flex;align-items:flex-end;gap:22px;padding:10px 14px 0 20px;border-bottom:2.5px solid var(--cw-line)}
+.codewin .dots{display:flex;gap:9px;align-self:center;padding-bottom:10px}
+.codewin .dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--cw-line)}
+.codewin .dots i:nth-child(1){background:#E06C5C}.codewin .dots i:nth-child(2){background:#E9C45A}.codewin .dots i:nth-child(3){background:#C9A7EB}
+.codewin .tab{font:600 15px/1 var(--mono);padding:13px 28px 14px;background:var(--cw-bg);border:2.5px solid var(--cw-line);border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-2.5px;white-space:nowrap}
+.codewin .copy{margin-left:auto;align-self:center;margin-bottom:10px;width:42px;height:38px;display:grid;place-items:center;background:var(--cw-btn);color:#2A2420;border:2.5px solid var(--cw-line);border-radius:10px;box-shadow:3px 3px 0 var(--cw-line);cursor:pointer;padding:0}
+.codewin .copy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cw-line)}
+.codewin .copy svg{width:20px;height:20px}
+.codewin .copy.ok{background:#2f9e5b;color:#fff;transition:background-color .2s ease}
+.codewin.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.codewin .t-c{color:var(--cw-c)}.codewin .t-k{color:var(--cw-k)}.codewin .t-v{color:var(--cw-v)}.codewin .t-s{color:var(--cw-s)}.codewin .t-a{color:var(--cw-a)}
+.show .codewin{margin:14px 0 4px}
+body.present pre{font-size:19px}
+@media (max-width:600px){pre{padding:16px 16px 18px;font-size:14px}.codewin .bar{gap:12px;padding-left:12px}.codewin .tab{padding:11px 14px 12px}}
+/* ---------- collapsible sidebar ---------- */
+.shell{transition:grid-template-columns .2s ease}
+.setlist .brand{background:var(--sb-head);margin:-22px -18px 0;padding:22px 64px 18px 18px;border-bottom:1px solid var(--sb-line)}
+.sbtoggle{position:absolute;top:18px;right:12px;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:var(--radius-sm);border:1px solid var(--sb-line);background:var(--sb-hover);color:var(--sb-ink);cursor:pointer}
+.sbtoggle:hover{border-color:var(--sb-muted)}
+.sbtoggle svg{width:18px;height:18px;transition:transform .2s ease}
+body.sb-min .shell{grid-template-columns:56px minmax(0,1fr)}
+body.sb-min .setlist{padding:18px 0;overflow:hidden}
+body.sb-min .setlist > :not(.sbtoggle){display:none}
+body.sb-min .sbtoggle{left:10px;right:auto}
+body.sb-min .sbtoggle svg{transform:rotate(180deg)}
+@media (max-width:860px){body.sb-min .shell{grid-template-columns:1fr}body.sb-min .setlist{height:56px}}
+/* ---------- original slide images + lightbox ---------- */
+.shot{margin:12px 0 14px}
+.shot .zoom{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:none;cursor:zoom-in;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font:600 12px var(--mono);color:var(--muted);margin-top:6px}
+.lightbox{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0a0d14e6;padding:3vh 3vw;cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox img{max-width:100%;max-height:88vh;border-radius:var(--radius-sm);box-shadow:0 10px 40px #0008;background:#fff}
+.lightbox p{color:#E9ECF3;font:600 14px var(--mono);margin:10px 0 0;text-align:center}
+@media print{.shot figcaption{display:none}.lightbox{display:none!important}}
+/* ---------- plain-English walkthrough under each slide image ---------- */
+.explain{padding:0;margin:0}
+.shotpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:24px;align-items:start;margin:12px 0 18px}
+.shotpair .shot{margin:0;position:sticky;top:16px}
+@media (max-width:1100px){.shotpair{grid-template-columns:minmax(0,1fr);gap:10px}.shotpair .shot{position:static}}
+.explain::before{content:"Walk through this slide";display:block;font:700 13px var(--mono);color:var(--muted);margin-bottom:6px}
+.explain p{margin:0 0 10px}.explain p:last-child{margin-bottom:0}
+/* ---------- "Encore" hover: a stage spotlight sweeps across the word ---------- */
+.setlist .brand .bw{display:inline-block;background:linear-gradient(100deg,var(--sb-ink) 38%,var(--spot) 50%,var(--sb-ink) 62%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position .8s ease,letter-spacing .35s ease}
+.setlist .brand:hover .bw,.setlist .brand:focus-visible .bw{background-position:0 0;letter-spacing:2px}
+@media (prefers-reduced-motion:reduce){.setlist .brand .bw{transition:none}.setlist .brand:hover .bw{letter-spacing:.5px}}
+/* ---------- sidebar scrollbar in the sidebar's own colours ---------- */
+.setlist{scrollbar-width:thin;scrollbar-color:var(--sb-line) transparent}
+.setlist:hover{scrollbar-color:var(--sb-muted) transparent}
+.setlist::-webkit-scrollbar{width:8px}
+.setlist::-webkit-scrollbar-track{background:transparent}
+.setlist::-webkit-scrollbar-thumb{background:var(--sb-line);border-radius:8px;border:2px solid var(--sb-bg)}
+.setlist::-webkit-scrollbar-thumb:hover{background:var(--sb-muted)}
+/* dark mode: readable accent text on charcoal (knowledgelab light cyan) */
+[data-theme="dark"] .slide .ref,[data-theme="dark"] main a:not(.go){color:#4ab9d4}
+[data-theme="dark"] main a:not(.go):hover{color:#0ea1c5}
+/* ---------- presenter mode: one section per screen, bigger type, arrows step ---------- */
+body.present{font-size:22px}
+body.present main{max-width:none}
+body.present section.seg,body.present .hero{display:none}
+body.present section.seg.current{display:block;min-height:90vh}
+body.present details.note{display:none}
+body.present.notes details.note{display:block}
+
+@media (max-width:860px){.shell{grid-template-columns:1fr}.setlist{position:relative;height:auto}.compare{grid-template-columns:1fr}.define{grid-template-columns:1fr}}
+@media print{.setlist,.copy,.tools{display:none}.shell{display:block}section.seg{break-inside:avoid-page}details.note{display:block}body{background:#fff}}
+</style>
+<style>:root{--part:#3B4A6B}[data-theme="dark"]{--part:#0ea1c5}
+.agenda{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.agenda .col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden}
+.agenda .col h4{margin:0;padding:10px 14px;color:#fff;font:900 24px/1.1 var(--display)}
+.agenda .col ul{list-style:none;margin:0;padding:6px 14px 12px}
+.agenda .col li{padding:8px 0;border-bottom:1px solid var(--line)}
+.agenda .col li:last-child{border:0}
+.agenda .plug{grid-column:1/-1;background:var(--ink);color:var(--bg);border-radius:var(--radius-lg);padding:14px 18px}
+.tt td:first-child{font:600 15px var(--mono);white-space:nowrap}
+.go{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:var(--radius-sm);background:var(--part);color:#fff;text-decoration:none;font-weight:700;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.go::after{content:"→";display:inline-block;margin-left:8px;transition:transform .2s ease}
+.go:hover,.go:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.18);filter:brightness(1.08)}
+.go:hover::after,.go:focus-visible::after{transform:translateX(4px)}
+.go:active{transform:translateY(0);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+[data-theme="dark"] .go:hover,[data-theme="dark"] .go:focus-visible{box-shadow:0 6px 16px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.go,.go::after{transition:none}.go:hover,.go:focus-visible,.go:hover::after,.go:focus-visible::after{transform:none}}
+@media (max-width:860px){.agenda{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="setlist" aria-label="Workshop setlist">
+    <button class="sbtoggle" id="btnSide" type="button" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <a class="brand" href="index.html"><span class="bw">Encore</span><small>Advanced Claude Code, half-day workshop</small></a>
+    <span class="partpill">Workshop home</span>
+    <ol id="setlist"><!-- filled by script from section.seg[data-min] --></ol>
+    <div class="total" id="total"></div><div class="total" style="border:0;margin-top:2px;padding-top:0">Hub only. The part pages add 2h 57m, plus 25m of breaks.</div>
+    <div class="tools">
+      <button id="btnPresent" aria-pressed="false" title="P">Presenter mode</button>
+      <button id="btnNotes" aria-pressed="false" title="N">Show notes</button>
+      <button id="btnTheme" aria-pressed="false" title="D">Dark</button>
+      <button id="btnTimer" aria-pressed="false" title="T">Start timer</button>
+    </div>
+    <div class="timer" id="timer" aria-live="off">00:00</div>
+    <div class="pages">
+      <a href="index.html">Workshop home</a>
+      <a href="part1-orchestration.html" target="_blank" rel="noopener">Part 1 · Orchestration</a>
+      <a href="part2-long-horizon.html" target="_blank" rel="noopener">Part 2 · Long-horizon tasks</a>
+      <a href="part3-starts-without-you.html" target="_blank" rel="noopener">Part 3 · Starts without you</a>
+    </div>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>Encore: Claude Code advanced workshop</h1>
+      <p class="lede">Last weekend some fans of a small concert-ticket app called Encore paid twice for the same ticket. Over one afternoon we chase that bug and the problems behind it with ten Claude Code features, which the workshop calls <em>primitives</em>. Each primitive gets its own short demo. By the end, Claude reads logs it was never shown, follows our team's bug-fixing routine without being told, keeps working on its own for a long stretch, and starts the next morning's work before anyone logs in.</p>
+      <div class="meta"><span>Half day, about 4 hours</span><span>4 parts · 10 primitives</span><span>Beginner friendly</span></div>
+    </header>
+
+    <section class="seg" id="s1" data-min="5" data-title="How to run this page">
+      <div class="stub"><div class="num">0</div><h2>How to run this page</h2><div class="info"><b>5 min</b>facilitator only</div></div>
+      <p>This page is the hub. It holds the agenda, the timetable, the setup checklist, a short section on plugins (Part 4) and the shared glossary. The three part pages hold the teaching itself: every slide from the original workshop, rewritten for people who have used Claude Code a little but never gone deep.</p>
+      <p>Each part page shares the same building blocks, so you always know what to do with a block once you've seen it:</p>
+      <table>
+        <tr><th>Block</th><th>Who it's for</th><th>What you do with it</th></tr>
+        <tr><td><b>Say this</b> (blue box)</td><td>You</td><td>Your talk track. Read it aloud or put it in your own words.</td></tr>
+        <tr><td><b>Show this</b> (dark box)</td><td>You, on the projector</td><td>Numbered steps and exact prompts for the live demo. Each code box has a Copy button.</td></tr>
+        <tr><td><b>Hands-on</b> (outlined)</td><td>Participants</td><td>A short exercise they do on their own machines.</td></tr>
+        <tr><td><b>Ask the room</b> (yellow box)</td><td>Everyone</td><td>A check question. The answer stays hidden until you click it.</td></tr>
+        <tr><td><b>Facilitator notes</b> (lilac, folded)</td><td>You only</td><td>Timing tips, likely questions and demo pitfalls. Hidden in presenter mode unless you turn them on.</td></tr>
+        <tr><td><b>Slide N</b> cards</td><td>Everyone</td><td>What the original slide said, so you never lose content from the source deck.</td></tr>
+        <tr><td><b>From the official docs</b> (dashed)</td><td>Everyone</td><td>Facts we added from Anthropic's documentation, each with a source link. These weren't on the slides.</td></tr>
+      </table>
+      <h3>Keyboard shortcuts</h3>
+      <table>
+        <tr><th>Key</th><th>What it does</th></tr>
+        <tr><td><code>P</code></td><td>Presenter mode: bigger text, one segment per screen. It hides the hero and your notes.</td></tr>
+        <tr><td><code>←</code> <code>→</code></td><td>In presenter mode, move to the previous or next segment.</td></tr>
+        <tr><td><code>N</code></td><td>Show or hide facilitator notes while you present.</td></tr>
+        <tr><td><code>T</code></td><td>Start or stop the stopwatch in the sidebar, which helps you keep each segment to its minutes.</td></tr>
+        <tr><td><code>D</code></td><td>Dark theme. Helpful in a dim room.</td></tr>
+        <tr><td><code>S</code></td><td>Collapse or expand the sidebar. The page remembers your choice. You can also use the arrow button at the top of the sidebar.</td></tr>
+      </table>
+      <p>The sidebar is the setlist. It lists every segment and lights up the one you're on. Each segment's minutes appear on the right of its header, and the sidebar shows the page total, so a glance at the stopwatch tells you whether you're running late.</p>
+      <details class="note"><summary>Facilitator notes</summary><p>Open all four pages in separate browser tabs before you start. The pages load fonts from Google Fonts. If the venue has no internet, they fall back to system fonts and still work. Print any page to PDF for a handout; printing expands every facilitator note.</p></details>
+    </section>
+
+    <section class="seg" id="s2" data-min="10" data-title="Welcome & the Encore app">
+      <div class="stub"><div class="num">1</div><h2>Welcome, and the app we'll break</h2><div class="info"><b>10 min</b>opening</div></div>
+      <p>Encore is a small app that sells concert tickets. It does three things we care about today. Its <b>checkout</b> works out the price of an order (VIP multipliers, shipping, promo codes). It processes <b>refunds</b> when fans cancel. And it has <b>bugs</b>, the first of which opens the day: some fans got charged twice.</p>
+      <p>It's tempting to open Claude Code and type "find out why fans were charged twice". That works, up to a point. Claude reads the payment logs, then the checkout code, then a week of commits, and somewhere along the way its working memory fills up with log lines and the original question gets buried. The rest of the workshop is, in some sense, a series of answers to that one problem: how do you get more done than a single conversation can hold, for longer than you can sit and watch, starting at times when you aren't there?</p>
+      <dl class="define"><span class="term">Primitive</span><dt>What it is</dt><dd>One basic building block of Claude Code, such as a subagent, a skill or a hook.</dd><dt>What it does</dt><dd>Each one solves one narrow problem. You combine them the way you'd combine Lego bricks.</dd><dt>Why it exists</dt><dd>Small, single-purpose blocks are easier to learn, test and reuse than one giant feature. The workshop teaches ten of them.</dd></dl>
+      <dl class="define"><span class="term">Context window</span><dt>What it is</dt><dd>Claude's working memory for one conversation: everything it has read, written and been told so far, measured in tokens (roughly, chunks of words).</dd><dt>What it does</dt><dd>It limits how much Claude can keep in mind at once. Picture a desk: once it's covered in papers, the note with your actual question slides off the edge.</dd><dt>Why it matters today</dt><dd>Almost every primitive in Part 1 exists to keep this desk tidy.</dd></dl>
+      <div class="say"><p>"Today we're not learning to type better prompts. We're learning to hand Claude work the way you'd hand it to a team: split it up, write the routine down, set up checks, and let it start without you. We'll do all of it on one small ticketing app called Encore, and it starts with a real-looking bug: fans who paid twice."</p></div>
+      <div class="ask"><p>Raise your hand if you've ever had a long Claude session where it seemed to "forget" what you asked at the start. What do you think happened?</p><details><summary>Answer</summary><p>The context window filled up. Everything Claude read (logs, files, tool output) competed for the same limited space, and the original goal got buried. Part 1 shows how to stop that.</p></details></div>
+    </section>
+
+    <section class="seg" id="s3" data-min="10" data-title="Agenda: 4 parts, 10 primitives">
+      <div class="stub"><div class="num">2</div><h2>Four parts and ten primitives, each with its own demo</h2><div class="info"><b>10 min</b>agenda slide (1.png)</div></div>
+      <div class="slide"><span class="ref">Agenda slide</span><h4>Four parts and ten primitives, each with its own demo</h4><div class="shotpair"><figure class="shot"><button type="button" class="zoom" aria-label="Enlarge slide 1"><img src="slides/agenda.png" alt="Original workshop slide 1: Four parts and ten primitives, each with its own demo" width="1111" height="626" loading="lazy"></button><figcaption>Original agenda slide. Click to enlarge.</figcaption></figure><div class="explain"><p>This is the map for the whole afternoon. Across the top you can see three coloured columns: blue for Orchestration, green for Long-horizon tasks and purple for Starts without you. Each column holds three little orange robots, and each robot stands for one Claude Code feature, with one short sentence saying what we'll do with it on our ticket app, Encore. That's nine features, and the black bar along the bottom adds a tenth, the plugin, which packs everything into one bundle for the team.</p><p>Notice that every line is a job, not a feature name. "We find out why fans were charged twice" is the subagents demo. "We protect the price of past orders" is the hooks demo. So when someone asks what a hook is, you can point back here and say: it's the thing that stopped old orders from changing price.</p><p>Read the columns as three questions. Blue asks how Claude can handle more than fits in its memory. Green asks how we can trust it to keep working without us watching. Purple asks why we should be the ones who press "start" at all.</p></div></div><p>The original workshop opened with this slide. Each primitive comes with a one-line Encore demo.</p></div>
+      <div class="agenda">
+        <div class="col"><h4 style="background:var(--p1)">1 · Orchestration</h4><ul>
+          <li><code>Subagents</code><br>We find out why fans were charged twice.</li>
+          <li><code>Skills</code><br>We teach Claude how we fix bugs.</li>
+          <li><code>Workflows</code><br>We audit every route with 11 agents.</li></ul></div>
+        <div class="col"><h4 style="background:var(--p2)">2 · Long-horizon tasks</h4><ul>
+          <li><code>Tests</code><br>We test old code, then test the tests.</li>
+          <li><code>Hooks</code><br>We protect the price of past orders.</li>
+          <li><code>/goal</code><br>We hand Claude a to-do list and walk away.</li></ul></div>
+        <div class="col"><h4 style="background:var(--p3)">3 · Starts without you</h4><ul>
+          <li><code>claude -p</code><br>We pipe logs and diffs into Claude.</li>
+          <li><code>Scheduled tasks</code><br>We fix last night's top error by morning.</li>
+          <li><code>Review</code><br>We catch a refund bug the tests missed.</li></ul></div>
+        <div class="plug"><b>4 · Plugin</b>: we bundle all of it, so the whole team gets the same Claude.</div>
+      </div>
+      <p>The three columns answer three questions in turn. <b>Orchestration</b> asks how to split work that's too big for one conversation. <b>Long-horizon tasks</b> asks how to trust Claude while it works for a long time without you watching. <b>Starts without you</b> asks why you should be the one who presses "start" at all. Part 4 then packs everything into one installable bundle, so the whole team gets the same setup.</p>
+      <p>Notice how each part leans on the one before it. The skeptic subagent from Part 1 becomes the test critic in Part 2. The fix-bug skill from Part 1 is what the 6 am scheduled task in Part 3 runs. And the hook from Part 2 is what makes that unattended run safe. Nobody learns these ten primitives in isolation, and the demos deliberately reuse each other.</p>
+      <div class="flow"><span class="box">Split the work<br><small>Part 1</small></span><span class="arrow">→</span><span class="box">Trust it to run long<br><small>Part 2</small></span><span class="arrow">→</span><span class="box">Let it start itself<br><small>Part 3</small></span><span class="arrow">→</span><span class="box">Share it with the team<br><small>Part 4</small></span></div>
+      <div class="say"><p>"Ten primitives sounds like a lot. Think of it as three questions. Can Claude handle more than fits in its head? Can it keep going without me? Can it start without me? Each part answers one question with three tools."</p></div>
+    </section>
+
+    <section class="seg" id="s4" data-min="5" data-title="Timetable">
+      <div class="stub"><div class="num">3</div><h2>The half-day timetable</h2><div class="info"><b>5 min</b>about 4 hours</div></div>
+      <table class="tt">
+        <tr><th>Time</th><th>Block</th><th>Page</th></tr>
+        <tr><td>0:00–0:30</td><td>Welcome, Encore, agenda, setup check</td><td>This page, segments 0–4</td></tr>
+        <tr><td>0:30–1:30</td><td>Part 1 · Orchestration: subagents, skills, dynamic workflows, SendMessage</td><td><a href="part1-orchestration.html" target="_blank" rel="noopener">Part 1</a> (60 min)</td></tr>
+        <tr><td>1:30–1:45</td><td>Break</td><td></td></tr>
+        <tr><td>1:45–2:45</td><td>Part 2 · Long-horizon tasks: tests, mutation testing, hooks, <code>/goal</code></td><td><a href="part2-long-horizon.html" target="_blank" rel="noopener">Part 2</a> (59 min)</td></tr>
+        <tr><td>2:45–2:55</td><td>Break</td><td></td></tr>
+        <tr><td>2:55–3:55</td><td>Part 3 · Starts without you: <code>claude -p</code>, scheduled tasks, <code>/code-review</code></td><td><a href="part3-starts-without-you.html" target="_blank" rel="noopener">Part 3</a> (58 min)</td></tr>
+        <tr><td>3:55–4:15</td><td>Part 4 · Plugin, recap quiz, questions</td><td>This page, segments 8–10</td></tr>
+      </table>
+      <details class="note"><summary>Facilitator notes</summary><p>Each part page runs to about an hour, demos included. If you run late, shorten the hands-on exercises first; they're the only blocks that don't carry slide content. Don't cut the "test the tests" segment in Part 2 or the refund review in Part 3: those are the two biggest "aha" moments of the day.</p></details>
+    </section>
+
+    <section class="seg" id="s5" data-min="5" data-title="Setup checklist">
+      <div class="stub"><div class="num">4</div><h2>Before you start: setup checklist</h2><div class="info"><b>5 min</b>do this the day before</div></div>
+      <p>The slides show live Claude Code sessions against a real Encore repository. Every demo assumes certain files exist. The three part pages repeat these in their facilitator notes; this is the full list in one place.</p>
+      <table>
+        <tr><th>Part</th><th>What the demos expect</th></tr>
+        <tr><td>All</td><td>Claude Code installed and signed in (<code>claude --version</code>), a recent version for workflows and <code>/goal</code>; Python 3 with <code>pytest</code>; a GitHub repo for Encore you can push to.</td></tr>
+        <tr><td>Part 1</td><td><code>encore/checkout.py</code> with the retry bug; payment logs with about 30 double charges; a week of commits (the slides name Leo on Dec 1 and Priya on Dec 4); <code>encore/routes/</code> with the eight routes and an <code>@owner_only</code> decorator; test users <code>ana</code> and <code>ben</code>.</td></tr>
+        <tr><td>Part 2</td><td><code>encore/pricing.py</code>, a <code>tests/</code> folder, <code>data/past_orders.jsonl</code> (past orders to replay) and a <code>PLAN.md</code> with the five to-do items.</td></tr>
+        <tr><td>Part 3</td><td><code>logs/errors.log</code>; the branches <code>partial-refunds</code> and <code>new-footer</code>; <code>jq</code> installed; the fix-bug skill and skeptic subagent from Part 1 committed and <b>pushed</b>, because a cloud run only sees what's in the repo.</td></tr>
+      </table>
+      <details class="note"><summary>Facilitator notes</summary><p>Commit hashes, line counts and token totals on the slides came from the original presenters' repo and won't match yours exactly. Say so up front: "Your numbers will differ; the shape of the result is what matters." Rehearse every demo once. Claude's wording changes from run to run.</p></details>
+    </section>
+
+    <section class="seg" id="s6" data-min="3" data-title="Part 1 overview">
+      <div class="stub" style="--part:var(--p1)"><div class="num">P1</div><h2>Part 1 · Orchestration</h2><div class="info"><b>60 min</b>slides 2–32</div></div>
+      <p>The double charge needs Claude to read about 111,000 tokens of logs, code and commits, far more than one session can hold without losing the plot. So the main session stops reading and starts leading. Three <b>subagents</b> (helper Claudes, each with a fresh, empty memory) read in parallel and send back twelve lines between them, and those twelve lines name the cause. Then we write our bug-fixing routine down once as a <b>skill</b>, so "can you fix it?" runs all four steps, including a skeptic who found two gaps after the tests had passed. Finally, a <b>dynamic workflow</b> (a small program Claude writes to coordinate many agents at once) sends 11 agents through every route and finds three confirmed security holes.</p>
+      <ul>
+        <li>Subagents answer <i>who</i> does the reading, skills answer <i>how</i> we work, and workflows answer <i>at what scale</i>.</li>
+        <li>Match the model to the job: Haiku gathers, Sonnet judges, Opus thinks hardest.</li>
+        <li>A skill's description is its trigger, and Claude interprets the steps. If a step must happen every single time, you need a hook (Part 2).</li>
+        <li>Workflows spend many more tokens and take no input while they run, so try one on a single folder first.</li>
+        <li>SendMessage lets named sessions pass short notes to each other.</li>
+      </ul>
+      <a class="go" href="part1-orchestration.html" target="_blank" rel="noopener">Open Part 1</a>
+    </section>
+
+    <section class="seg" id="s7" data-min="3" data-title="Part 2 overview">
+      <div class="stub" style="--part:var(--p2)"><div class="num">P2</div><h2>Part 2 · Long-horizon tasks</h2><div class="info"><b>59 min</b>slides 2–34</div></div>
+      <p>Small mistakes compound. If each step has a 1% chance of going wrong, only about 37% of 100-step runs stay right all the way through (0.99 to the power of 100 is about 0.37). So how long Claude can safely run depends on how well it checks itself. We build three checks before handing over a long job. <b>Tests</b> lock in what Encore's pricing does today, and <b>mutation testing</b> (deliberately breaking the code to see whether the tests notice) checks the tests themselves. A <b>hook</b>, a script Claude Code runs every time without exception, replays past orders and caught a $1 shipping change that would have repriced 335 old orders even though all 52 tests passed. Then <b>/goal</b> hands Claude a five-item list and keeps it going until a second model agrees the list is done.</p>
+      <ul>
+        <li>Passing tests aren't the same as good tests. The best checks come from something that didn't write the code.</li>
+        <li>CLAUDE.md is advice; a hook is enforcement. Exit code 0 lets an action through, exit code 2 blocks it and tells Claude why.</li>
+        <li><code>/goal</code> needs an end state, proof and a cap on turns, because its checker only reads the conversation.</li>
+        <li>The recipe for any long run: write the plan, build the net, guard the exit, set a goal and a cap.</li>
+      </ul>
+      <a class="go" href="part2-long-horizon.html" target="_blank" rel="noopener" style="background:var(--p2)">Open Part 2</a>
+    </section>
+
+    <section class="seg" id="s8" data-min="3" data-title="Part 3 overview">
+      <div class="stub" style="--part:var(--p3)"><div class="num">P3</div><h2>Part 3 · Starts without you</h2><div class="info"><b>58 min</b>slides 2–32</div></div>
+      <p>Last night 64 errors piled up in Encore's checkout log and a teammate pushed a refund feature, and nobody looked at either until 9 am. Part 3 changes who presses "start". <b><code>claude -p</code></b> is the same Claude as a single shell command: you pipe a log or a diff in, and it prints an answer (or JSON a script can act on) and exits. A <b>scheduled task</b> runs a saved prompt in the cloud at 6:07 every morning with your laptop closed; in the demo it fixed 39 promo-code errors and asked a question about a code it didn't recognise instead of guessing. <b><code>/code-review</code></b> reads a change with fresh eyes and caught a refund bug that paid back $440 on a $240 order, which every test had missed.</p>
+      <ul>
+        <li><code>claude -p</code> is the engine, scheduled tasks are the trigger, and <code>/code-review</code> is the gate.</li>
+        <li>Nobody is there to approve anything during an unattended run, so set the allowed tools and a budget up front, and treat piped text as untrusted.</li>
+        <li>An unattended prompt must stand on its own and say what to do when stuck.</li>
+        <li>Review runs in your session, in CI, or on every pull request. A person still merges.</li>
+      </ul>
+      <a class="go" href="part3-starts-without-you.html" target="_blank" rel="noopener" style="background:var(--p3)">Open Part 3</a>
+    </section>
+
+    <section class="seg" id="s9" data-min="12" data-title="Part 4 · Plugin">
+      <div class="stub"><div class="num">P4</div><h2>Part 4 · Plugin: the whole team gets the same Claude</h2><div class="info"><b>12 min</b>agenda + docs</div></div>
+      <div class="docs"><p>The original deck had no slides for Part 4, only the agenda line "We bundle all of it, so the whole team gets the same Claude." Everything below comes from Anthropic's plugin documentation: <a href="https://code.claude.com/docs/en/plugins">code.claude.com/docs/en/plugins</a>, plus the install, create, manifest and marketplace pages linked from it.</p></div>
+      <p>By now Encore's repo holds a skeptic subagent, a fix-bug skill, a saved route-audit workflow, a past-orders hook and a review setup. On your laptop they all work. But a new teammate who joins on Monday has none of them, and copying folders by hand is exactly the kind of chore that drifts out of date. A <b>plugin</b> solves this by packing all of those pieces into one folder that Claude Code installs as a single unit.</p>
+      <dl class="define"><span class="term">Plugin</span><dt>What it is</dt><dd>A folder of Claude Code pieces (skills, subagents, hooks, MCP servers and more) with a small manifest file that names it.</dd><dt>What it does</dt><dd>Claude Code installs, loads and versions everything in the folder as one unit. Picture a band's touring kit: instead of every crew member packing their own cables, one flight case holds the whole setup, labelled.</dd><dt>Why it exists</dt><dd>So every teammate gets the same Claude, with the same routines, checks and helpers, from one install command instead of a page of setup notes.</dd></dl>
+      <dl class="define"><span class="term">Marketplace</span><dt>What it is</dt><dd>A catalogue file (<code>.claude-plugin/marketplace.json</code>) that lists plugins and where to fetch each one. The docs call it "a catalog, not a hosted store."</dd><dt>What it does</dt><dd>It tells Claude Code which plugins exist and where they live: a Git repo, a URL or a local folder.</dd><dt>Why it exists</dt><dd>Teams need one place to publish their plugins and one command to find them.</dd></dl>
+      <h3>What goes inside</h3>
+      <p>Only the manifest lives in the hidden <code>.claude-plugin/</code> folder; everything else sits at the plugin's top level, in the same folder names you met in Parts 1 and 2:</p>
+<pre><code>encore-team/
+├── .claude-plugin/
+│   └── plugin.json        ← the manifest (only "name" is required)
+├── skills/fix-bug/SKILL.md ← Part 1 skill
+├── agents/skeptic.md       ← Part 1 subagent
+└── hooks/hooks.json        ← Part 2 hook</code></pre>
+<pre><code>{
+  "name": "encore-team",
+  "description": "Encore's shared Claude setup",
+  "version": "1.0.0",
+  "author": { "name": "Encore team" }
+}</code></pre>
+      <p>The name must be in kebab-case (lowercase words joined by hyphens) and it prefixes every skill, so the fix-bug skill becomes <code>/encore-team:fix-bug</code>. In practice, that prefix stops two plugins with a skill called <code>fix-bug</code> from clashing.</p>
+      <h3>Try it locally, then share it</h3>
+      <div class="show"><ol>
+        <li>Check the plugin is well formed.</li>
+        <li>Load it for one session without installing it.</li>
+        <li>Add a marketplace and install from it, at project scope so the whole repo gets it.</li>
+      </ol>
+<pre><code>claude plugin validate ./encore-team
+claude --plugin-dir ./encore-team
+claude plugin marketplace add ./my-marketplace
+claude plugin install encore-team@my-marketplace --scope project</code></pre>
+      <p>Inside a session, <code>/plugin</code> opens the plugin panel (its Discover tab lists what your marketplaces offer), and <code>/reload-plugins</code> picks up edits without a restart.</p></div>
+      <table>
+        <tr><th>Install scope</th><th>Where it's recorded</th><th>Who gets it</th></tr>
+        <tr><td>User</td><td><code>~/.claude/settings.json</code></td><td>You, in every project.</td></tr>
+        <tr><td>Project</td><td><code>.claude/settings.json</code> (committed)</td><td>Everyone in the repo. Each teammate still runs the install command once per clone, because the setting doesn't download the plugin itself.</td></tr>
+        <tr><td>Local</td><td><code>.claude/settings.local.json</code></td><td>You, in this repo only.</td></tr>
+      </table>
+      <div class="say"><p>"Everything we built today lives in a few folders. A plugin is a labelled box for those folders. One person builds the box, puts it in the team's catalogue, and from then on a new hire gets the skeptic, the fix-bug routine and the price-protection hook with one install command."</p></div>
+      <div class="ask"><p>A teammate installs the Encore plugin at project scope, but their colleague who pulled the repo sees no <code>/encore-team:fix-bug</code> command. Why?</p><details><summary>Answer</summary><p>Project scope records the plugin in the committed settings file, but it doesn't download it. The colleague still runs <code>claude plugin install encore-team@&lt;marketplace&gt; --scope project</code> once in their clone.</p></details></div>
+      <details class="note"><summary>Facilitator notes</summary><p>If time is short, show the folder tree and the four commands, and skip the scope table. One honest caveat: the docs we read didn't show the full JSON for registering a team marketplace automatically in settings (keys such as <code>extraKnownMarketplaces</code>), so don't demo that from memory.</p></details>
+    </section>
+
+    <section class="seg" id="s10" data-min="8" data-title="Recap quiz">
+      <div class="stub"><div class="num">5</div><h2>Recap: which primitive would you reach for?</h2><div class="info"><b>8 min</b>whole room</div></div>
+      <p>Read each situation aloud and let the room shout an answer before you reveal it.</p>
+      <div class="ask"><p>1. You need Claude to dig through 40 MB of logs, but you don't want the logs filling up your main conversation.</p><details><summary>Answer</summary><p>A <b>subagent</b>. It reads in its own fresh context and sends back a short summary.</p></details></div>
+      <div class="ask"><p>2. Your team always fixes bugs the same way: reproduce, write a failing test, fix, get a skeptic's review. You're tired of typing it out.</p><details><summary>Answer</summary><p>A <b>skill</b>. Write the routine once in <code>SKILL.md</code>; its description tells Claude when to use it.</p></details></div>
+      <div class="ask"><p>3. You want every one of 40 API routes checked for missing permission checks, with findings cross-checked.</p><details><summary>Answer</summary><p>A <b>dynamic workflow</b>: Claude writes a small script that fans out one agent per route and verifies what they find. Try it on one folder first.</p></details></div>
+      <div class="ask"><p>4. Claude keeps "fixing" failing tests by changing the tests.</p><details><summary>Answer</summary><p>Lock behaviour in with <b>tests</b> written before the change, use <b>mutation testing</b> to check the tests are any good, and add a <b>hook</b> that checks something Claude can't edit away, such as replaying past orders.</p></details></div>
+      <div class="ask"><p>5. A rule must hold every time, no exceptions: old orders never change price.</p><details><summary>Answer</summary><p>A <b>hook</b>. CLAUDE.md and skills are advice Claude interprets; a hook is a script Claude Code runs every time.</p></details></div>
+      <div class="ask"><p>6. You have five items in PLAN.md and want to go to lunch.</p><details><summary>Answer</summary><p><code>/goal</code>, with an end state, the proof you expect, and a cap on turns.</p></details></div>
+      <div class="ask"><p>7. You want CI to fail a build if Claude judges a diff risky.</p><details><summary>Answer</summary><p><code>claude -p</code> with <code>--output-format json</code> or <code>--json-schema</code>, so the script can read the verdict and set the exit code.</p></details></div>
+      <div class="ask"><p>8. Last night's top error should be fixed before the team arrives.</p><details><summary>Answer</summary><p>A <b>scheduled task</b> that runs in the cloud with your laptop closed, using a prompt that stands on its own and says what to do when stuck.</p></details></div>
+      <div class="ask"><p>9. A teammate's refund branch passes every test, and you still don't trust it.</p><details><summary>Answer</summary><p><code>/code-review</code>, which reads the change in its own context. Turn each finding into a test.</p></details></div>
+      <div class="ask"><p>10. A new hire should get all of the above on day one.</p><details><summary>Answer</summary><p>A <b>plugin</b>, installed from the team's marketplace at project scope.</p></details></div>
+    </section>
+
+    <section class="seg" id="s11" data-min="6" data-title="Shared glossary">
+      <div class="stub"><div class="num">6</div><h2>Shared glossary</h2><div class="info"><b>6 min</b>reference</div></div>
+      <p>Each part page ends with its own, longer glossary. These are the terms that come up in more than one part, or that people most often ask about.</p>
+      <table>
+        <tr><th>Term</th><th>Plain meaning</th><th>Part</th></tr>
+        <tr><td>Context window</td><td>Claude's working memory for one conversation. When it fills up, early details get crowded out.</td><td>All</td></tr>
+        <tr><td>Token</td><td>A chunk of text, roughly three-quarters of a word. Claude's memory and your bill are both counted in tokens.</td><td>All</td></tr>
+        <tr><td>Primitive</td><td>One basic Claude Code building block. The workshop teaches ten.</td><td>All</td></tr>
+        <tr><td>Orchestration</td><td>One main session leading the work and handing parts of it to helpers, like a conductor who doesn't play every instrument.</td><td>1</td></tr>
+        <tr><td>Subagent</td><td>A helper Claude with its own fresh memory, tools and model. It does one job and sends back only a summary.</td><td>1, 2</td></tr>
+        <tr><td>Skill</td><td>A written routine in a <code>SKILL.md</code> file. Claude reads only its description until the routine is needed, then follows the steps.</td><td>1, 3</td></tr>
+        <tr><td>Frontmatter</td><td>The short settings block between <code>---</code> lines at the top of a skill or agent file: its name, description and options.</td><td>1</td></tr>
+        <tr><td>Dynamic workflow</td><td>A small program Claude writes on the spot to run many agents at once: send work out, cross-check the results, combine them. It runs in the background and can be saved and rerun.</td><td>1</td></tr>
+        <tr><td>Fan-out</td><td>Sending the same kind of job to many agents at once, one per file or route, instead of doing them one by one.</td><td>1</td></tr>
+        <tr><td>SendMessage</td><td>A way for named Claude sessions on your machine to pass short text notes to each other.</td><td>1</td></tr>
+        <tr><td>Long-horizon task</td><td>A job long enough that Claude takes many steps without you checking each one.</td><td>2</td></tr>
+        <tr><td>Characterization test</td><td>A test that records what old code does today, right or wrong, so you notice if a change alters it.</td><td>2</td></tr>
+        <tr><td>Mutation testing</td><td>Deliberately breaking the code in small ways to check that the tests catch it. A "survivor" is a break the tests missed.</td><td>2</td></tr>
+        <tr><td>Hook</td><td>A script Claude Code runs automatically at a fixed moment (before a tool runs, after it, when Claude tries to stop). It runs every time, unlike advice.</td><td>2, 3</td></tr>
+        <tr><td>Exit code</td><td>The number a script returns when it ends. For hooks, 0 means "go ahead" and 2 means "block, here's why".</td><td>2, 3</td></tr>
+        <tr><td><code>/goal</code></td><td>Tells Claude to keep working until a condition is met. After every turn, a second model checks whether it's done.</td><td>2</td></tr>
+        <tr><td><code>claude -p</code></td><td>Print mode (also called headless mode): Claude as a one-shot shell command that reads input, prints an answer and exits.</td><td>3</td></tr>
+        <tr><td>Pipe (<code>|</code>)</td><td>Sends one command's output straight into the next command's input, like a hose between two taps.</td><td>3</td></tr>
+        <tr><td>JSON</td><td>A tidy text format of labelled fields that programs can read reliably.</td><td>3</td></tr>
+        <tr><td>CI</td><td>Continuous integration: a robot that runs checks on every code change before it's merged.</td><td>3</td></tr>
+        <tr><td>Cron</td><td>A compact way to write a repeating schedule, such as "7 minutes past 6, every day". Times without a time zone are in UTC.</td><td>3</td></tr>
+        <tr><td>Scheduled task</td><td>A saved prompt, repos and connectors that run in the cloud on a schedule or event, even with your laptop closed. It used to be called a routine.</td><td>3</td></tr>
+        <tr><td>Diff</td><td>The list of lines a change adds and removes.</td><td>3</td></tr>
+        <tr><td>Pull request (PR)</td><td>A request to merge a branch's changes, where teammates (and Claude) review them first.</td><td>3</td></tr>
+        <tr><td><code>/code-review</code></td><td>Claude reviews a change in its own context and lists findings by importance.</td><td>3</td></tr>
+        <tr><td>Plugin</td><td>A folder that bundles skills, agents, hooks and more into one installable unit.</td><td>4</td></tr>
+        <tr><td>Marketplace</td><td>A catalogue file listing plugins and where to fetch them.</td><td>4</td></tr>
+      </table>
+    </section>
+
+    <section class="seg" id="s12" data-min="5" data-title="Close & questions">
+      <div class="stub"><div class="num">7</div><h2>Close: back to the fans who paid twice</h2><div class="info"><b>5 min</b>questions</div></div>
+      <p>We started with one bug and one overloaded conversation. By the end of the afternoon, three helpers had found the double charge, a written routine had fixed it the way the team always fixes things, a hook was guarding the price of every past order, a 6 am run had cleared the overnight errors, and a review had caught a refund that paid out almost twice what the fan spent. None of those steps needed a cleverer prompt. Each one needed a primitive that took a job off the main conversation, or off you.</p>
+      <p>One caution belongs here, and the workshop said it best: a review that finds nothing doesn't prove there are no bugs, and a person still presses merge. "You're the last stop, where judgment lives."</p>
+      <div class="say"><p>"Pick one primitive to try at work this week. Not all ten. If you lose context a lot, start with a subagent. If you repeat the same instructions, write a skill. If you don't trust long runs, add one hook."</p></div>
+      <p>The fans got their money back. Claude, it turns out, works better with fewer things on its desk, just like the rest of us.</p>
+    </section>
+
+  </main>
+</div>
+<script>
+(()=>{
+  const segs=[...document.querySelectorAll('section.seg')];
+  const list=document.getElementById('setlist');let total=0;
+  segs.forEach(s=>{const m=+s.dataset.min||0;total+=m;const li=document.createElement('li');
+    li.innerHTML=`<a href="#${s.id}"><span>${s.dataset.title||s.querySelector('h2').textContent}</span></a>`;list.appendChild(li);});
+  document.getElementById('total').textContent=`Total ${Math.floor(total/60)}h ${String(total%60).padStart(2,'0')}m · ${segs.length} segments`;
+  const links=[...list.querySelectorAll('a')];
+  const mark=i=>{links.forEach((a,j)=>a.classList.toggle('on',i===j));segs.forEach((s,j)=>s.classList.toggle('current',i===j));};
+  let cur=0;const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!document.body.classList.contains('present')){cur=segs.indexOf(e.target);mark(cur);}})},{rootMargin:'-30% 0px -60% 0px'});
+  segs.forEach(s=>io.observe(s));
+  links.forEach((a,i)=>a.addEventListener('click',()=>{cur=i;mark(i);}));
+  const toggle=(btn,cls,el=document.body)=>{const on=el.classList.toggle(cls);btn.setAttribute('aria-pressed',on);return on;};
+  const bP=document.getElementById('btnPresent'),bN=document.getElementById('btnNotes'),bD=document.getElementById('btnTheme'),bT=document.getElementById('btnTimer');
+  bP.onclick=()=>{toggle(bP,'present');mark(cur);scrollTo(0,0);};
+  bN.onclick=()=>toggle(bN,'notes');
+  const setTheme=t=>{document.documentElement.dataset.theme=t;bD.setAttribute('aria-pressed',t==='dark');localStorage.setItem('encore-theme',t);};
+  setTheme(localStorage.getItem('encore-theme')||'light');bD.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  let t0=null,tick=null;const tEl=document.getElementById('timer');
+  bT.onclick=()=>{if(tick){clearInterval(tick);tick=null;bT.textContent='Start timer';bT.setAttribute('aria-pressed',false);return;}
+    t0=Date.now()-(t0?0:0);tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tEl.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;},1000);bT.textContent='Stop timer';bT.setAttribute('aria-pressed',true);};
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+    if(e.key==='p'||e.key==='P')bP.click(); if(e.key==='n'||e.key==='N')bN.click(); if(e.key==='d'||e.key==='D')bD.click(); if(e.key==='t'||e.key==='T')bT.click();
+    if(document.body.classList.contains('present')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){cur=Math.max(0,Math.min(segs.length-1,cur+(e.key==='ArrowRight'?1:-1)));mark(cur);scrollTo(0,0);}});
+  /* collapsible sidebar: button or S key, remembered per browser */
+  const bS=document.getElementById('btnSide');
+  const setSide=min=>{document.body.classList.toggle('sb-min',min);bS.setAttribute('aria-expanded',!min);
+    const l=min?'Expand sidebar':'Collapse sidebar';bS.setAttribute('aria-label',l);bS.title=l+' (S)';try{localStorage.setItem('encore-sidebar',min?'min':'open');}catch(e){}};
+  try{setSide(localStorage.getItem('encore-sidebar')==='min');}catch(e){}
+  bS.onclick=()=>setSide(!document.body.classList.contains('sb-min'));
+  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='s'||e.key==='S')bS.click();});
+  /* slide images: click to enlarge, Esc or click to close */
+  const lb=document.createElement('div');lb.className='lightbox';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Enlarged slide');
+  lb.innerHTML='<div><img alt=""><p></p></div>';document.body.appendChild(lb);
+  let lbFrom=null;const lbClose=()=>{lb.classList.remove('open');if(lbFrom)lbFrom.focus();};
+  document.querySelectorAll('.shot .zoom').forEach(b=>b.addEventListener('click',()=>{const i=b.querySelector('img');
+    lb.querySelector('img').src=i.src;lb.querySelector('img').alt=i.alt;lb.querySelector('p').textContent=i.alt+'  ·  Esc or click to close';lbFrom=b;lb.classList.add('open');lb.tabIndex=-1;lb.focus();}));
+  lb.addEventListener('click',lbClose);
+  document.addEventListener('keydown',e=>{if(lb.classList.contains('open')&&e.key==='Escape'){e.preventDefault();lbClose();}},true);
+  /* page title: keep on one line, shrink to fit (max 48px, min 18px) */
+  const h1=document.querySelector('.hero h1');
+  const fitTitle=()=>{if(!h1)return;h1.style.fontSize='48px';const w=h1.clientWidth,sw=h1.scrollWidth;
+    if(sw>w)h1.style.fontSize=Math.max(18,Math.floor(48*w/sw*10)/10-0.5)+'px';};
+  if(h1){const titleRO=new ResizeObserver(fitTitle);titleRO.observe(h1);if(document.fonts)document.fonts.ready.then(fitTitle);}
+  /* code windows: detect language, highlight, add dots + tab + copy button */
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const R={
+    shell:[[/#(?!!).*$/,'c'],[/"(?:\\.|[^"\\])*"|'[^']*'/,'s'],[/(?:^|\$ |\| *|\$\()(?:claude|cat|cd|ls|git|python3|pytest|mkdir|jq|echo|curl|npm|grep|exit)\b/,'k'],[/(?:^| )--?[A-Za-z][\w-]*/,'v'],[/\$\w+|\$\{[^}]+\}/,'v']],
+    python:[[/#.*$/,'c'],[/"(?:\\.|[^"\\])*"|'[^']*'/,'s'],[/@[\w.]+/,'v'],[/\b(?:def|return|if|elif|else|for|in|import|from|as|and|or|not|None|True|False|class|with|try|except|raise|lambda|while|pass)\b/,'k'],[/\b\d+(?:\.\d+)?\b/,'v']],
+    json:[[/"(?:\\.|[^"\\])*"(?=\s*:)/,'v'],[/"(?:\\.|[^"\\])*"/,'s'],[/\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?\b/,'k']],
+    claude:[[/^\s*[❯>].*$/,'v'],[/^\s*[⎿└].*$/,'c'],[/^\s*\+.*$/,'a'],[/^\s*✓.*$/,'a'],[/(?:●|✗)\s*[\w-]+(?=\()/,'k'],[/^\s*●/,'k'],[/\*\s*Worked for.*$/,'c']],
+    markdown:[[/^---\s*$/,'c'],[/^[\w-]+:(?=\s)/,'v'],[/^#{1,6} .*$/,'k'],[/`[^`]+`/,'s']],
+    prompt:[[/^\s*\/[\w:-]+/,'k'],[/@[\w-]+/,'v'],[/<[^>\n]+>/,'s']],
+    files:[[/←.*$/,'c'],[/[\w.-]+\/(?=\s|$)/,'v'],[/[├└│─]+/,'c']],
+    log:[[/\b(?:ERROR|FATAL)\b/,'k'],[/\b(?:WARN|INFO)\b/,'v'],[/'[^']*'|"[^"]*"/,'s']],
+    text:[]
+  };
+  const LABEL={shell:'Shell',python:'Python',json:'JSON',claude:'Claude Code',markdown:'Markdown',prompt:'Prompt',files:'Files',log:'Log',text:'Text'};
+  const detect=t=>{const f=t.replace(/^\s+/,'');
+    if(/^[{\[]/.test(f))return'json';
+    if(/^\s*[●❯⎿✓✗]/m.test(f))return'claude';
+    if(/^(?:\$ |(?:cd|cat|ls|git|python3|mkdir|jq|npm|curl|claude|grep)\b|\w+=\$\()/.test(f))return'shell';
+    if(/^(?:\s*(?:def|import|from|class|if|for|return)\b|@\w+|\w+\s*=\s*\w|#\s.*\.py)/m.test(f))return'python';
+    if(/^---\s*$/m.test(f)||/^#{1,3} /m.test(f))return'markdown';
+    if(/[├└]──/.test(f))return'files';
+    if(/^(?:ERROR|WARN|INFO)\b/.test(f))return'log';
+    return'prompt';};
+  const hl=(t,lang)=>{const rules=R[lang]||[];if(!rules.length)return esc(t);
+    const big=new RegExp(rules.map(r=>'('+r[0].source+')').join('|'),'gm');let out='',last=0,m;
+    while((m=big.exec(t))){if(m[0]===''){big.lastIndex++;continue;}const i=m.slice(1).findIndex(x=>x!==undefined);
+      out+=esc(t.slice(last,m.index))+'<span class="t-'+rules[i][1]+'">'+esc(m[0])+'</span>';last=m.index+m[0].length;}
+    return out+esc(t.slice(last));};
+  const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+  const ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  document.querySelectorAll('pre').forEach(p=>{
+    const code=p.querySelector('code')||p;const raw=code.textContent.replace(/\n$/,'');
+    const lang=p.dataset.lang||detect(raw);
+    code.innerHTML=hl(raw,lang);
+    const win=document.createElement('div');win.className='codewin'+(/^(?:prompt|claude|text|log)$/.test(lang)?' wrap':'');
+    win.innerHTML='<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab">'+esc(p.dataset.label||LABEL[lang]||lang)+'</span><button class="copy" type="button" aria-label="Copy code" title="Copy">'+ICON_COPY+'</button></div>';
+    p.replaceWith(win);win.appendChild(p);
+    const b=win.querySelector('.copy');
+    b.onclick=()=>{navigator.clipboard.writeText(raw).then(()=>{b.innerHTML=ICON_OK;b.classList.add('ok');b.setAttribute('aria-label','Copied');setTimeout(()=>{b.innerHTML=ICON_COPY;b.classList.remove('ok');b.setAttribute('aria-label','Copy code');},1400);}).catch(()=>{});};
+  });
+})();
+</script>
+</body>
+</html>

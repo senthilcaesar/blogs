@@ -434,6 +434,29 @@ export const posts = [
     },
   },
   {
+    title: 'Encore: An Advanced Claude Code Workshop',
+    slug: 'claude-code-workshop',
+    category: 'AI',
+    tags: ['ai', 'claude-code', 'workshop', 'subagents', 'hooks', 'skills', 'automation'],
+    excerpt:
+      'A half-day, hands-on Claude Code workshop that chases one double-charge bug through ten features, from subagents to work that starts without you.',
+    image: imageUrl('claude-code-workshop-cover.png'),
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/claude-code-workshop',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Claude Code Workshop',
+      summary:
+        'A half-day, hands-on Claude Code workshop that chases one double-charge bug through ten features, from subagents to work that starts without you.',
+    },
+  },
+  {
     title: 'Traces: The New Type of Data for AI Agents',
     slug: 'traces',
     category: 'AI',

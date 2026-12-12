@@ -4794,3 +4794,27 @@ body[data-theme='dark'] .highlight-cyan {
     animation: none;
   }
 }
+
+/* Claude Code workshop post: boxed list of the three parts, shadow falls to the bottom and right */
+.workshop-parts-box {
+  background: #f4f4f5;
+  border: 1px solid #e2e2e5;
+  border-radius: var(--radius-sm, 12px);
+  padding: 0.75rem 1.5rem;
+  margin: 0.75rem 0 1.25rem;
+  box-shadow:
+    4px 4px 0 rgba(120, 120, 120, 0.12),
+    6px 8px 18px rgba(120, 120, 120, 0.14);
+}
+
+.workshop-parts-box ul {
+  margin: 0;
+}
+
+body[data-theme='dark'] .workshop-parts-box {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    4px 4px 0 rgba(0, 0, 0, 0.25),
+    6px 8px 18px rgba(0, 0, 0, 0.35);
+}
