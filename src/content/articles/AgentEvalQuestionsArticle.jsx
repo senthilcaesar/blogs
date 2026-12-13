@@ -51,6 +51,11 @@ export function AgentEvalQuestionsArticle() {
           your agent handles real user input. And when something fails in production, you can
           add it as an example to your offline dataset.
         </p>
+        <p>
+          Each kind of eval catches something the other misses. Teams that run both can check a
+          change before release and see how it holds up afterward. And ideally, they feed what
+          they find in production back into their offline tests, so the agents keep improving.
+        </p>
         </div>
       </section>
 
