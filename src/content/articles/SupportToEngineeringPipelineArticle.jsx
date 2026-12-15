@@ -29,7 +29,17 @@ const foundryQueryImg = new URL('../../../images/foundry-iq-query-flow.png', imp
 const fabricQueryImg = new URL('../../../images/fabric-iq-query-flow.png', import.meta.url).href;
 const demoSrc = `${import.meta.env.BASE_URL}demos/support-agent-pipeline/index.html`;
 
+const microsoftIqWorkshopPdf = new URL(
+  '../../../files/build-with-microsoft-iq-workshop.pdf',
+  import.meta.url,
+).href;
+
 const resources = [
+  {
+    label:
+      'Build with Microsoft IQ: A hands-on workshop for context-aware AI (PDF, Pamela Fox and Ayca Bas, Microsoft Ignite)',
+    href: microsoftIqWorkshopPdf,
+  },
   {
     label: 'What is Foundry IQ?',
     href: 'https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-foundry-iq',
