@@ -26,10 +26,22 @@ export function AgentEvalQuestionsArticle() {
           does during a single run or conversation, not just the final output.
         </p>
         <p>
+          An eval is a test that models take. It has three parts: realistic inputs, the answer
+          you expect for each, and a way to grade what each model returns. Each model runs your
+          prompt on every input. An input together with its expected answer makes a case, and
+          grading every case gives you a score.
+        </p>
+        <p>
           Read the traces to see what is going wrong, then pick one behavior to test. Start by
           building a small dataset with a handful of examples, run a baseline, and every time
           you find a new failure, add it to the dataset. Then fix the failure, run a new
           experiment, and verify that your fix works by comparing the results to your baseline.
+        </p>
+        <p>
+          A low eval score says a model got too many cases wrong, but not whether the model or
+          your prompt is to blame. Check the prompt first, because a bigger model raises the
+          price of every request you send after the switch. Changing the prompt takes a few
+          minutes, and you can test the change right away.
         </p>
         <p>Repeat that loop and you have a great starter eval suite.</p>
         </div>
@@ -64,6 +76,10 @@ export function AgentEvalQuestionsArticle() {
           <span className="aeq__num">3</span>How many types of agent evaluators are there?
         </h2>
         <div className="aeq__answer">
+        <p>
+          Anything that grades an answer is called a <mark className="aeq__mark">grader</mark>, whether it&rsquo;s code, a model,
+          or a person.
+        </p>
         <p>There are four main types:</p>
         <ul className="bullet-list">
           <li>
@@ -72,7 +88,8 @@ export function AgentEvalQuestionsArticle() {
           </li>
           <li>
             <strong>LLM judges</strong> handle things code can&rsquo;t, like whether a reply
-            actually answers a user&rsquo;s question.
+            actually answers a user&rsquo;s question. An LLM judge is a second model that checks
+            an answer and decides whether it&rsquo;s right.
           </li>
           <li>
             <strong>Human review</strong> is slower, but it&rsquo;s a necessary step in your
@@ -133,6 +150,11 @@ export function AgentEvalQuestionsArticle() {
           way to go. Some examples would be &ldquo;Is this response under 200 words?&rdquo; or
           &ldquo;Did the agent call the search tool?&rdquo; Code is fast, cheap, and gives you
           the same result every time.
+        </p>
+        <p>
+          Cases whose expected answers a person has written down are called a labeled set.
+          Write each expected answer yourself, from the report, before any model runs. The code
+          grader compares the models&rsquo; answers against them.
         </p>
         <p>
           Save LLM judges for things that need some judgment, like whether a reply is clear or
@@ -225,6 +247,15 @@ export function AgentEvalQuestionsArticle() {
           color: var(--text-soft);
         }
         .aeq .bullet-list { margin-top: 0.75rem; }
+        .aeq__mark {
+          background: #e3f4e6;
+          color: inherit;
+          padding: 0.05rem 0.3rem;
+          border-radius: 4px;
+        }
+        body:not([data-theme='light']) .aeq__mark {
+          background: rgba(74, 222, 128, 0.15);
+        }
         .aeq__answer {
           margin-top: 1rem;
           padding: 1.1rem 1.35rem;
