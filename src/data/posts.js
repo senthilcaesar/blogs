@@ -1,7 +1,9 @@
 const imageUrl = (fileName) =>
   new URL(`../../images/${fileName}`, import.meta.url).href;
 
-export const posts = [
+// Every post, archived ones included. Archived posts leave the home page,
+// search and counts, but their article pages still open from old links.
+const allPosts = [
   {
     title: '8 Agent Eval Questions',
     slug: '8-agent-eval-questions',
@@ -777,6 +779,7 @@ export const posts = [
   {
     title: 'Five Agentic Coding Frameworks, Explained for Beginners',
     slug: 'agentic-coding-frameworks-for-beginners',
+    archived: true,
     category: 'AI',
     tags: ['ai', 'claude-code', 'agents', 'frameworks', 'spec-driven-development', 'tutorial'],
     excerpt:
@@ -1422,4 +1425,6 @@ export const posts = [
   },
 ];
 
-export const localPosts = posts.filter((post) => post.type === 'local');
+export const posts = allPosts.filter((post) => !post.archived);
+
+export const localPosts = allPosts.filter((post) => post.type === 'local');
