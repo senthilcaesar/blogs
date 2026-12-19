@@ -80,8 +80,7 @@ const allPosts = [
     tags: ['neo4j', 'graph', 'cypher', 'database', 'auradb'],
     excerpt:
       'A hands-on walkthrough to getting started with Neo4j AuraDB: provisioning a free instance, importing graph datasets with AI, querying with Cypher, visualizing with Bloom, and building Dashboards.',
-    image: imageUrl('workshop.jpg'),
-    imageFit: 'contain',
+    image: imageUrl('neo4j-workshop-cover.webp'),
     date: 'Sep 2026',
     priority: 'High',
     type: 'local',
@@ -251,7 +250,7 @@ const allPosts = [
     tags: ['ai', 'claude-code', 'claude-md', 'memory', 'context-engineering'],
     excerpt:
       'One of the most useful features in Claude Code is the CLAUDE.md file. It gives Claude Code persistent memory about your project.',
-    image: imageUrl('claude-md.png'),
+    image: imageUrl('claude-md-cover.webp'),
     date: 'Nov 2026',
     priority: 'High',
     type: 'local',
