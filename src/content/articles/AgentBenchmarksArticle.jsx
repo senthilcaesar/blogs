@@ -5,6 +5,11 @@ import {
   VersionScoresDiagram,
 } from './AgentBenchmarksDiagrams';
 
+const runTraceThreadImg = new URL(
+  '../../../images/agent-benchmarks-run-trace-thread.webp',
+  import.meta.url,
+).href;
+
 export function AgentBenchmarksArticle() {
   return (
     <>
@@ -125,6 +130,42 @@ export function AgentBenchmarksArticle() {
           <mark>The benchmark score shows you whether each step moved you forward.</mark> We call
           this &ldquo;Hill Climbing&rdquo; and it is a core part of Eval driven development.
         </p>
+      </section>
+
+      <section className="article-panel">
+        <div className="ab-refresher">
+          <p>A quick refresher on what LangSmith captures:</p>
+          <ul className="bullet-list">
+            <li>
+              A <strong>run</strong> is a single step, like one model call or tool call.
+            </li>
+            <li>
+              A <strong>trace</strong> is one complete pass through the agent, from the
+              traveler&rsquo;s message to the final reply. It records every model and tool call in
+              sequence, along with their inputs and outputs.
+            </li>
+            <li>
+              A <strong>thread</strong> is a conversation. Each message the traveler sends produces
+              a new trace, and those traces share a thread.
+            </li>
+          </ul>
+        </div>
+        <img
+          src={runTraceThreadImg}
+          alt="Three panels from a travel assistant in LangSmith. Run: a single book_flight tool call. Trace: one pass through the agent, with model calls, search_flights and book_flight nested under it. Thread: three traveler messages, each its own trace, grouped into one conversation."
+          style={{
+            display: 'block',
+            position: 'relative',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 'min(calc(100vw - 2rem), calc(100% + 12rem))',
+            maxWidth: 'none',
+            height: 'auto',
+            margin: '1.5rem 0',
+            borderRadius: '16px',
+            border: '1px solid var(--border)',
+          }}
+        />
       </section>
 
       <section className="article-panel">

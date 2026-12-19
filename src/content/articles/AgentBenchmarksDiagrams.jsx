@@ -156,6 +156,16 @@ export function AgentBenchmarksDiagramStyles() {
         border-radius: 16px;
         font-family: var(--font-article);
       }
+      .ab-refresher {
+        margin: 1.25rem 0;
+        padding: 1.1rem 1.4rem;
+        background: color-mix(in srgb, #7dd3fc 14%, var(--surface-strong));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 5px 5px 12px -6px rgba(0, 0, 0, 0.22);
+      }
+      .ab-refresher > p { margin-top: 0; }
+      .ab-refresher > ul { margin-bottom: 0; }
       .abd-line {
         fill: none;
         stroke: var(--text-muted);
