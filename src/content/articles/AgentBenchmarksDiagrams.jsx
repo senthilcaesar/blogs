@@ -165,6 +165,13 @@ export function AgentBenchmarksDiagramStyles() {
         box-shadow: 5px 5px 12px -6px rgba(0, 0, 0, 0.22);
       }
       .ab-refresher > p { margin-top: 0; }
+      .ab-eval-highlight {
+        background: color-mix(in srgb, #facc15 24%, transparent);
+        padding: 0.12em 0.3em;
+        border-radius: 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
       .ab-refresher > ul { margin-bottom: 0; }
       .abd-line {
         fill: none;

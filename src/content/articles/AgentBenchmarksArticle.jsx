@@ -128,7 +128,11 @@ export function AgentBenchmarksArticle() {
         <HillClimbLoopDiagram />
         <p>
           <mark>The benchmark score shows you whether each step moved you forward.</mark> We call
-          this &ldquo;Hill Climbing&rdquo; and it is a core part of Eval driven development.
+          this &ldquo;Hill Climbing&rdquo; and it is a core part of Eval driven development.{' '}
+          <span className="ab-eval-highlight">
+            <strong>What an Eval Does:</strong> An eval scores a run of your agent against
+            criteria you define.
+          </span>
         </p>
       </section>
 

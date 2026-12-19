@@ -1,5 +1,10 @@
 import { Link } from 'react-router-dom';
 
+const feedbackLoopImg = new URL(
+  '../../../images/agent-eval-online-offline-loop.webp',
+  import.meta.url,
+).href;
+
 const link = (href, label = href) => (
   <a href={href} target="_blank" rel="noreferrer">
     {label}
@@ -70,6 +75,19 @@ export function AgentEvalQuestionsArticle() {
           change before release and see how it holds up afterward. And ideally, they feed what
           they find in production back into their offline tests, so the agents keep improving.
         </p>
+        <p>Offline and online evals connect the stages into a feedback loop.</p>
+        <img
+          src={feedbackLoopImg}
+          alt="A feedback loop: production conversations are scored by online evals; a failure found becomes a new offline example in the dataset; offline evals check the fix; the fix ships back to production."
+          style={{
+            display: 'block',
+            width: '100%',
+            height: 'auto',
+            marginTop: '1rem',
+            borderRadius: '10px',
+            border: '1px solid var(--border)',
+          }}
+        />
         </div>
       </section>
 
@@ -179,9 +197,20 @@ export function AgentEvalQuestionsArticle() {
         <p>
           LangSmith has prebuilt LLM evaluator templates for things like hallucination or
           leaking personal info, and you can tweak them for your agent. There are also
-          open-source packages for evaluation. If you use a coding agent like Claude Code,
-          LangChain&rsquo;s Eval Engineering Skill can help you write evals too. And LangSmith
-          Engine can turn issues it finds in your traces into dataset examples for you.
+          open-source packages for evaluation. And LangSmith Engine can turn issues it finds in
+          your traces into dataset examples for you.
+        </p>
+        <p>
+          Coding agents like Claude Code or Codex can help write evals. With the{' '}
+          {link(
+            'https://www.langchain.com/blog/towards-automating-eval-engineering',
+            'Eval Engineering Skill',
+          )}
+          , you point the coding agent at your repo and traces, and it drafts evals for you.
+        </p>
+        <p>
+          A coding agent can speed up the writing, but you still decide what to evaluate and
+          whether each eval grades runs the way you would.
         </p>
         <p>{link('https://github.com/langchain-ai/langchain-skills')}</p>
         </div>
