@@ -5,6 +5,28 @@ const imageUrl = (fileName) =>
 // search and counts, but their article pages still open from old links.
 const allPosts = [
   {
+    title: 'What is a benchmark?',
+    slug: 'what-is-a-benchmark',
+    category: 'AI',
+    tags: ['benchmarks', 'langchain', 'langsmith', 'ai', 'agents', 'evals', 'harbor'],
+    excerpt: 'A benchmark is composed of a set of tasks.',
+    image: imageUrl('agent-benchmarks.webp'),
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/what-is-a-benchmark',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Agent Benchmarks',
+      summary:
+        'You\u2019ve probably seen benchmark scores used to compare models and agents.',
+    },
+  },
+  {
     title: '8 Agent Eval Questions',
     slug: '8-agent-eval-questions',
     category: 'AI',

@@ -54,11 +54,13 @@ import { FirstAiAgentTeamArticle } from './FirstAiAgentTeamArticle';
 import { TerminologiesArticle } from './TerminologiesArticle';
 import { BuildingSharedMeaningArticle } from './BuildingSharedMeaningArticle';
 import { AgentEvalQuestionsArticle } from './AgentEvalQuestionsArticle';
+import { AgentBenchmarksArticle } from './AgentBenchmarksArticle';
 import { ClaudeCodeWorkshopArticle } from './ClaudeCodeWorkshopArticle';
 
 export const articleRegistry = {
   'claude-code-workshop': ClaudeCodeWorkshopArticle,
   '8-agent-eval-questions': AgentEvalQuestionsArticle,
+  'what-is-a-benchmark': AgentBenchmarksArticle,
   'factory-electrification-agentic-ai': FactoryElectrificationAgenticAiArticle,
   'building-shared-meaning': BuildingSharedMeaningArticle,
   terminologies: TerminologiesArticle,

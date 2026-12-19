@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 const link = (href, label = href) => (
   <a href={href} target="_blank" rel="noreferrer">
     {label}
@@ -116,6 +118,12 @@ export function AgentEvalQuestionsArticle() {
           see if the fix actually worked.
         </p>
         <p>So every benchmark is an eval, but not every eval is a benchmark.</p>
+        <p>
+          For more on benchmarks, see{' '}
+          <Link to="/posts/what-is-a-benchmark" target="_blank" rel="noreferrer">
+            What is a benchmark?
+          </Link>
+        </p>
         </div>
       </section>
 
