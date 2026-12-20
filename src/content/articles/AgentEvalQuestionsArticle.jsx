@@ -121,6 +121,12 @@ export function AgentEvalQuestionsArticle() {
             when you&rsquo;re picking between two prompts or models.
           </li>
         </ul>
+        <p>
+          For more on evaluator types, see{' '}
+          <Link to="/posts/agent-evaluator-types" target="_blank" rel="noreferrer">
+            Agent Evaluator Types
+          </Link>
+        </p>
         </div>
       </section>
 

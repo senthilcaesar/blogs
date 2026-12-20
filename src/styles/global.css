@@ -2191,6 +2191,31 @@ body[data-theme='dark'] .tech-card--lime {
   background: color-mix(in srgb, var(--text-muted) 9%, transparent);
 }
 
+/* Opt-in: a larger table for many columns. It grows past the reading
+   column on large screens, centred, and uses bigger text. */
+.article-content .table-wrap--large {
+  width: max(100%, min(1180px, calc(100vw - 48px)));
+  margin-left: calc((100% - max(100%, min(1180px, calc(100vw - 48px)))) / 2);
+}
+
+.table-wrap--large table {
+  font-size: 1.12rem;
+}
+
+.table-wrap--large td:first-child {
+  white-space: nowrap;
+}
+
+.table-wrap--large th {
+  font-size: 0.82rem;
+  padding: 14px 22px;
+}
+
+.table-wrap--large td {
+  padding: 16px 22px;
+  line-height: 1.65;
+}
+
 /* Step map — three labelled columns; the top rule echoes who leads */
 .step-map {
   display: grid;
@@ -4262,6 +4287,16 @@ body[data-theme='dark'] .tab-card__tab:hover::before {
 
 .dash-list li::marker {
   content: '-  ';
+}
+
+/* Opt-in: example questions in a muted teal, set apart from body text */
+.dash-list--questions li {
+  color: #2f6f73;
+  font-weight: 700;
+}
+
+body[data-theme='dark'] .dash-list--questions li {
+  color: #81c8be; /* Teal */
 }
 
 /* Hover / focus pop-up explaining a term */

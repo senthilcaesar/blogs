@@ -1,3 +1,4 @@
+import { AgentEvaluatorTypesArticle } from './AgentEvaluatorTypesArticle';
 import { FactoryElectrificationAgenticAiArticle } from './FactoryElectrificationAgenticAiArticle';
 import { DeliveryMethodologyArticle } from './DeliveryMethodologyArticle';
 import { ExpressingThoughtsClearlyArticle } from './ExpressingThoughtsClearlyArticle';
@@ -120,4 +121,5 @@ export const articleRegistry = {
   'structured-formats-for-effective-ai-agent-skills': StructuredAiSkillsArticle,
   'writing-your-first-skill-md-file': FirstSkillMdArticle,
   'agent-evaluations-foundations': AgentEvaluationsArticle,
+  'agent-evaluator-types': AgentEvaluatorTypesArticle,
 };

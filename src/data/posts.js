@@ -5,6 +5,28 @@ const imageUrl = (fileName) =>
 // search and counts, but their article pages still open from old links.
 const allPosts = [
   {
+    title: 'Agent Evaluator Types',
+    slug: 'agent-evaluator-types',
+    category: 'AI',
+    tags: ['ai', 'agents', 'evals', 'llm-as-judge', 'human-review', 'decision-models'],
+    excerpt: 'An evaluator scores live runs of your agent.',
+    image: imageUrl('agent-evaluator-types.webp'),
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/agent-evaluator-types',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'AI Architecture Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Agent Evals',
+      summary:
+        'As a rule of thumb, use code where you can, a model judge where you can\u2019t, and humans to check both.',
+    },
+  },
+  {
     title: 'What is a benchmark?',
     slug: 'what-is-a-benchmark',
     category: 'AI',
