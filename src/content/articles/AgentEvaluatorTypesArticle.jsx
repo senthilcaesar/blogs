@@ -23,6 +23,206 @@ const evaluatorRows = [
   },
 ];
 
+const changeBricks = [
+  {
+    label: 'A new system prompt',
+    icon: (
+      <>
+        <path d="M7 3h7l5 5v13H7z" />
+        <path d="M14 3v5h5" />
+        <path d="M10 13h6M10 17h4" />
+      </>
+    ),
+  },
+  {
+    label: 'A different model',
+    icon: (
+      <>
+        <rect x="6" y="6" width="12" height="12" rx="2" />
+        <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" />
+        <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" />
+      </>
+    ),
+  },
+  {
+    label: 'New or changed tools',
+    icon: (
+      <path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
+    ),
+  },
+];
+
+function ChangeBricks() {
+  return (
+    <div className="change-bricks">
+      <ul className="change-bricks__row">
+        {changeBricks.map((brick) => (
+          <li key={brick.label} className="change-brick">
+            <svg
+              className="change-brick__icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {brick.icon}
+            </svg>
+            <span className="change-brick__label">{brick.label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="change-bricks__base" aria-hidden="true" />
+      <style>{`
+        /* 3D slabs: the depth is a stack of offset shadows, one per pixel,
+           running up and to the left. Shadows follow border-radius, so
+           every edge of the slab, front and back, stays a smooth curve. */
+        .change-bricks {
+          margin: 2.25rem 0 2.25rem;
+          padding-left: 18px;
+        }
+        .change-bricks ul.change-bricks__row {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 24px;
+          /* Set the bricks back on the base's top surface */
+          margin: 0 0 6px;
+          padding: 0 20px 0 26px;
+          list-style: none;
+        }
+        .change-bricks li.change-brick {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin: 0;
+          padding: 26px 16px;
+          border: 1px solid #d3d7dd;
+          border-radius: 14px;
+          background: linear-gradient(180deg, #fdfdfe 0%, #eceef1 100%);
+          box-shadow:
+            -1px -1px 0 #d9dce1,
+            -2px -2px 0 #d6dadf,
+            -3px -3px 0 #d4d7dd,
+            -4px -4px 0 #d1d5da,
+            -5px -5px 0 #ced2d8,
+            -6px -6px 0 #ccd0d6,
+            -7px -7px 0 #c9cdd4,
+            -8px -8px 0 #c7cbd2,
+            -9px -9px 0 #c4c8d0,
+            -10px -10px 0 #c1c6cd,
+            -11px -11px 0 #bfc3cb,
+            -12px -12px 0 #bcc1c9,
+            inset 0 1px 0 #ffffff,
+            -2px 6px 14px -6px rgba(40, 48, 60, 0.3);
+          color: #2f3338;
+        }
+        .change-brick__icon {
+          flex: none;
+          width: 32px;
+          height: 32px;
+          color: #3c4148;
+        }
+        .change-brick__label {
+          font-weight: 700;
+          font-size: 1.02rem;
+          line-height: 1.35;
+          white-space: nowrap;
+        }
+        .change-bricks__base {
+          position: relative;
+          z-index: 0;
+          height: 20px;
+          border: 1px solid #c9cdd4;
+          border-radius: 12px;
+          background: linear-gradient(180deg, #e6e8ec 0%, #d3d7dc 100%);
+          box-shadow:
+            -1px -1px 0 #dde0e5,
+            -2px -2px 0 #dbdee3,
+            -3px -3px 0 #d8dce1,
+            -4px -4px 0 #d6dadf,
+            -5px -5px 0 #d4d8dd,
+            -6px -6px 0 #d2d5dc,
+            -7px -7px 0 #cfd3da,
+            -8px -8px 0 #cdd1d8,
+            -9px -9px 0 #cbcfd6,
+            -10px -10px 0 #c8cdd4,
+            -11px -11px 0 #c6cbd2,
+            -12px -12px 0 #c4c9d0,
+            -13px -13px 0 #c1c7ce,
+            -14px -14px 0 #bfc4cd,
+            -15px -15px 0 #bdc2cb,
+            -16px -16px 0 #bbc0c9,
+            -17px -17px 0 #b8bec7,
+            -18px -18px 0 #b6bcc5,
+            inset 0 1px 0 #ffffff,
+            0 6px 14px -4px rgba(96, 165, 250, 0.4);
+        }
+
+        body[data-theme='dark'] .change-bricks li.change-brick {
+          border-color: #626880;
+          background: linear-gradient(180deg, #555b72 0%, #474c62 100%);
+          box-shadow:
+            -1px -1px 0 #3f4457,
+            -2px -2px 0 #3e4255,
+            -3px -3px 0 #3c4154,
+            -4px -4px 0 #3b3f52,
+            -5px -5px 0 #393e50,
+            -6px -6px 0 #383c4e,
+            -7px -7px 0 #363b4d,
+            -8px -8px 0 #35394b,
+            -9px -9px 0 #333849,
+            -10px -10px 0 #323647,
+            -11px -11px 0 #303546,
+            -12px -12px 0 #2f3344,
+            inset 0 1px 0 rgba(255, 255, 255, 0.06),
+            -2px 6px 14px -6px rgba(0, 0, 0, 0.5);
+          color: #c6d0f5;
+        }
+        body[data-theme='dark'] .change-brick__icon {
+          color: #b5bfe2;
+        }
+        body[data-theme='dark'] .change-bricks__base {
+          border-color: #51576d;
+          background: linear-gradient(180deg, #454a5f 0%, #3a3e51 100%);
+          box-shadow:
+            -1px -1px 0 #3a3e51,
+            -2px -2px 0 #393d50,
+            -3px -3px 0 #383c4f,
+            -4px -4px 0 #373b4d,
+            -5px -5px 0 #363a4c,
+            -6px -6px 0 #35394b,
+            -7px -7px 0 #34384a,
+            -8px -8px 0 #333748,
+            -9px -9px 0 #323647,
+            -10px -10px 0 #313446,
+            -11px -11px 0 #303345,
+            -12px -12px 0 #2f3243,
+            -13px -13px 0 #2e3142,
+            -14px -14px 0 #2d3041,
+            -15px -15px 0 #2c2f40,
+            -16px -16px 0 #2b2e3e,
+            -17px -17px 0 #2a2d3d,
+            -18px -18px 0 #292c3c,
+            inset 0 1px 0 rgba(255, 255, 255, 0.05),
+            0 6px 14px -4px rgba(140, 170, 238, 0.32);
+        }
+
+        /* Narrow screens: one brick per layer, a short stack on the base */
+        @media (max-width: 860px) {
+          .change-bricks ul.change-bricks__row {
+            grid-template-columns: 1fr;
+            gap: 20px;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}
+
 export function AgentEvaluatorTypesArticle() {
   return (
     <>
@@ -122,6 +322,12 @@ export function AgentEvaluatorTypesArticle() {
           As a rule of thumb, use code where you can, a model judge where you can&rsquo;t, and
           humans to check both.
         </p>
+        <p>
+          Once you have evaluators, you can run two versions of the agent on the same dataset and
+          compare their scores side by side. That&rsquo;s how you measure whether a change helped.
+          Comparing experiments works for any change to your agent, like:
+        </p>
+        <ChangeBricks />
       </section>
 
       <section className="article-panel">
