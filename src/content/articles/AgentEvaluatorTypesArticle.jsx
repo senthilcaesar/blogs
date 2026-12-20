@@ -223,6 +223,15 @@ function ChangeBricks() {
   );
 }
 
+function HandCheck() {
+  return (
+    <svg className="sticky-note__svg-check" viewBox="0 0 34 30" aria-hidden="true">
+      <path d="M3 8.5 L22.5 7.8 L23 27 L3.6 27.4 Z" />
+      <path d="M7 16.5 C9 18 10.5 20.5 11.8 23.5 C15.5 15 21 7.5 31 2" />
+    </svg>
+  );
+}
+
 export function AgentEvaluatorTypesArticle() {
   return (
     <>
@@ -307,13 +316,105 @@ export function AgentEvaluatorTypesArticle() {
           <li>
             <strong>LLM judges</strong> use a general-purpose model like gpt-5.5. They can grade
             almost any question and explain their reasoning.
+            <div className="judge-score-box">
+              <h3 id="ways-a-judge-can-score">Ways a Judge Can Score</h3>
+              <ul className="bullet-list">
+                <li>
+                  <strong>Boolean:</strong> pass or fail. For example, &ldquo;Does the recommended
+                  flight get the traveler there in time?&rdquo;
+                </li>
+                <li>
+                  <strong>Categorical:</strong> pick one label. For example, &ldquo;Is the reply&rsquo;s
+                  tone friendly, neutral, or rude?&rdquo;
+                </li>
+                <li>
+                  <strong>Continuous:</strong> a number on a scale. For example, &ldquo;Rate helpfulness
+                  from 1 to 10.&rdquo;
+                </li>
+              </ul>
+              <p>
+                It is recommended to use a boolean scale when the question allows it. A pass or fail
+                makes it clear which results need a closer look.
+              </p>
+            </div>
           </li>
           <li>
             <strong>Decision models</strong> like Jev return a typed answer, such as a score or a
             label, with no reasoning. They&rsquo;re much faster and cheaper, which matters when
             you grade a lot of runs.
+            <p style={{ marginTop: '0.75rem' }}>
+              In this lesson we use Jev, TypeSafe&rsquo;s decision model. It can answer three kinds
+              of questions:
+            </p>
+            <div
+              className="table-wrap table-wrap--shaded-head table-wrap--big-text"
+              style={{ marginTop: '0.75rem' }}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Question type</th>
+                    <th>Returns</th>
+                    <th>Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <strong>Bool (yes/no)</strong>
+                    </td>
+                    <td>A score from 0 to 1</td>
+                    <td>Does the recommended flight get the traveler there in time?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Choice</strong>
+                    </td>
+                    <td>One label from a list</td>
+                    <td>
+                      How much time does the flight leave: under 1 hour, 1 to 2 hours, or over 2
+                      hours?
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Score</strong>
+                    </td>
+                    <td>A number on a scale</td>
+                    <td>How well does the answer fit the request, from 1 to 5?</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </li>
         </ul>
+        <aside
+          className="sticky-note sticky-note--svg-ticks"
+          aria-label="Note: LLM judge or decision model"
+        >
+          <div
+            className="sticky-note__paper"
+            style={{ fontSize: '1.45rem', lineHeight: 1.35, color: '#1f2a7a' }}
+          >
+            <ul className="sticky-note__checks" style={{ marginBottom: 0 }}>
+              <li>
+                <HandCheck />
+                <span>
+                  A traditional LLM judge can answer any question a decision model can, and it
+                  also explains its reasoning.
+                </span>
+              </li>
+              <li>
+                <HandCheck />
+                <span>
+                  A decision model is the cheaper, faster option when you don&rsquo;t need that
+                  explanation.
+                </span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
       </section>
 
       <section className="article-panel">
@@ -359,6 +460,33 @@ export function AgentEvaluatorTypesArticle() {
               rel="noreferrer"
             >
               https://docs.langchain.com/langsmith/evaluation-concepts
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.langchain.com/blog/what-is-eval-driven-development"
+              target="_blank"
+              rel="noreferrer"
+            >
+              https://www.langchain.com/blog/what-is-eval-driven-development
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://docs.langchain.com/langsmith/llm-as-judge"
+              target="_blank"
+              rel="noreferrer"
+            >
+              https://docs.langchain.com/langsmith/llm-as-judge
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://docs.langchain.com/langsmith/llm-gateway-decision-models"
+              target="_blank"
+              rel="noreferrer"
+            >
+              https://docs.langchain.com/langsmith/llm-gateway-decision-models
             </a>
           </li>
         </ul>

@@ -2191,14 +2191,16 @@ body[data-theme='dark'] .tech-card--lime {
   background: color-mix(in srgb, var(--text-muted) 9%, transparent);
 }
 
-/* Opt-in: a larger table for many columns. It grows past the reading
-   column on large screens, centred, and uses bigger text. */
+/* Opt-in larger tables. --big-text gives a table bigger text and padding at
+   its normal width. --large does the same and also grows the table past the
+   reading column on large screens, centred, for tables with many columns. */
 .article-content .table-wrap--large {
   width: max(100%, min(1180px, calc(100vw - 48px)));
   margin-left: calc((100% - max(100%, min(1180px, calc(100vw - 48px)))) / 2);
 }
 
-.table-wrap--large table {
+.table-wrap--large table,
+.table-wrap--big-text table {
   font-size: 1.12rem;
 }
 
@@ -2206,14 +2208,22 @@ body[data-theme='dark'] .tech-card--lime {
   white-space: nowrap;
 }
 
-.table-wrap--large th {
+.table-wrap--large th,
+.table-wrap--big-text th {
   font-size: 0.82rem;
   padding: 14px 22px;
 }
 
-.table-wrap--large td {
+.table-wrap--large td,
+.table-wrap--big-text td {
   padding: 16px 22px;
   line-height: 1.65;
+}
+
+/* Short label columns stay on one line; the last column takes the wrap */
+.table-wrap--big-text th:not(:last-child),
+.table-wrap--big-text td:not(:last-child) {
+  white-space: nowrap;
 }
 
 /* Step map — three labelled columns; the top rule echoes who leads */
@@ -4299,6 +4309,34 @@ body[data-theme='dark'] .dash-list--questions li {
   color: #81c8be; /* Teal */
 }
 
+/* Boxed aside inside a list item or paragraph run */
+.judge-score-box {
+  margin: 0.85rem 0 0.5rem;
+  padding: 1rem 1.25rem;
+  background: #f3f7fb;
+  border: 1px solid #dfe8f1;
+  border-radius: 10px;
+}
+
+.article-content .judge-score-box h3,
+.article-panel .judge-score-box h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.judge-score-box .bullet-list {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.judge-score-box > :last-child {
+  margin-bottom: 0;
+}
+
+body[data-theme='dark'] .judge-score-box {
+  background: rgba(140, 170, 238, 0.08);
+  border-color: rgba(140, 170, 238, 0.22);
+}
+
 /* Hover / focus pop-up explaining a term */
 .term-tip {
   position: relative;
@@ -4651,6 +4689,31 @@ body[data-theme='dark'] .highlight-cyan {
 
 .sticky-note__checks li::marker {
   content: none;
+}
+
+/* Opt-in: the article draws its own tick marks (an inline SVG per item) */
+.sticky-note--svg-ticks .sticky-note__checks li::before,
+.sticky-note--svg-ticks .sticky-note__checks li::after {
+  content: none;
+}
+
+.article-content .sticky-note--svg-ticks .sticky-note__checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-left: 0;
+}
+
+.sticky-note__svg-check {
+  flex: none;
+  width: 34px;
+  height: 30px;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (max-width: 640px) {
