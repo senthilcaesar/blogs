@@ -348,6 +348,21 @@ export function AgentEvaluatorTypesArticle() {
           </li>
         </ul>
       </section>
+
+      <section className="article-panel">
+        <h2 id="references">References</h2>
+        <ul className="bullet-list" style={{ marginTop: '1rem' }}>
+          <li>
+            <a
+              href="https://docs.langchain.com/langsmith/evaluation-concepts"
+              target="_blank"
+              rel="noreferrer"
+            >
+              https://docs.langchain.com/langsmith/evaluation-concepts
+            </a>
+          </li>
+        </ul>
+      </section>
     </>
   );
 }
