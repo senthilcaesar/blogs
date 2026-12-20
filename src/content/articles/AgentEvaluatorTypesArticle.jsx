@@ -343,8 +343,7 @@ export function AgentEvaluatorTypesArticle() {
             label, with no reasoning. They&rsquo;re much faster and cheaper, which matters when
             you grade a lot of runs.
             <p style={{ marginTop: '0.75rem' }}>
-              In this lesson we use Jev, TypeSafe&rsquo;s decision model. It can answer three kinds
-              of questions:
+              Jev, TypeSafe&rsquo;s decision model, can answer three kinds of questions:
             </p>
             <div
               className="table-wrap table-wrap--shaded-head table-wrap--big-text"
