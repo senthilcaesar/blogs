@@ -422,6 +422,44 @@ export function AgentEvaluatorTypesArticle() {
           As a rule of thumb, use code where you can, a model judge where you can&rsquo;t, and
           humans to check both.
         </p>
+        <div
+          style={{
+            margin: '1rem 0 1.25rem',
+            padding: '1rem 1.4rem',
+            background: 'var(--surface-strong)',
+            border: '1px solid var(--border)',
+            borderRadius: '14px',
+            boxShadow: '5px 5px 12px -5px rgba(0, 0, 0, 0.22)',
+          }}
+        >
+        <p
+          style={{
+            marginTop: 0,
+            marginBottom: '0.5rem',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: 'var(--text-muted)',
+          }}
+        >
+          Example
+        </p>
+        <p style={{ marginTop: 0 }}>
+          A judge asks one question: did the hotel booking stay within the traveler&rsquo;s
+          budget?
+        </p>
+        <p>Should that be code or a judge? Travelers write budgets many ways:</p>
+        <ul className="dash-list dash-list--questions">
+          <li>&ldquo;Hotel budget is $200 a night.&rdquo;</li>
+          <li>&ldquo;$150 a night max.&rdquo;</li>
+          <li>&ldquo;I&rsquo;ve got $1,000 total for flights and hotel.&rdquo;</li>
+          <li>&ldquo;Nothing crazy on the hotel.&rdquo;</li>
+        </ul>
+        <p style={{ marginBottom: 0 }}>
+          Parsing all of these reliably in code is hard, so use an LLM judge.
+        </p>
+        </div>
         <p>
           Once you have evaluators, you can run two versions of the agent on the same dataset and
           compare their scores side by side. That&rsquo;s how you measure whether a change helped.
