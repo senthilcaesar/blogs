@@ -5,7 +5,26 @@ const feedbackLoopImg = new URL(
   import.meta.url,
 ).href;
 
-const link = (href, label = href) => (
+const pointwiseVsPairwiseImg = new URL(
+  '../../../images/agent-eval-pointwise-vs-pairwise.webp',
+  import.meta.url,
+).href;
+
+const pairwiseJudgeImg = new URL(
+  '../../../images/agent-eval-pairwise-judge.webp',
+  import.meta.url,
+).href;
+
+const figureStyle = {
+  display: 'block',
+  width: '100%',
+  height: 'auto',
+  marginTop: '1rem',
+  borderRadius: '10px',
+  border: '1px solid var(--border)',
+};
+
+const link =(href, label = href) => (
   <a href={href} target="_blank" rel="noreferrer">
     {label}
   </a>
@@ -127,6 +146,35 @@ export function AgentEvalQuestionsArticle() {
             Agent Evaluator Types
           </Link>
         </p>
+        <p>
+          A pairwise eval doesn&rsquo;t need a correct answer. It shows a judge two outputs for
+          the same input and asks which is better. LangSmith runs pairwise evals with LLM judges,
+          but code and human review can also be used to compare two outputs.
+        </p>
+        <img
+          src={pointwiseVsPairwiseImg}
+          alt="Pointwise versus pairwise. Pointwise: a judge reads one reply to the traveler, asks whether it is concise, and scores pass or fail. Pairwise: a judge reads replies from gpt-5.5 and gpt-5.4-mini, asks which is more concise, and scores A, B or tie."
+          style={figureStyle}
+        />
+        <p>
+          Why compare two responses instead of scoring each one individually? A pointwise judge,
+          which scores one response at a time, needs a clearly defined threshold for passing.
+          When the criterion becomes increasingly subjective, that threshold gets harder to
+          define consistently. Take conciseness for example. If you were to ask 10 reviewers to
+          pass or fail one response for conciseness, it&rsquo;s unlikely they&rsquo;ll all agree.
+          Ask which of two responses is more concise, and most reviewers will be aligned.
+        </p>
+        <p>
+          The pairwise judge reads the request and both responses, then picks the one that
+          better serves the user. It can also call a tie. A pairwise evaluator gets a list of two
+          outputs instead of one. It returns a score for each run: 1 for the winner and 0 for the
+          other. A tie gives each 0.5.
+        </p>
+        <img
+          src={pairwiseJudgeImg}
+          alt="A request for a ski weekend in Denver goes to experiment A (gpt-5.5) and experiment B (gpt-5.4-mini). The pairwise judge reads both outputs in shuffled order and scores 1 for the winner, 0 for the other, or 0.5 each on a tie."
+          style={figureStyle}
+        />
         </div>
       </section>
 
@@ -248,6 +296,7 @@ export function AgentEvalQuestionsArticle() {
           <li>{link('https://academy.langchain.com/courses/improving-agents-with-evals')}</li>
           <li>{link('https://docs.langchain.com/langsmith/evaluation')}</li>
           <li>{link('https://www.langchain.com/blog/jev-agent-evals-langsmith')}</li>
+          <li>{link('https://docs.langchain.com/langsmith/evaluate-pairwise')}</li>
           <li style={{ listStyle: 'none', marginLeft: '-1.65rem' }}>
             <a
               href="https://youtu.be/ft1asCiFVGM"

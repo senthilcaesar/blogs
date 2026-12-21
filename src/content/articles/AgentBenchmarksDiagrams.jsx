@@ -173,6 +173,16 @@ export function AgentBenchmarksDiagramStyles() {
         box-decoration-break: clone;
       }
       .ab-refresher > ul { margin-bottom: 0; }
+      .ab-task-parts {
+        margin: 1rem 0 1.25rem;
+        padding: 1rem 1.4rem;
+        background: var(--surface-strong);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 4px 4px 10px -5px rgba(0, 0, 0, 0.2);
+      }
+      .ab-task-parts > p { margin-top: 0; }
+      .ab-task-parts > ul { margin-bottom: 0; }
       .abd-line {
         fill: none;
         stroke: var(--text-muted);

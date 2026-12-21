@@ -25,7 +25,26 @@ export function AgentBenchmarksArticle() {
 
       <section className="article-panel">
         <p>
-          <mark>A benchmark is composed of a set of tasks.</mark> When evaluating, you run your
+          <mark>A benchmark is composed of a set of tasks.</mark>
+        </p>
+        <div className="ab-task-parts">
+        <p>Each task has three parts:</p>
+        <ul className="dash-list">
+          <li>
+            <strong>An instruction:</strong> the request given to the agent
+          </li>
+          <li>
+            <strong>An environment:</strong> the container the task runs in, with everything the
+            agent needs
+          </li>
+          <li>
+            <strong>A test:</strong> a script that checks the final state of the environment and
+            writes a score
+          </li>
+        </ul>
+        </div>
+        <p>
+          When evaluating, you run your
           agent on these tasks and check its performance. That performance is recorded as a
           score.
         </p>
@@ -61,9 +80,22 @@ export function AgentBenchmarksArticle() {
 
       <section className="article-panel">
         <p>
-          <a href="https://www.harborframework.com/" target="_blank" rel="noreferrer">
-            Harbor
-          </a>{' '}
+          <span className="term-tip term-tip--link term-tip--start">
+            <a
+              href="https://www.harborframework.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-describedby="harbor-tip"
+            >
+              Harbor
+            </a>
+            <span id="harbor-tip" role="tooltip" className="term-tip__bubble">
+              Harbor is an open source framework for running benchmarks. It comes from the
+              creators of Terminal-Bench, and it&rsquo;s the official harness for Terminal-Bench
+              2.0. Harbor runs your agent on each task in its own sandbox, runs the test, and
+              collects the scores.
+            </span>
+          </span>{' '}
           is a common framework for running benchmarks with this kind of setup.
           It&rsquo;s the open source harness behind{' '}
           <a href="https://www.tbench.ai/" target="_blank" rel="noreferrer">
