@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArticleToc } from '../../components/ArticleToc';
 
 const feedbackLoopImg = new URL(
   '../../../images/agent-eval-online-offline-loop.webp',
@@ -14,6 +15,18 @@ const pairwiseJudgeImg = new URL(
   '../../../images/agent-eval-pairwise-judge.webp',
   import.meta.url,
 ).href;
+
+const tocGroups = [
+  { id: 'q1', label: '1. Where to start' },
+  { id: 'q2', label: '2. Offline vs. online evals' },
+  { id: 'q3', label: '3. Types of evaluators' },
+  { id: 'q4', label: '4. Evals vs. benchmarks' },
+  { id: 'q5', label: '5. Trusting an LLM judge' },
+  { id: 'q6', label: '6. Code evaluator or LLM judge' },
+  { id: 'q7', label: '7. Building your own evals' },
+  { id: 'q8', label: '8. Trajectory vs. final output' },
+  { id: 'references', label: 'References' },
+];
 
 const figureStyle = {
   display: 'block',
@@ -51,6 +64,8 @@ function HandCheck() {
 export function AgentEvalQuestionsArticle() {
   return (
     <>
+      <ArticleToc groups={tocGroups} />
+
       <section className="article-panel aeq">
         <h2 id="q1">
           <span className="aeq__num">1</span>Where do I start with agent evals?
@@ -413,6 +428,12 @@ export function AgentEvalQuestionsArticle() {
       <section className="article-panel">
         <h2 id="references">References</h2>
         <ul className="bullet-list" style={{ marginTop: '1rem' }}>
+          <li>
+            <mark className="aeq__mark">
+              {link('https://www.langchain.com/blog/common-questions-about-agent-evals')}
+            </mark>{' '}
+            by Divya Santhanam
+          </li>
           <li>{link('https://academy.langchain.com/courses/improving-agents-with-evals')}</li>
           <li>{link('https://docs.langchain.com/langsmith/evaluation')}</li>
           <li>{link('https://www.langchain.com/blog/jev-agent-evals-langsmith')}</li>
@@ -434,6 +455,14 @@ export function AgentEvalQuestionsArticle() {
       <style>{`
         /* This article only: a wider reading column than the 880px default */
         body:has(.aeq) { --article-width: 1080px; }
+        /* The sidebar needs 248px on the left. Where centring leaves less than
+           that, slide the page right instead of narrowing the column. */
+        @media (min-width: 1380px) and (max-width: 1575px) {
+          body:has(.aeq) :is(.site-header__inner, .article-page, .site-footer p) {
+            position: relative;
+            left: calc(248px - (100vw - 1080px) / 2);
+          }
+        }
         .aeq h2 {
           display: flex;
           align-items: baseline;
