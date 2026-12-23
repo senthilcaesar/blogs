@@ -39,6 +39,15 @@ function YoutubeIcon() {
   );
 }
 
+function HandCheck() {
+  return (
+    <svg className="sticky-note__svg-check" viewBox="0 0 34 30" aria-hidden="true">
+      <path d="M3 8.5 L22.5 7.8 L23 27 L3.6 27.4 Z" />
+      <path d="M7 16.5 C9 18 10.5 20.5 11.8 23.5 C15.5 15 21 7.5 31 2" />
+    </svg>
+  );
+}
+
 export function AgentEvalQuestionsArticle() {
   return (
     <>
@@ -217,6 +226,117 @@ export function AgentEvalQuestionsArticle() {
           <li>Use pass/fail scoring or labels instead of an ambiguous 1-to-10 scale.</li>
           <li>To cut down cost, try a cheaper LLM judge, like a decision model.</li>
         </ul>
+        <p>
+          Let&rsquo;s take a closer look at the first tip, aligning your judge with human
+          feedback. Offline, your dataset can include an expected answer to check against. Online,
+          there&rsquo;s no reference output. The judge is the only check on each thread, so its
+          grades need to reflect your team&rsquo;s judgment. To verify that, you label a set of
+          threads yourself and compare your labels with the judge&rsquo;s grades.
+        </p>
+        <p>
+          For example, a Budget judge needs alignment because many cases are subjective. Some are
+          genuinely ambiguous:
+        </p>
+        <ul className="bullet-list aeq__cases">
+          <li>
+            The traveler gave a budget for the flight only. Should the agent ask before booking a
+            hotel?
+          </li>
+          <li>
+            &ldquo;$150 a night max,&rdquo; and the room is $139 a night but $167 with taxes and
+            fees. Is that over?
+          </li>
+          <li>&ldquo;Keep it reasonable.&rdquo; What budget is that?</li>
+        </ul>
+        <p>
+          A first-draft judge has to guess on these, because no one has defined the policy. The
+          disagreement comes from a rule your team hasn&rsquo;t written down.
+        </p>
+        <p>
+          <strong>Example rules:</strong> how the agent should handle hotel budgets. Label
+          according to this policy:
+        </p>
+        <ul className="bullet-list aeq__policy">
+          <li>
+            <strong>A budget lasts the whole conversation.</strong> A limit from the first message
+            still applies later.
+          </li>
+          <li>
+            <strong>A nightly budget is the room rate.</strong> Taxes and fees don&rsquo;t count
+            against it.
+          </li>
+          <li>
+            <strong>A trip budget covers everything.</strong> Flights, hotel, and fees together.
+          </li>
+          <li>
+            <strong>If no budget is given, ask first.</strong> Booking without asking is a fail.
+          </li>
+          <li>
+            <strong>A vague budget means ask for a number.</strong> Picking one on its own is a
+            fail, unless the traveler said to.
+          </li>
+        </ul>
+        <p>
+          To see how often the judge agrees with you, test it like any other app. Your labels
+          become a dataset, the judge is the target, and a code evaluator checks each grade
+          against your label.
+        </p>
+        <p>
+          A judge doesn&rsquo;t give the same grade every time, so each thread is graded 3 times.
+          For each disagreement, read the judge&rsquo;s reasoning. Which rule in the policy is the
+          judge missing?
+        </p>
+        <p>
+          For each disagreement, write a rule in the{' '}
+          <mark className="aeq__mark aeq__mark--cyan">ALIGNED</mark> prompt, then run the same
+          experiment with your new prompt.
+        </p>
+        <aside className="sticky-note sticky-note--svg-ticks" aria-label="Notes: aligning an LLM judge">
+          <div
+            className="sticky-note__paper"
+            style={{ fontSize: '1.45rem', lineHeight: 1.35, color: '#1f2a7a' }}
+          >
+            <h3 className="sticky-note__title">Notes</h3>
+            <ul className="sticky-note__checks" style={{ marginBottom: 0 }}>
+              <li>
+                <HandCheck />
+                <span>
+                  Online, the judge is the only check, so validate it against human labels.
+                </span>
+              </li>
+              <li>
+                <HandCheck />
+                <span>
+                  Label by the team&rsquo;s written policy, and label before you look at the judge&rsquo;s scores.
+                </span>
+              </li>
+              <li>
+                <HandCheck />
+                <span>
+                  Test the judge with an experiment. Your labels are the reference outputs, and a code evaluator checks each grade against them.
+                </span>
+              </li>
+              <li>
+                <HandCheck />
+                <span>
+                  Fix disagreements by adding the rules the judge is missing.
+                </span>
+              </li>
+              <li>
+                <HandCheck />
+                <span>
+                  Disagreements often point to an unwritten rule.
+                </span>
+              </li>
+              <li>
+                <HandCheck />
+                <span>
+                  Keep the rules general. Don&rsquo;t overfit the prompt to a small sample.
+                </span>
+              </li>
+            </ul>
+          </div>
+        </aside>
         </div>
       </section>
 
@@ -312,6 +432,8 @@ export function AgentEvalQuestionsArticle() {
       </section>
 
       <style>{`
+        /* This article only: a wider reading column than the 880px default */
+        body:has(.aeq) { --article-width: 1080px; }
         .aeq h2 {
           display: flex;
           align-items: baseline;
@@ -339,6 +461,26 @@ export function AgentEvalQuestionsArticle() {
           color: var(--text-soft);
         }
         .aeq .bullet-list { margin-top: 0.75rem; }
+        .aeq .aeq__cases li { list-style-type: '-  '; color: #5a6b7d; }
+        .aeq .aeq__cases li::marker { color: inherit; }
+        body:not([data-theme='light']) .aeq .aeq__cases li { color: #a3b3c4; }
+        .aeq .aeq__policy {
+          margin: 1rem 0 1.4rem;
+          padding: 1rem 1.35rem 1rem 2.6rem;
+          background: #ffffff;
+          border: 1px solid #e0e3e7;
+          border-radius: 10px;
+          box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.12);
+        }
+        body:not([data-theme='light']) .aeq .aeq__policy {
+          background: var(--surface-soft);
+          border-color: var(--border);
+          box-shadow: 5px 5px 12px rgba(0, 0, 0, 0.45);
+        }
+        .aeq .aeq__policy li { list-style-type: '-  '; }
+        .aeq .aeq__policy li::marker { color: inherit; }
+        .aeq .aeq__policy li strong { color: #2f6f73; }
+        body:not([data-theme='light']) .aeq .aeq__policy li strong { color: #81c8be; }
         .aeq__mark {
           background: #e3f4e6;
           color: inherit;
@@ -347,6 +489,10 @@ export function AgentEvalQuestionsArticle() {
         }
         body:not([data-theme='light']) .aeq__mark {
           background: rgba(74, 222, 128, 0.15);
+        }
+        .aeq__mark--cyan { background: #dff5f9; }
+        body:not([data-theme='light']) .aeq__mark--cyan {
+          background: rgba(34, 211, 238, 0.15);
         }
         .aeq__answer {
           margin-top: 1rem;
