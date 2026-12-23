@@ -454,13 +454,13 @@ export function AgentEvalQuestionsArticle() {
 
       <style>{`
         /* This article only: a wider reading column than the 880px default */
-        body:has(.aeq) { --article-width: 1080px; }
-        /* The sidebar needs 248px on the left. Where centring leaves less than
-           that, slide the page right instead of narrowing the column. */
-        @media (min-width: 1380px) and (max-width: 1575px) {
+        body:has(.aeq) { --article-width: 1000px; }
+        /* Slide the page right by half the extra width, so the sidebar and the
+           column's left edge sit exactly where they do in the 880px posts. */
+        @media (min-width: 1380px) {
           body:has(.aeq) :is(.site-header__inner, .article-page, .site-footer p) {
             position: relative;
-            left: calc(248px - (100vw - 1080px) / 2);
+            left: 60px;
           }
         }
         .aeq h2 {
