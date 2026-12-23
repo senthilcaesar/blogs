@@ -72,7 +72,18 @@ export function AgentEvalQuestionsArticle() {
         </h2>
         <div className="aeq__answer">
         <p>
-          <strong>Trace:</strong> a detailed, step-by-step record of everything an AI agent
+          <strong>
+            <span className="term-tip term-tip--start" tabIndex={0} aria-describedby="tip-trace">
+              Trace
+              <span id="tip-trace" role="tooltip" className="term-tip__bubble">
+                A trace is one complete pass through the agent, from the user&rsquo;s message to
+                the final reply. It records every model and tool call in sequence, along with
+                their inputs and outputs.
+              </span>
+            </span>
+            :
+          </strong>{' '}
+          a detailed, step-by-step record of everything an AI agent
           does during a single run or conversation, not just the final output.
         </p>
         <p>
