@@ -1689,6 +1689,15 @@ body[data-theme='dark'] .video-panel__icon {
   color: var(--accent);
 }
 
+/* Coloured lead-in label at the start of a list item: muted teal */
+.article-content .lead-label {
+  color: #2f6f73;
+}
+
+body[data-theme='dark'] .article-content .lead-label {
+  color: #81c8be;
+}
+
 /* Numbered question list: one question per row, muted number badge */
 .article-content .question-list {
   list-style: none;

@@ -1,3 +1,4 @@
+import { KnowledgeDrivenExportModelArticle } from './KnowledgeDrivenExportModelArticle';
 import { AgentEvaluatorTypesArticle } from './AgentEvaluatorTypesArticle';
 import { FactoryElectrificationAgenticAiArticle } from './FactoryElectrificationAgenticAiArticle';
 import { DeliveryMethodologyArticle } from './DeliveryMethodologyArticle';
@@ -59,6 +60,7 @@ import { AgentBenchmarksArticle } from './AgentBenchmarksArticle';
 import { ClaudeCodeWorkshopArticle } from './ClaudeCodeWorkshopArticle';
 
 export const articleRegistry = {
+  'knowledge-driven-export-model': KnowledgeDrivenExportModelArticle,
   'claude-code-workshop': ClaudeCodeWorkshopArticle,
   '8-agent-eval-questions': AgentEvalQuestionsArticle,
   'what-is-a-benchmark': AgentBenchmarksArticle,
