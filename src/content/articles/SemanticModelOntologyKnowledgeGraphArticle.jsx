@@ -513,6 +513,16 @@ function StackRowDiagram() {
   );
 }
 
+const netRevenueSql = `SELECT SUM(invoice_amount)
+FROM invoices
+WHERE status <> 'cancelled'
+  AND is_test = false`;
+
+const dependencyChain = `Active customer (definition)
+  → Active customer revenue (metric)
+    → Quarterly sales dashboard (report)
+      → Sales forecast agent (reads the dashboard)`;
+
 const taxonomyTurtle = `:TShirt   rdfs:subClassOf :Clothing .
 :Clothing rdfs:subClassOf :Product .`;
 
@@ -927,18 +937,27 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
         This post takes them one at a time, using one small example throughout: an online shop with customers,
         orders and products, some of which are t-shirts. We&rsquo;ll meet them in this order:
       </p>
-      <ol className="article-lead" style={{ paddingLeft: '1.5rem' }}>
-        <li>
-          <strong>The semantic model</strong> defines how business numbers like &ldquo;net revenue&rdquo; are
-          calculated from the raw data, so everyone who asks for one gets the same figure.
+      <ol className="index-cards">
+        <li className="index-card">
+          <span className="index-card__title">Semantic model</span>
+          <p className="index-card__text">
+            <strong>The semantic model</strong> defines how business numbers like &ldquo;net revenue&rdquo; are
+            calculated from the raw data, so everyone who asks for one gets the same figure.
+          </p>
         </li>
-        <li>
-          <strong>The ontology</strong> writes down exactly what business terms like &ldquo;customer&rdquo; or
-          &ldquo;active customer&rdquo; mean, so every team and every AI agent uses the same definition.
+        <li className="index-card">
+          <span className="index-card__title">Ontology</span>
+          <p className="index-card__text">
+            <strong>The ontology</strong> writes down exactly what business terms like &ldquo;customer&rdquo; or
+            &ldquo;active customer&rdquo; mean, so every team and every AI agent uses the same definition.
+          </p>
         </li>
-        <li>
-          <strong>The knowledge graph</strong> stores the shop&rsquo;s actual customers, orders and products and
-          the links between them, such as which customer placed which order.
+        <li className="index-card">
+          <span className="index-card__title">Knowledge graph</span>
+          <p className="index-card__text">
+            <strong>The knowledge graph</strong> stores the shop&rsquo;s actual customers, orders and products and
+            the links between them, such as which customer placed which order.
+          </p>
         </li>
       </ol>
       <p className="article-lead">
@@ -981,7 +1000,10 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
         <MenuDiagram />
         <p style={{ marginTop: '1rem' }}>
           <strong>Example:</strong> Here&rsquo;s the recipe behind that menu item, written in SQL, the language
-          databases understand: <code>SELECT SUM(invoice_amount) FROM invoices WHERE status &lt;&gt; 'cancelled' AND is_test = false</code>.
+          databases understand:
+        </p>
+        <CodeCard code={netRevenueSql} lang="sql" />
+        <p style={{ marginTop: '1rem' }}>
           It reads from <code>invoices</code>, the finished table, never the staging one, and it leaves out the
           cancelled and test rows. Without a semantic model, every analyst or agent has to write that out
           themselves and remember every part of it. With one, the semantic model defines{' '}
@@ -1022,7 +1044,22 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
           use? It has to guess, however good the model is.
         </p>
         <p style={{ marginTop: '1rem' }}>
-          An ontology is the fix for that guess. Simply put, it&rsquo;s a shared map of the things your business
+          The solution is not building smarter agents. The solution instead is giving AI agents a reliable
+          account of the meaning behind the data, such as the company&rsquo;s business concepts, relationships,
+          definitions, and rules. That account belongs in a{' '}
+          <span className="term-tip" tabIndex={0} aria-describedby="tip-semantic-layer">
+            semantic layer
+            <span id="tip-semantic-layer" role="tooltip" className="term-tip__bubble">
+              The semantic layer tells an agent what things mean and where to find them. It does not tell the
+              agent what to do; that is the job of the agentic harness.
+            </span>
+          </span>
+          , which accesses internal and external data to provide meaning for analytics and agentic capabilities.
+        </p>
+        <p style={{ marginTop: '1rem' }}>
+          The semantic model you&rsquo;ve just read about is one part of that layer: it holds the calculations.
+          The <strong>ontology</strong> is the part that holds the meanings, so an agent no longer has to guess
+          who counts as &ldquo;active&rdquo;. Simply put, it&rsquo;s a shared map of the things your business
           cares about, written so that people and machines read it the same way. <mark className="highlight">The Neo4j team describes it as a
           shared description of a domain that <em>formalizes</em> what the business knows.</mark> Formal here means the
           knowledge is written in a fixed structure rather than in loose prose, so a machine can read it without
@@ -1125,11 +1162,7 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
           on B, B depends on C, and a change to C ripples all the way back to A, even though A never mentions C. In
           our shop, the chain might run like this:
         </p>
-        <p style={{ marginTop: '1rem' }}>
-          <code>Active customer</code> (definition) &rarr; <code>Active customer revenue</code> (metric) &rarr;{' '}
-          <code>Quarterly sales dashboard</code> (report) &rarr; <code>Sales forecast agent</code> (reads the
-          dashboard)
-        </p>
+        <CodeCard code={dependencyChain} lang="text" title="Dependency chain" />
         <p style={{ marginTop: '1rem' }}>
           Now suppose finance decides an active customer needs a paid order in the last <strong>six</strong> months,
           not twelve. <mark className="highlight">Impact analysis</mark> starts at the thing being changed and follows every <em>used by</em> link
@@ -1281,6 +1314,12 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
           follows them.
         </p>
         <p style={{ marginTop: '1rem' }}>
+          Copying isn&rsquo;t the only way, though. Some tools skip the copy and map the graph onto the original
+          systems instead, which is called a <em>virtual</em> knowledge graph. The agent still sees nodes and
+          relationships, but the records stay where they are, and the tool turns each question into queries
+          against those systems.
+        </p>
+        <p style={{ marginTop: '1rem' }}>
           Turning a table into a graph is fairly mechanical. Each row in the <code>customers</code> table becomes a
           customer node, each row in <code>orders</code> becomes an order node, and each <code>customer_id</code>{' '}
           column pointing from an order to its customer becomes a line between them. On its own, though, that line
@@ -1350,6 +1389,13 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
           In practice, the ontology acts as the schema for the knowledge graph, the set of shapes the data has to
           fit: every node and link in the graph should match a concept and relationship the ontology defines. You need both. One gives the meaning, the
           other gives the facts.
+        </p>
+        <p style={{ marginTop: '1rem' }}>
+          The ontology and the knowledge graph are two parts of one approach. The ontology formally defines
+          business concepts, such as customers, contracts, and products, including their relationships,
+          hierarchies, and rules, independent of any system. The knowledge graph connects those concepts to real
+          data. Whether the graph sits physically in a graph database or virtually over the data left in place is
+          an implementation choice.
         </p>
         <p style={{ marginTop: '1rem' }}>
           Put the two together and you get something neither has alone: facts nobody stored. The knowledge graph
@@ -1426,6 +1472,20 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
           />
           <figcaption>The three layers on one board: the math, the meaning and the facts.</figcaption>
         </figure>
+        <p style={{ marginTop: '1rem' }}>
+          Two things speed up the work of developing meaning at scale and keeping it honest. Industry standards,
+          glossaries, and internal policy documents give the first draft a head start so no one starts from a
+          blank page. And the questions the business needs answered, such as how many active customers the company
+          has, become the test. The semantic layer is ready when it answers them correctly against an agreed
+          answer, and each wrong answer points to a definition to fix.
+        </p>
+        <p style={{ marginTop: '1rem' }}>
+          <mark className="highlight highlight-green">Meaning is only as good as the data beneath it.</mark>{' '}
+          A strong semantic layer cannot make up for poor data
+          quality and will generate bad outcomes without strong underlying data. Keep investing in underlying data
+          while building out meaning. Quality, accessible data combined with well-governed meaning is what creates
+          a durable advantage.
+        </p>
       </section>
 
       <section className="article-panel">

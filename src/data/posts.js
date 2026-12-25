@@ -5,29 +5,6 @@ const imageUrl = (fileName) =>
 // search and counts, but their article pages still open from old links.
 const allPosts = [
   {
-    title: 'What is knowledge driven export model?',
-    slug: 'knowledge-driven-export-model',
-    category: 'Export',
-    tags: ['export', 'economics', 'knowledge', 'innovation', 'intellectual-property'],
-    excerpt:
-      'Instead of exporting things you dig out of the ground (like coal or cotton) or assemble with labor (like basic t-shirts), you export what your people know.',
-    image: imageUrl('knowledge-driven-export-model.webp'),
-    date: 'Dec 2026',
-    priority: 'High',
-    type: 'local',
-    route: '/posts/knowledge-driven-export-model',
-    author: {
-      name: 'Senthil Palanivelu',
-      role: 'Explainer',
-      initials: 'SP',
-    },
-    hero: {
-      eyebrow: 'Export',
-      summary:
-        'Instead of exporting things you dig out of the ground (like coal or cotton) or assemble with labor (like basic t-shirts), you export what your people know.',
-    },
-  },
-  {
     title: 'Agent Evaluator Types',
     slug: 'agent-evaluator-types',
     category: 'AI',
@@ -1441,6 +1418,29 @@ const allPosts = [
       eyebrow: 'Health Explainer',
       summary:
         'A plain-language refresher on cholesterol markers, target ranges, and risk context.',
+    },
+  },
+  {
+    title: 'What is knowledge driven export model?',
+    slug: 'knowledge-driven-export-model',
+    category: 'Export',
+    tags: ['export', 'economics', 'knowledge', 'innovation', 'intellectual-property'],
+    excerpt:
+      'Instead of exporting things you dig out of the ground (like coal or cotton) or assemble with labor (like basic t-shirts), you export what your people know.',
+    image: imageUrl('knowledge-driven-export-model.webp'),
+    date: 'Dec 2026',
+    priority: 'High',
+    type: 'local',
+    route: '/posts/knowledge-driven-export-model',
+    author: {
+      name: 'Senthil Palanivelu',
+      role: 'Explainer',
+      initials: 'SP',
+    },
+    hero: {
+      eyebrow: 'Export',
+      summary:
+        'Instead of exporting things you dig out of the ground (like coal or cotton) or assemble with labor (like basic t-shirts), you export what your people know.',
     },
   },
   {

@@ -4925,3 +4925,74 @@ body[data-theme='dark'] .workshop-parts-box {
     4px 4px 0 rgba(0, 0, 0, 0.25),
     6px 8px 18px rgba(0, 0, 0, 0.35);
 }
+
+/* Index cards: ruled paper notes with a red heading and typewriter text.
+   The paper stays cream in dark mode, so the ink colours are fixed too. */
+.index-cards {
+  --rule: 2.1rem;
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0 2rem;
+  padding: 0 !important; /* beats the article list indent */
+  list-style: none;
+}
+
+.index-cards > .index-card {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Special Elite', 'Courier New', monospace;
+  color: #262626;
+  background: #fffef9;
+  border: 1px solid #e6e2d6;
+  border-radius: 4px;
+  box-shadow: 6px 6px 10px -4px rgba(0, 0, 0, 0.22); /* bottom and right only */
+}
+
+.index-card__title {
+  display: block;
+  padding: 1rem 1.5rem 0.6rem;
+  font-family: 'Old Standard TT', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a3330;
+  text-decoration: underline;
+  text-decoration-color: #dcb8b2;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.index-card .index-card__text {
+  margin: 0;
+  padding: calc(var(--rule) / 2) 1.5rem calc(var(--rule) * 1.5);
+  font-family: inherit;
+  font-size: 1.2rem;
+  line-height: var(--rule);
+  color: inherit;
+  background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--rule) - 1px),
+      #c3cfe6 calc(var(--rule) - 1px) var(--rule)
+    )
+    0 calc(var(--rule) / 2 - 0.35rem);
+}
+
+.index-card__text strong {
+  font-weight: 400;
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .index-card__title,
+  .index-card .index-card__text {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .index-card .index-card__text {
+    font-size: 1.05rem;
+  }
+}
