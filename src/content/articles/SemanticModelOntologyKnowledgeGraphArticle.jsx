@@ -1541,6 +1541,28 @@ export function SemanticModelOntologyKnowledgeGraphArticle() {
             </a>
           </li>
           <li style={{ listStyle: 'none' }}>
+            <a
+              href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/tech-forward/how-to-build-business-meaning-so-ai-agents-act"
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+            >
+              <ReadingIcon />
+              How to build business meaning so AI agents act &mdash; McKinsey
+            </a>
+          </li>
+          <li style={{ listStyle: 'none' }}>
+            <a
+              href="https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai"
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+            >
+              <ReadingIcon />
+              Introducing Unity Ontology: the open, governed context layer for enterprise AI &mdash; Databricks
+            </a>
+          </li>
+          <li style={{ listStyle: 'none' }}>
             Related post:{' '}
             <a href="#/posts/auto-ontology" target="_blank" rel="noreferrer">
               Auto Ontology
