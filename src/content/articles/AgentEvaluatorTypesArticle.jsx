@@ -232,6 +232,27 @@ function HandCheck() {
   );
 }
 
+const codeQuestions = [
+  'Did the agent search the expected date?',
+  'Is every flight it lists under the budget?',
+];
+
+const judgeQuestions = [
+  'Did the agent answer all of the user\u2019s questions?',
+  'Was the user frustrated at any point during the conversation with the agent\u2019s answers?',
+];
+
+/* Example questions as pen notes, in the sticky note's handwriting */
+function PenNotes({ questions }) {
+  return (
+    <ul className="pen-notes">
+      {questions.map((question) => (
+        <li key={question}>{question}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function AgentEvaluatorTypesArticle() {
   return (
     <>
@@ -289,10 +310,7 @@ export function AgentEvaluatorTypesArticle() {
           run.
         </p>
         <p>Use code when the criteria are objective. For example:</p>
-        <ul className="dash-list dash-list--questions">
-          <li>Did the agent search the expected date?</li>
-          <li>Is every flight it lists under the budget?</li>
-        </ul>
+        <PenNotes questions={codeQuestions} />
         <p>Each of these tests can be implemented with code.</p>
       </section>
 
@@ -303,13 +321,7 @@ export function AgentEvaluatorTypesArticle() {
           and it returns a score.
         </p>
         <p>Use a judge when the criteria are subjective or depend on context. For example:</p>
-        <ul className="dash-list dash-list--questions">
-          <li>Did the agent answer all of the user&rsquo;s questions?</li>
-          <li>
-            Was the user frustrated at any point during the conversation with the agent&rsquo;s
-            answers?
-          </li>
-        </ul>
+        <PenNotes questions={judgeQuestions} />
         <p>No deterministic code eval can capture these.</p>
         <p>There are two kinds of model judges:</p>
         <ul className="bullet-list">
