@@ -4319,14 +4319,22 @@ body[data-theme='dark'] .dash-list--questions li {
 }
 
 /* Example questions as pen notes: the sticky note's handwriting, straight
-   on the page with no box. The list is centred as a block so the dashes
-   stay aligned. */
+   on the page inside a thin outline. The list is centred as a block so the
+   dashes stay aligned. */
 .article-panel ul.pen-notes {
   width: fit-content;
-  max-width: min(100%, 510px); /* Wraps long questions so the block reads as centred */
-  margin: 1.25rem auto 1.4rem;
-  padding: 0;
+  max-width: min(100%, 568px); /* Wraps long questions so the block reads as centred */
+  margin: 1.25rem auto 1.6rem;
+  padding: 1rem 1.75rem 1.1rem;
   list-style: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  /* Negative spread keeps the shadow to the right and bottom edges */
+  box-shadow: 5px 5px 10px -4px rgba(61, 47, 36, 0.2);
+}
+
+body[data-theme='dark'] .article-panel ul.pen-notes {
+  box-shadow: 5px 5px 10px -4px rgba(0, 0, 0, 0.45);
 }
 
 .article-panel ul.pen-notes li {
@@ -4355,6 +4363,10 @@ body[data-theme='dark'] .article-panel ul.pen-notes li {
 }
 
 @media (max-width: 520px) {
+  .article-panel ul.pen-notes {
+    padding: 0.8rem 1rem 0.9rem;
+  }
+
   .article-panel ul.pen-notes li {
     font-size: 1.5rem;
   }
